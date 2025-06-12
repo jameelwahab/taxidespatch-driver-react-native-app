@@ -1,4 +1,17 @@
 export const routes = {
+
+	login: "LOGIN_SCREEN",
+	forgotPass: "FORGOT_PASSWORD_SCREEN",
+	OTP: "OTP_CODE_SCREEN",
+	resetPassword: "RESET_PASSWORD_SCREEN",
+	changePass: "CHANGE_PASSWORD_SCREEN",
+
 	bottomTab: "BOTTOM_TAB_SCREEN",
 	dashboardTab: "TAB_DASHBOARD_SCREEN",
+
+	account: "ACCOUNT_SCREEN",
+
+	editProfile: "EDIT_PROFILE_SCREEN",
+	webView: "WEB_VIEW_SCREEN",
+
 }
