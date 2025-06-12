@@ -114,6 +114,7 @@ export default MyHeader
 
 const __header = StyleSheet.create({
 	rootView: {
+		zIndex: 1,
 		height: Platform.OS == "ios" ? 40 : 45,
 		// marginHorizontal: -10,
 		flexDirection: "row",
