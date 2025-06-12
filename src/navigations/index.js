@@ -10,6 +10,7 @@ import ResetPass from "../screens/Auth/ResetPass"
 import EditProfile from "../screens/Account/EditProfile"
 import ChangePass from "../screens/Auth/ChangePass"
 import WebViewScreen from "../screens/Account/WebView"
+import JobDetail from "../screens/Jobs/JobDetail"
 
 const Stack = createNativeStackNavigator()
 
@@ -31,11 +32,13 @@ const AppStack = () => {
 			<Stack.Screen name={routes.resetPassword} component={ResetPass} />
 			<Stack.Screen name={routes.changePass} component={ChangePass} />
 
-			<Stack.Screen name={routes.webView} component={WebViewScreen} />
 
 			<Stack.Screen name={routes.bottomTab} component={BottomTabs} />
 
 			<Stack.Screen name={routes.editProfile} component={EditProfile} />
+			<Stack.Screen name={routes.webView} component={WebViewScreen} />
+
+			<Stack.Screen name={routes.jobsDetail} component={JobDetail} />
 
 		</Stack.Navigator>
 	)

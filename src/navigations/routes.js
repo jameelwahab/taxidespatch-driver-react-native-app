@@ -14,4 +14,7 @@ export const routes = {
 	editProfile: "EDIT_PROFILE_SCREEN",
 	webView: "WEB_VIEW_SCREEN",
 
+	jobs: "JOBS_LIST_DETAIL_SCREEN",
+	jobsDetail: "JOBS_DETAIL_SCREEN",
+
 }

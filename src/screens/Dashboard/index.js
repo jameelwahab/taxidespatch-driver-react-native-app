@@ -5,14 +5,14 @@ import { FlatList, View, StyleSheet, Pressable } from "react-native"
 import { Flex, Row } from "../../UIComponents/FlexViews"
 import { colors, icons } from "../../utils"
 import Divider from "../../UIComponents/Divider"
+import { routes } from "../../navigations/routes"
 
 const Dashboard = ({ navigation }) => {
 
-
-
-	const __renderItem = ({ item, index }) => {
+	const __renderItem = ({ item, index, type }) => {
 		return (
 			<Pressable
+				onPress={() => navigation.navigate(routes.jobsDetail, { type: type })}
 				style={__styles.taskView}>
 				<Row alignItems="center">
 					<Flex flex={1}>
@@ -105,7 +105,7 @@ const Dashboard = ({ navigation }) => {
 		)
 	}
 
-	const jobsListing = (title, list) => {
+	const jobsListing = (title, list, type) => {
 		return (
 			<View style={{ marginTop: 5 }}>
 				<FlatList
@@ -116,7 +116,7 @@ const Dashboard = ({ navigation }) => {
 					</>}
 					data={list}
 					KeyExtractor={(_, index) => index.toString()}
-					renderItem={__renderItem}
+					renderItem={({ item, index }) => __renderItem({ item, index, type: type })}
 				/>
 			</View>
 		)
@@ -129,8 +129,8 @@ const Dashboard = ({ navigation }) => {
 				data={[0]}
 				contentContainerStyle={{ paddingBottom: 50 }}
 				renderItem={() => <>
-					{jobsListing("Live Jobs", [referene[0]])}
-					{jobsListing("Up Coming Jobs", referene)}
+					{jobsListing("Live Jobs", [referene[0]], "live")}
+					{jobsListing("Up Coming Jobs", referene, "upcoming")}
 				</>}
 			/>
 
