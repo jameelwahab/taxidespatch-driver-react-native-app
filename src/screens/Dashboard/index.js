@@ -13,7 +13,7 @@ const Dashboard = ({ navigation }) => {
 
 		const jobs = [
 			{
-				title: "Current Months Earning",
+				title: "This Months",
 				icon: icons.job,
 				val: 5,
 			},
@@ -32,20 +32,20 @@ const Dashboard = ({ navigation }) => {
 						{jobs.map((el, index) =>
 							<View key={index} style={[
 								{
-									backgroundColor: index == 0 ? "#A3D3CD" : index == 1 ? "#DCEFAF" : "#E4B4B5",
+									backgroundColor: index == 0 ? colors.primary + '40' : index == 1 ? colors.secondary + '30' : "#E4B4B5",
 									flex: 1,
 									paddingVertical: 10,
 									paddingHorizontal: 10,
-									borderRadius: 10,
+									borderRadius: 5,
 									marginLeft: index != 0 ? 10 : 0,
-								}, __styles.some_shadow
+								}
 							]}>
-								<Row justifyContent="flex-end" alignItems='flex-end' style={{ flex: 1 }}>
+								<Row justifyContent="space-between" alignItems='flex-end' style={{ flex: 1 }}>
+									<Regular fontFamily="b">{el.title}</Regular>
 									{el.icon(index == 2 ? "#b8474f" : index == 1 ? "#b6db57" : index == 0 ? "#65b3ab" : undefined)}
 								</Row>
-								<View style={{ marginTop: 0 }}>
-									<Heading align="right" fontSize={35} color={colors.black}>{"£"}{el.val}</Heading>
-									<Regular fontFamily="b" fontSize={11} >{el.title}</Regular>
+								<View style={{ marginTop: 10 }}>
+									<Regular fontSize={26} fontFamily="b" >{"£"}{el.val}</Regular>
 								</View>
 							</View>
 						)}

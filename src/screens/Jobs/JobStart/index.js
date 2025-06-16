@@ -1,10 +1,11 @@
 import RootView from '../../../components/RootView'
 import MyHeader from '../../../components/MyHeader'
-import { StyleSheet, View, Animated, Pressable, ScrollView, Linking, ImageBackground, Image, useAnimatedValue } from 'react-native'
+import OptionModal from '../../../components/OpenModal'
+import { StyleSheet, View, Animated, Pressable, ScrollView, Linking, ImageBackground, Image, useAnimatedValue, TouchableOpacity, Alert } from 'react-native'
 import SwipeButton from 'rn-swipe-button';
 import { colors, fonts, icons } from '../../../utils'
 import { Description, Regular, Title } from '../../../components/Typography';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Divider from '../../../UIComponents/Divider';
 import { Flex, Row } from '../../../UIComponents/FlexViews';
 import { routes } from '../../../navigations/routes';
@@ -14,6 +15,7 @@ const JobStart = ({ navigation, route }) => {
 	const [currPoint, setCurrPoint] = useState(0)
 	const [currInd, setCurrInd] = useState((list.length - 1) - currPoint);
 	const opacityEffect = useAnimatedValue(1);
+	const ref_options = useRef(null);
 
 	const openMap = () => {
 		let lat = 30.663292;
@@ -33,7 +35,6 @@ const JobStart = ({ navigation, route }) => {
 	}
 
 	useEffect(() => {
-		if (currPoint == 0) return
 		setTimeout(() => {
 			setCurrInd((list.length - 1) - currPoint)
 		}, 300)
@@ -50,6 +51,37 @@ const JobStart = ({ navigation, route }) => {
 			}),
 		]).start()
 	}, [currPoint])
+
+	const onSelect = ({ key }) => {
+		if (key == "detail") {
+			ref_options.current.closeModal();
+			navigation.navigate(routes.jobsDetail, { item, type: "upcoming" })
+		}
+		else if (key == "prev") {
+			ref_options.current.closeModal();
+			if (currPoint != 0) {
+				setTimeout(() => {
+					setCurrPoint(currPoint - 1)
+				}, 300)
+			}
+		}
+		else if (key == "cancel") {
+			ref_options.current.closeModal()
+			Alert.alert('Job Cancellation', 'Are you sure, you want to cancel this job', [
+				{
+					text: 'Yes',
+					onPress: () => navigation.goBack(),
+				},
+				{
+					text: 'No',
+					onPress: () => null,
+					style: 'cancel',
+				},
+			]);
+		}
+
+		return null;
+	}
 
 	const topView = () => {
 		return (
@@ -81,7 +113,10 @@ const JobStart = ({ navigation, route }) => {
 		return (
 			<View style={{ marginTop: "auto" }}>
 				<SwipeButton
-					railBackgroundColor={colors.primary}
+					railBackgroundColor={list[currInd].type == "normal" ? colors.primary :
+						list[currInd].type == "pickup" ? colors.pickerPointer :
+							list[currInd].type == "drop" ? colors.dropPointer : colors.primary
+					}
 					shouldResetAfterSuccess={true}
 					disableActiveOpacity={true}
 					onSwipeSuccess={() => {
@@ -89,7 +124,9 @@ const JobStart = ({ navigation, route }) => {
 						else setCurrPoint(currPoint + 1)
 					}}
 					railStyles={{
-						backgroundColor: colors.primary,
+						backgroundColor: list[currInd].type == "normal" ? colors.primary :
+							list[currInd].type == "pickup" ? colors.pickerPointer :
+								list[currInd].type == "drop" ? colors.dropPointer : colors.primary,
 						borderWidth: 0,
 					}}
 					thumbIconBackgroundColor={colors.lightBG}
@@ -98,6 +135,7 @@ const JobStart = ({ navigation, route }) => {
 						paddingVertical: 5,
 						paddingHorizontal: 2,
 						marginHorizontal: 0,
+						borderWidth: 0,
 					}}
 					thumbIconComponent={() => icons.doubleright()}
 					thumbIconStyles={{
@@ -109,7 +147,11 @@ const JobStart = ({ navigation, route }) => {
 						includeFontPadding: false,
 						fontFamily: fonts.bold
 					}}
-					title="Picked"
+					title={
+						list[currInd].type == "heading" ? "Heading torward point " + list[currInd].point
+							: list[currInd].type == 'pickup' ? "Reached at pickup point " + list[currInd].point
+								: list[currInd].type == 'start' ? "Heading to dropoff point " + list[currInd].point
+									: "Dropped at point " + list[currInd].point}
 				/>
 			</View>
 		)
@@ -133,14 +175,20 @@ const JobStart = ({ navigation, route }) => {
 						<Flex flex={1} style={{ paddingRight: 30 }}>
 							<Title style={{ marginBottom: 5 }}>Passengers</Title>
 							<Row alignItems="center" justifyContent="space-between">
-								<Regular style={{ marginBottom: 5 }}>Adult</Regular>
+								<Row style={{ paddingBottom: 5, }} alignItems="center">
+									{icons.person(colors.primary, 15)}
+									<Regular style={{ marginLeft: 5 }}>Adult</Regular>
+								</Row>
 								<Animated.View style={{ opacity: opacityEffect }}>
 									<Title fontSize={15} fontFamily='S' >{list[index].passengers.adult}</Title>
 								</Animated.View>
 							</Row>
 
 							<Row alignItems="center" justifyContent="space-between">
-								<Regular>Kids</Regular>
+								<Row>
+									{icons.child(colors.primary, 15)}
+									<Regular style={{ marginLeft: 5 }}>Kids</Regular>
+								</Row>
 								<Animated.View style={{ opacity: opacityEffect }}>
 									<Title fontSize={15} fontFamily='S' >{list[index].passengers.kids}</Title>
 								</Animated.View>
@@ -151,39 +199,21 @@ const JobStart = ({ navigation, route }) => {
 						<Flex flex={1} style={{ paddingRight: 30 }}>
 							<Title style={{ marginBottom: 5 }}>Luggags</Title>
 							<Row alignItems="center" justifyContent="space-between">
-								<Regular style={{ marginBottom: 5 }}>Bags</Regular>
+								<Row style={{ paddingBottom: 5 }}>
+									{icons.handBag(colors.primary, 15)}
+									<Regular style={{ marginLeft: 5 }}>Bags</Regular>
+								</Row>
 								<Animated.View style={{ opacity: opacityEffect }}>
 									<Title fontSize={15} fontFamily='S' >{list[index].luggage.bags}</Title>
 								</Animated.View>
 							</Row>
 							<Row alignItems="center" justifyContent="space-between">
-								<Regular>Heavy Bags</Regular>
+								<Row style={{ paddingBottom: 5 }}>
+									{icons.luggage(colors.primary, 15)}
+									<Regular style={{ marginLeft: 5 }}>Heavy Bags</Regular>
+								</Row>
 								<Animated.View style={{ opacity: opacityEffect }}>
 									<Title fontSize={15} fontFamily='S' >{list[index].luggage.heavBags}</Title>
-								</Animated.View>
-							</Row>
-						</Flex>
-
-					</Row>
-
-					<Title style={{ marginTop: 5, marginBottom: 5 }}>Extra</Title>
-
-					<Row alignItems="center" justifyContent="space-between">
-
-						<Flex flex={1} style={{ paddingRight: 30 }}>
-							<Row alignItems="center" justifyContent="space-between">
-								<Regular >Wheels</Regular>
-								<Animated.View style={{ opacity: opacityEffect }}>
-									<Title fontSize={15} fontFamily='S' >{list[index].extra.wheel}</Title>
-								</Animated.View>
-							</Row>
-						</Flex>
-
-						<Flex flex={1} style={{ paddingRight: 30 }}>
-							<Row alignItems="center" justifyContent="space-between">
-								<Regular>Heavy Bags</Regular>
-								<Animated.View style={{ opacity: opacityEffect }}>
-									<Title fontSize={15} fontFamily='S' >{list[index].extra.bagsit}</Title>
 								</Animated.View>
 							</Row>
 						</Flex>
@@ -222,10 +252,21 @@ const JobStart = ({ navigation, route }) => {
 	return (
 		<RootView>
 			<MyHeader
+				rightView={() =>
+					<TouchableOpacity onPress={() => navigation.navigate(routes.jobsDetail, { item, type: "upcoming" })}>
+						{icons.details(colors.white)}
+					</TouchableOpacity>
+				}
 				title="Start Job"
 			/>
 			{topView()}
 			{bottoView()}
+
+			<OptionModal
+				onSelect={onSelect}
+				ref={ref_options}
+			/>
+
 		</RootView>
 	)
 }
@@ -244,88 +285,80 @@ const __styles = StyleSheet.create({
 })
 
 
+const optionList = [
+	{
+		key: "detail",
+		title: "Details",
+		icon: icons.details,
+	},
+	{
+		key: "prev",
+		title: "Previous Point",
+		icon: icons.doubleleft,
+	},
+	{
+		key: "cancel",
+		title: "Cancel Job",
+		icon: icons.cross,
+	}
+]
+
 const list = [
 	{
-		date: "May 29",
-		time: "05:15 PM",
-		title: "Drop Pessengers",
+		title: "Dropping off Pessengers",
+		type: "drop",
+		point: 2,
 		address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan",
-		passengers: { adult: 4, kids: 2 },
-		luggage: { bags: 7, heavBags: 2 },
-		extra: { wheel: 1, bagsit: 1 },
+		passengers: { adult: 3, kids: 3 },
+		luggage: { bags: 2, heavBags: 2 },
 	},
 	{
-		date: "May 29",
-		time: "05:00 PM",
-		title: "Reached at Destination",
-		address: "Main Bazaar, Sahiwal, 57000, Pakistan",
-		passengers: { adult: 5, kids: 0 },
-		luggage: { bags: 2, heavBags: 10 },
-		extra: { wheel: 0, bagsit: 1 },
+		title: "Dropping off Pessengers",
+		type: "heading",
+		point: 2,
+		address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan",
+		passengers: { adult: 3, kids: 3 },
+		luggage: { bags: 2, heavBags: 2 },
 	},
 	{
-		date: "May 29",
-		time: "03:20 PM",
-		title: "Heading to Destination",
-		address: "Sahiwal Railway Station, Sahiwal, 57000, Pakistan",
-		passengers: { adult: 3, kids: 1 },
-		luggage: { bags: 7, heavBags: 4 },
-		extra: { wheel: 1, bagsit: 1 },
-	},
-	{
-		date: "May 29",
-		time: "03:15 PM",
-		title: "Picked up other pessengers",
-		address: "Gulshan-e-Iqbal, Sahiwal, 57000, Pakistan",
-		passengers: { adult: 1, kids: 6 },
-		luggage: { bags: 10, heavBags: 1 },
-		extra: { wheel: 0, bagsit: 0 },
-	},
-	{
-		date: "May 29",
-		time: "3:00 PM",
-		title: "Reached at Pickup Location B",
-		address: "Gulshan-e-Iqbal, Sahiwal, 57000, Pakistan",
-		passengers: { adult: 4, kids: 2 },
-		luggage: { bags: 3, heavBags: 4 },
-		extra: { wheel: 1, bagsit: 1 },
-	},
-	{
-		date: "May 29",
-		time: "01:20 PM",
-		title: "Heading to pick other pessengers",
-		address: "Allama Iqbal Town, Lahore, 54000, Pakistan",
-		type: "picking",
+		title: "Dropping off Pessengers",
+		type: "drop",
+		point: 1,
+		address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan",
 		passengers: { adult: 2, kids: 2 },
-		luggage: { bags: 10, heavBags: 2 },
-		extra: { wheel: 0, bagsit: 0 },
+		luggage: { bags: 5, heavBags: 5 },
 	},
 	{
-		date: "May 30",
-		time: "01:15 PM",
-		title: "Picked the pessengers",
-		address: "Driver HQ, Lahore, 54000, Pakistan",
-		passengers: { adult: 3, kids: 5 },
-		luggage: { bags: 9, heavBags: 8 },
-		extra: { wheel: 1, bagsit: 1 },
+		title: "Startings Journary toward drop offs",
+		type: "start",
+		point: 1,
+		address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan",
+		passengers: { adult: 2, kids: 2 },
+		luggage: { bags: 5, heavBags: 5 },
 	},
 	{
-		date: "May 29",
-		time: "01:00 PM",
-		title: "Reached at Pickup Location A",
-		address: "Gulshan-e-Iqbal, Sahiwal, 57000, Pakistan",
-		passengers: { adult: 10, kids: 8 },
-		luggage: { bags: 10, heavBags: 10 },
-		extra: { wheel: 0, bagsit: 1 },
+		title: "Picking up Pessengers",
+		type: "pickup",
+		point: 2,
+		address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan",
+		passengers: { adult: 2, kids: 2 },
+		luggage: { bags: 5, heavBags: 5 },
 	},
 	{
-		date: "May 30",
-		time: "12:00 PM",
-		title: "Heading to Pickup",
-		address: "Johar Town, Lahore, 54000, Pakistan",
-		passengers: { adult: 7, kids: 6 },
-		luggage: { bags: 12, heavBags: 0 },
-		extra: { wheel: 1, bagsit: 0 },
+		title: "Picking up Pessengers",
+		type: "heading",
+		point: 2,
+		address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan",
+		passengers: { adult: 2, kids: 2 },
+		luggage: { bags: 5, heavBags: 5 },
+	},
+	{
+		title: "Picking up Pessengers",
+		type: "pickup",
+		point: 1,
+		address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan",
+		passengers: { adult: 3, kids: 3 },
+		luggage: { bags: 2, heavBags: 2 },
 	},
 ];
 

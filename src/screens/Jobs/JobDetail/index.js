@@ -1,4 +1,4 @@
-import { Image, Pressable, ScrollView, StyleSheet, View, } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View, } from 'react-native'
 import React from 'react'
 import RootView from '../../../components/RootView'
 import MyHeader from '../../../components/MyHeader'
@@ -10,6 +10,7 @@ import { routes } from '../../../navigations/routes'
 
 const JobDetail = ({ navigation, route }) => {
 	const { item, type } = route.params
+
 
 	const alphabets = [
 		'A', 'B', 'C', 'D', 'E', 'F', 'G',
@@ -25,10 +26,10 @@ const JobDetail = ({ navigation, route }) => {
 				<SwipeButton
 					shouldResetAfterSuccess={true}
 					disableActiveOpacity={true}
-					railBackgroundColor={colors.primary}
+					railBackgroundColor={colors.pickerPointer}
 					onSwipeSuccess={() => navigation.navigate(routes.jobStart, { item })}
 					railStyles={{
-						backgroundColor: colors.primary,
+						backgroundColor: colors.pickerPointer,
 						borderWidth: 0,
 					}}
 					thumbIconBackgroundColor={colors.lightBG}
@@ -37,8 +38,9 @@ const JobDetail = ({ navigation, route }) => {
 						paddingVertical: 5,
 						paddingHorizontal: 2,
 						marginHorizontal: 0,
+						borderWidth: 0,
 					}}
-					thumbIconComponent={() => icons.doubleright()}
+					thumbIconComponent={() => icons.doubleright(colors.pickerPointer, 17)}
 					thumbIconStyles={{
 						borderWidth: 0,
 					}}
@@ -103,7 +105,7 @@ const JobDetail = ({ navigation, route }) => {
 				<ScrollView showsVerticalScrollIndicator={false}>
 					{/* <Title>{"Ava Thompson"}</Title> */}
 					<View style={__styles.taskView}>
-						<Title fontSize={20} >{"Ava Thompson"}</Title>
+						<Title fontSize={20} color={colors.primary} >{"Ava Thompson"}</Title>
 						<Row marginTop={5} alignItems="center">
 							<Row>
 								{icons.calendar(colors.primary, 15)}
@@ -145,7 +147,7 @@ const JobDetail = ({ navigation, route }) => {
 					</View>
 
 					<Row marginTop={15} paddingHorizontal={10}>
-						<Title>{"Routes"}</Title>
+						<Title color={colors.primary}>{"Routes"}</Title>
 					</Row>
 					<Flex mt={5}>
 						{taskslist.map((item, index) => {
@@ -210,14 +212,6 @@ const JobDetail = ({ navigation, route }) => {
 																		{icons.person(colors.primary, 12)}
 																		<Flex ml={2}>
 																			<Regular fontFamily='M' color={colors.primary}>{item?.person}</Regular>
-																		</Flex>
-																	</Row>}
-
-																{item?.child &&
-																	<Row style={{ marginLeft: 10 }} alignItems="center">
-																		{icons.child(colors.primary, 12)}
-																		<Flex ml={2}>
-																			<Regular fontFamily='M' color={colors.primary}>{1}</Regular>
 																		</Flex>
 																	</Row>}
 

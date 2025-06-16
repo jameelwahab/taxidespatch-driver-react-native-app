@@ -82,6 +82,7 @@ export const icons = {
 	card: (color = colors.icons, size = 20) => <AntDesign name="creditcard" color={color} size={size} />,
 	checkfill: (color = colors.icons, size = 20) => <AntDesign name="checkcircle" color={color} size={size} />,
 	doubleright: (color = colors.icons, size = 20) => <AntDesign name="doubleright" color={color} size={size} />,
+	doubleleft: (color = colors.icons, size = 20) => <AntDesign name="doubleleft" color={color} size={size} />,
 	done: (color = colors.icons, size = 20) => <MaterialIcons name="done" color={color} size={size} />,
 	privacy: (color = colors.icons, size = 20) => <MaterialIcons name="privacy-tip" color={color} size={size} />,
 	checkMark: (color = colors.icons, size = 20) => <Ionicons name="checkmark-done" color={color} size={size} />,
@@ -103,5 +104,6 @@ export const icons = {
 
 	totalbags: (color = undefined, size = 20) => <Image source={require("../assets/icons/suitcase.png")} style={{ height: size, width: size, tintColor: color }} />,
 	personWithChild: (color = undefined, size = 20) => <Image source={require("../assets/icons/withChild.png")} style={{ height: size, width: size, tintColor: color }} />,
+	details: (color = undefined, size = 20) => <Image source={require("../assets/icons/details.png")} style={{ height: size, width: size, tintColor: color }} />,
 }
 

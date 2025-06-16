@@ -21,7 +21,7 @@ const Heading = ({
 const Title = ({
 	fontSize = 15,
 	fontFamily = "B",
-	color = colors.text,
+	color = colors.primary,
 	style,
 	children,
 	...props }) => {
