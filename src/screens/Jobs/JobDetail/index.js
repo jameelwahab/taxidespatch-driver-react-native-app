@@ -1,138 +1,250 @@
-import { View, Text, TouchableOpacity, Image, Pressable, Alert, ScrollView, StyleSheet } from 'react-native'
-import React, { useState } from 'react'
+import { Image, Pressable, ScrollView, StyleSheet, View, } from 'react-native'
+import React from 'react'
 import RootView from '../../../components/RootView'
-import { Description, Heading, Regular, Title } from '../../../components/Typography'
 import MyHeader from '../../../components/MyHeader'
-import { Flex, Row } from '../../../UIComponents/FlexViews'
-import { __styles } from './__styles'
 import { colors, fonts, icons } from '../../../utils'
 import SwipeButton from 'rn-swipe-button';
-import Collapsible from 'react-native-collapsible'
+import { Description, Regular, Title } from '../../../components/Typography'
+import { Flex, Row } from '../../../UIComponents/FlexViews'
+import { routes } from '../../../navigations/routes'
 
 const JobDetail = ({ navigation, route }) => {
+	const { item, type } = route.params
 
-	const { type } = route?.params
-	const [currPoint, setCurrPoint] = useState("")
-	const isLive = type == "live";
+	const alphabets = [
+		'A', 'B', 'C', 'D', 'E', 'F', 'G',
+		'H', 'I', 'J', 'K', 'L', 'M', 'N',
+		'O', 'P', 'Q', 'R', 'S', 'T', 'U',
+		'V', 'W', 'X', 'Y', 'Z'
+	]
 
-	const detailView = (icon, title, value) => {
+	const swipeBtn = () => {
+		if (type == undefined || type == "upcoming") return
 		return (
-
-			<Row marginTop={10} marginBottom={10} alignItems="center" justifyContent="space-between">
-				<Row alignItems="center">
-					<Flex style={{}} flex={1} >
-						<Description fontSize={12} >{title}</Description>
-					</Flex>
-					<Regular fontSize={13} fontFamily="B" >{value}</Regular>
-				</Row>
-			</Row>
-
-		)
-	}
-
-	const routeView = (index, isActive = false) => {
-		return (
-			<View style={{ width: 20, marginLeft: 5, alignItems: "center" }} >
-				<View style={{ borderLeftWidth: 1, borderLeftColor: (index == 0 && !isActive) ? colors.white : colors.icons, flex: 1 }} />
-
-				{icons.location(index != 2 ? "#428D4D" : "#D73131", 15)}
-
-				<View style={{ borderLeftWidth: 1, borderLeftColor: (index == (taskslist.length - 1) && !isActive) ? colors.white : colors.icons, flex: 1 }} />
+			<View style={{ marginTop: "auto" }}>
+				<SwipeButton
+					shouldResetAfterSuccess={true}
+					disableActiveOpacity={true}
+					railBackgroundColor={colors.primary}
+					onSwipeSuccess={() => navigation.navigate(routes.jobStart, { item })}
+					railStyles={{
+						backgroundColor: colors.primary,
+						borderWidth: 0,
+					}}
+					thumbIconBackgroundColor={colors.lightBG}
+					height={50}
+					containerStyles={{
+						paddingVertical: 5,
+						paddingHorizontal: 2,
+						marginHorizontal: 0,
+					}}
+					thumbIconComponent={() => icons.doubleright()}
+					thumbIconStyles={{
+						borderWidth: 0,
+					}}
+					titleStyles={{
+						fontSize: 15,
+						color: colors.white,
+						includeFontPadding: false,
+						fontFamily: fonts.bold
+					}}
+					title="Start The Job"
+				/>
 			</View>
 		)
 	}
 
+	const jobStatus = () => {
+		return (
+			<Flex mt={10}>
+				<Regular fontSize={12} fontFamily="B" >{"Status"}</Regular>
+				<View style={{ alignSelf: "flex-start", paddingHorizontal: 8, paddingVertical: 1, backgroundColor: statusColors["live"]?.bg, borderRadius: 10 }}>
+					<Description style={{ textTransform: "capitalize" }} fontFamily='B' color={statusColors["live"]?.text} >{"Live"}</Description>
+				</View>
+			</Flex>
+		)
+	}
+
+
+	const detailView = (icon, title, value) => {
+		return (
+			<Row marginTop={10} alignItems="center">
+				<Flex mt={0} ml={0}  >
+					<Regular fontSize={12} fontFamily="B" >{title}</Regular>
+					<Description fontSize={12} >{value}</Description>
+				</Flex>
+			</Row>
+		)
+	}
+
+
+	const routeView = (item, index,) => {
+		return (
+			<View style={{ width: 20, marginRight: 5, alignItems: "center" }} >
+				<View style={{ borderLeftWidth: 1, borderLeftColor: (index == 0) ? colors.white : colors.icons, flex: 1 }} />
+				<View style={{ width: 20, height: 20, backgroundColor: item?.type == "pickup" ? "#428D4D" : "#D73131", borderRadius: 20 / 2, alignItems: "center", justifyContent: "center", }}>
+					<Regular fontSize={13}
+						color={colors.white}
+						fontFamily='B' >
+						{alphabets[index]}
+					</Regular>
+				</View>
+				<View style={{ borderLeftWidth: 1, borderLeftColor: (index == (taskslist.length - 1)) ? colors.white : colors.icons, flex: 1 }} />
+			</View>
+		)
+	}
+
+
 	return (
-		<RootView style={{}}>
+		<RootView>
 			<MyHeader title='Job Overview' />
+
 			<Flex flex={1} mt={7}>
 				<ScrollView showsVerticalScrollIndicator={false}>
+					{/* <Title>{"Ava Thompson"}</Title> */}
+					<View style={__styles.taskView}>
+						<Title fontSize={20} >{"Ava Thompson"}</Title>
+						<Row marginTop={5} alignItems="center">
+							<Row>
+								{icons.calendar(colors.primary, 15)}
+								<Flex ml={3}>
+									<Regular>{"May 25, 2025"}</Regular>
+								</Flex>
+							</Row>
 
-					<Collapsible collapsed={currPoint != ""}>
-						<View style={__styles.taskView}>
-							{detailView(icons.person, "Reference", "Ava Thompson")}
-							{detailView(icons.pound, "Fare", "£250")}
-							{detailView(icons.calendar, "Date", "May 25, 2025")}
-							{detailView(icons.clock, "Time", "06:30 PM")}
-						</View>
-					</Collapsible>
+							<Row style={{ marginLeft: 20 }} >
+								{icons.clock(colors.primary, 15)}
+								<Flex ml={3}>
+									<Regular>{"06:30 PM"}</Regular>
+								</Flex>
+							</Row>
+						</Row>
 
-					<Flex mt={10}>
-					</Flex>
-					<Row marginTop={10} >
+						<Row marginTop={5}>
+							<Flex flex={1}>
+								{detailView(icons.pound, "Job Fare (£)", "250")}
+							</Flex>
+							<Flex flex={1}>
+								{detailView(icons.pound, "Car Type", "Executive")}
+							</Flex>
+						</Row>
+						<Row marginTop={5}>
+							<Flex flex={1}>
+								{detailView(icons.pound, "Driver's Fare (£)", "150")}
+							</Flex>
+							<Flex flex={1}>
+								{jobStatus()}
+							</Flex>
+						</Row>
+
+						{detailView(icons.pound, "Payment Type", "Cash")}
+						{detailView(icons.pound, "Detail", "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.")}
+
+
+
+					</View>
+
+					<Row marginTop={15} paddingHorizontal={10}>
 						<Title>{"Routes"}</Title>
 					</Row>
-
 					<Flex mt={5}>
 						{taskslist.map((item, index) => {
 							return (
-								<Row>
-									{routeView(index)}
+								<Row key={index}>
+									{routeView(item, index)}
 									<Flex flex={1}>
 										<Pressable
 											style={[__styles.taskView, { padding: 10, backgroundColor: colors.lightBG }]} >
 
 											<Row>
-												<Flex style={__styles.leftBox} flex={1}>
-													<Flex flex={1}>
-														<Regular fontFamily='B'>{item?.time}</Regular>
-														{item.type != "drop" &&
-															<Description >{item?.date}</Description>
-														}
-													</Flex>
-
-													{/* <Pressable
-                      style={{ height: 20, width: 20, backgroundColor: colors.primaryLight, borderRadius: 20 / 2, alignItems: "center", justifyContent: "center", }}>
-                      {icons.drag(colors.primary, 18)}
-                    </Pressable> */}
-
-
-												</Flex>
 												<Flex flex={3} style={__styles.rightBox} >
-
-													<Title fontFamily='B' style={{ textTransform: "capitalize" }} >{item?.type}</Title>
-
-													{item?.phone &&
-														<Flex mt={2}>
-															<Row alignItems="center">
-																{icons.phoneFilled(undefined, 12)}
-																<Flex ml={3}>
-																	<Regular fontFamily='B' color={colors.primary} >{item?.phone}</Regular>
-																</Flex>
-															</Row>
+													<Row>
+														<Flex flex={1}>
+															<Title fontFamily='B' style={{ textTransform: "capitalize" }} >{item?.type}</Title>
 														</Flex>
-													}
+
+														{item.type != "drop" &&
+															<Regular color={colors.secondary} fontFamily='B'>{item?.date + ","}</Regular>
+														}
+														<Flex ml={5}>
+															<Regular color={colors.secondary} fontFamily='B'>{item?.time}</Regular>
+														</Flex>
+
+													</Row>
 
 													<Flex mt={2}>
 														<Row>
-															<View style={{ marginTop: 3 }}>
-																{icons.location(item.type != "drop" ? colors.pickerPointer : colors.dropPointer, 12)}
+															<View style={{ marginTop: 2 }}>
+																{icons.location(item.type != "drop" ? colors.pickerPointer : colors.dropPointer, 14)}
 															</View>
-															<Regular style={{ marginLeft: 2 }}>{item?.address}</Regular>
+															<Regular fontSize={14} style={{ marginLeft: 2 }}>{item?.address}</Regular>
 														</Row>
 													</Flex>
 
 
-													<View style={{ marginTop: 3 }}>
-														<Row>
-															<Row alignItems="center">
-																{icons.person(colors.primary, 12)}
-																<Flex ml={2}>
-																	<Regular fontFamily='M' color={colors.primary}>{item?.person}</Regular>
-																</Flex>
-															</Row>
 
-															{item?.bags &&
-																<Row style={{ marginLeft: 10 }} alignItems="center">
-																	{icons.luggage(colors.primary, 12)}
-																	<Flex ml={2}>
-																		<Regular fontFamily='M' color={colors.primary}>{item?.bags}</Regular>
+
+													<View style={{ marginTop: 3 }}>
+
+
+														<Row>
+
+
+															<Flex flex={1}>
+																{item?.phone &&
+																	<Flex mt={2}>
+																		<Row style={{ marginRight: 10 }} alignItems="center">
+																			{icons.phoneFilled(colors.primary, 12)}
+																			<Flex ml={3}>
+																				<Regular fontFamily='M' color={colors.primary}>{item?.phone}</Regular>
+																			</Flex>
+																		</Row>
 																	</Flex>
-																</Row>
-															}
+																}
+															</Flex>
+
+															{item.type != "drop" && <>
+
+																{item?.person &&
+																	<Row alignItems="center">
+																		{icons.person(colors.primary, 12)}
+																		<Flex ml={2}>
+																			<Regular fontFamily='M' color={colors.primary}>{item?.person}</Regular>
+																		</Flex>
+																	</Row>}
+
+																{item?.child &&
+																	<Row style={{ marginLeft: 10 }} alignItems="center">
+																		{icons.child(colors.primary, 12)}
+																		<Flex ml={2}>
+																			<Regular fontFamily='M' color={colors.primary}>{1}</Regular>
+																		</Flex>
+																	</Row>}
+
+																{item?.bags &&
+																	<Row style={{ marginLeft: 10 }} alignItems="center">
+																		{icons.luggage(colors.primary, 12)}
+																		<Flex ml={2}>
+																			<Regular fontFamily='M' color={colors.primary}>{item?.bags}</Regular>
+																		</Flex>
+																	</Row>
+																}
+
+																{item?.handBag &&
+																	<Row style={{ marginLeft: 10 }} alignItems="center">
+																		{icons.handBag(colors.primary, 12)}
+																		<Flex ml={2}>
+																			<Regular fontFamily='M' color={colors.primary}>{1}</Regular>
+																		</Flex>
+																	</Row>}
+															</>}
 														</Row>
 													</View>
 
+													{item?.note &&
+														<View style={{ marginTop: 3 }}>
+															<Regular><Regular fontFamily='B' color={colors.primary}>Note: </Regular>{item?.note}</Regular>
+														</View>}
 												</Flex>
 											</Row>
 										</Pressable>
@@ -141,75 +253,94 @@ const JobDetail = ({ navigation, route }) => {
 							)
 						})}
 					</Flex>
-
 				</ScrollView>
-
-				<Flex>
-					<View style={{}}>
-
-						<SwipeButton
-							railBackgroundColor={colors.primary}
-							onSwipeSuccess={() => setCurrPoint(taskslist[0].type)}
-							onSwipeFail={() => setCurrPoint("")}
-							railStyles={{
-								backgroundColor: colors.secondary,
-								borderWidth: 0,
-							}}
-							thumbIconBackgroundColor={colors.lightBG}
-							height={50}
-							containerStyles={{ paddingVertical: 5, paddingHorizontal: 2 }}
-							thumbIconStyles={{
-								borderWidth: 0,
-							}}
-							titleStyles={{
-								fontSize: 15,
-								color: colors.white,
-								includeFontPadding: false,
-								fontFamily: fonts.bold
-							}}
-							title="Start The Job"
-						/>
-					</View>
-				</Flex>
 			</Flex>
-
+			{swipeBtn()}
 		</RootView>
 	)
 }
 
 export default JobDetail
 
-const optionList = () => [
-	{
-		title: "Edit",
-		icon: () => icons.edit2(colors.icon),
-		value: 'edit'
+const __styles = StyleSheet.create({
+	addView: {
+		backgroundColor: colors.secondary,
+		borderRadius: 20,
+		height: 40,
+		alignItems: "center",
+		justifyContent: "center",
+		flexDirection: "row",
+		marginTop: 5
 	},
-	{
-		title: "Delete",
-		icon: () => icons.trashFilled(colors.icon),
-		value: 'delete'
-	}
-]
+
+	taskView: {
+		// backgroundColor: "#F3DD69",
+		backgroundColor: colors.lightBG,
+		padding: 10,
+		// paddingBottom:5,
+
+		borderRadius: 10,
+
+
+		// marginTop: 10,
+		marginBottom: 10,
+		marginTop: 5,
+		borderWidth: 1,
+		borderColor: colors.primary + "22",
+	},
+	chip: {
+		// borderWidth: 1,
+		// borderColor: colors.primary,
+		alignSelf: "flex-start",
+		borderRadius: 30,
+		marginRight: 15
+		// paddingHorizontal: 10,
+		// paddingVertical: 2,
+		// backgroundColor: colors.primary
+
+	},
+
+	profile_container: {
+		// backgroundColor: "#F3DD69",
+		// marginHorizontal: 10,
+
+		backgroundColor: colors.lightBG,
+		padding: 10,
+		// marginHorizontal: 10,
+
+		borderRadius: 10,
+		borderWidth: 1,
+		borderColor: colors.primary + "22",
+
+		// marginTop: 15
+		// marginTop: 5
+	},
+})
+
 
 
 const taskslist = [
 	{
 		type: "pickup",
 		person: 2,
+		child: 1,
 		address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan",
 		date: "May 29",
 		time: "09:30 PM",
 		phone: "+44 20 7123 4567",
 		bags: 1,
+		handBag: 1,
 	},
 	{
 		type: "pickup",
 		person: 1,
+		child: 0,
 		address: "Scheme 2 Farid Town, Sahiwal, Pakistan",
 		date: "May 29",
 		time: "10:00 PM",
 		bags: 3,
+		handBag: 0,
+		note: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua",
 	},
 	{
 		type: "drop",
@@ -217,6 +348,30 @@ const taskslist = [
 		address: "M3MQ+PFR, Naiki Midhali Road, Sahiwal, Pakistan",
 		date: "May 30",
 		time: "12:00 PM",
-	},
-
+	}
 ]
+
+
+let statusColors = {
+	"cancelled": {
+		bg: "#DE4841",
+		text: "#FFFFFF"
+	},
+	"pending": {
+		bg: "#EBBD46",
+		text: "#000000"
+	},
+	"live": {
+		// bg: "#EBBD46",
+		bg: "#A8D14B",
+		text: "#000000"
+	},
+	"completed": {
+		bg: "#3B864B",
+		text: "#FFFFFF"
+	},
+	"assigned": {
+		bg: "#428EDA",
+		text: "#FFFFFF"
+	}
+}

@@ -23,7 +23,12 @@ export const icons = {
 
 	logout: (color = undefined, size = 20) => <Image source={require("../assets/icons/logout.png")} style={{ height: size, width: size, tintColor: color }} />,
 
+	whatsappImg: (color = undefined, size = 20) => <Image source={require("../assets/images/whatsapp.png")} style={{ height: size, width: size, tintColor: color }} />,
+	phoneImg: (color = undefined, size = 20) => <Image source={require("../assets/images/phone.png")} style={{ height: size, width: size, tintColor: color }} />,
+	messageImg: (color = undefined, size = 20) => <Image source={require("../assets/images/comment.png")} style={{ height: size, width: size, tintColor: color }} />,
 
+	child: (color = colors.icon, size = 20) => <MaterialCommunityIcons name="human-male-child" size={size} color={color} />,
+	handBag: (color = colors.icon, size = 20) => <Ionicons name="bag" size={size} color={color} />,
 	lock: (color = colors.icon, size = 20) => <Feather name="lock" size={size} color={color} />,
 	lock2: (color = colors.icon, size = 20) => <Entypo name="lock" size={size} color={color} />,
 	back: (color = colors.icon, size = 20) => <Ionicons name="arrow-back-outline" color={color} size={size} />,
@@ -76,6 +81,7 @@ export const icons = {
 	search: (color = colors.icons, size = 20) => <Feather name="search" color={color} size={size} />,
 	card: (color = colors.icons, size = 20) => <AntDesign name="creditcard" color={color} size={size} />,
 	checkfill: (color = colors.icons, size = 20) => <AntDesign name="checkcircle" color={color} size={size} />,
+	doubleright: (color = colors.icons, size = 20) => <AntDesign name="doubleright" color={color} size={size} />,
 	done: (color = colors.icons, size = 20) => <MaterialIcons name="done" color={color} size={size} />,
 	privacy: (color = colors.icons, size = 20) => <MaterialIcons name="privacy-tip" color={color} size={size} />,
 	checkMark: (color = colors.icons, size = 20) => <Ionicons name="checkmark-done" color={color} size={size} />,
@@ -89,9 +95,13 @@ export const icons = {
 	money: (color = colors.icons, size = 20) => <FontAwesome6 name="money-check" color={color} size={size} />,
 	luggage: (color = colors.icons, size = 20) => <Image source={require("../assets/icons/luggage.png")} style={{ height: size, width: size, tintColor: color }} />,
 
+
 	seat: (color = colors.icons, size = 20) => <MaterialCommunityIcons name="car-seat" color={color} size={size} />,
 	forwardArrow: (size = 20, color = colors.primary) => { return (<Ionicons name="chevron-forward" color={color} size={size} />) },
 	backwardArrow: (size = 20, color = colors.primary) => { return (<Ionicons name="chevron-back" color={color} size={size} />) },
 	cross: (color = colors.icon, size = 20) => { return (<Ionicons name="close" color={color} size={size} />) },
+
+	totalbags: (color = undefined, size = 20) => <Image source={require("../assets/icons/suitcase.png")} style={{ height: size, width: size, tintColor: color }} />,
+	personWithChild: (color = undefined, size = 20) => <Image source={require("../assets/icons/withChild.png")} style={{ height: size, width: size, tintColor: color }} />,
 }
 

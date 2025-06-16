@@ -10,7 +10,7 @@ export const MyButton = ({
 	outline = false,
 	title = "",
 	color = undefined,
-	radius = 10,
+	radius = 50,
 	letterSpacing = 0,
 	customView = undefined,
 	handlePress = () => { },

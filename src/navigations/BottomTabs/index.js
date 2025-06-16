@@ -7,6 +7,7 @@ import { colors, fonts, icons } from '../../utils';
 import { routes } from '../routes';
 import { Description } from '../../components/Typography';
 import Accounts from '../../screens/Account';
+import JobList from '../../screens/Jobs';
 
 const BottomTabs = () => {
 
@@ -40,6 +41,16 @@ const BottomTabs = () => {
 				}}
 			/>
 
+
+			<Tab.Screen
+				name={routes.jobs} component={JobList}
+				options={{
+					title: "Jobs",
+					tabBarIcon: ({ color }) => icons.job(color),
+					tabBarLabel: ({ focused, color, children }) =>
+						<Description style={{ marginTop: 2 }} fontFamily={"B"} color={color} >{children}</Description>
+				}}
+			/>
 
 			<Tab.Screen
 				name={routes.account} component={Accounts}

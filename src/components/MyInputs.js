@@ -18,6 +18,8 @@ const MyInputs = ({
 	style,
 	autoFocus = false,
 	enabled = true,
+	multiline = false,
+	textAlignVertical = "auto",
 }) => {
 	const [showPassword, setShowPassword] = useState(false)
 
@@ -44,9 +46,10 @@ const MyInputs = ({
 							placeholder={placeholder}
 							autoFocus={autoFocus}
 							onChangeText={handleChange}
+							textAlignVertical={textAlignVertical}
 							keyboardType={isNumber ? "decimal-pad" : isEmail ? "email-address" : "default"}
 							secureTextEntry={isPassword ? !showPassword : false}
-							// multiline={multiline}
+							multiline={multiline}
 							render={innerProps => (
 								<NativeTextInput {...innerProps}
 									style={[{ paddingHorizontal: 12, height: HP('2'), },]} />)}

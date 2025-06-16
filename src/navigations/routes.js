@@ -16,5 +16,7 @@ export const routes = {
 
 	jobs: "JOBS_LIST_DETAIL_SCREEN",
 	jobsDetail: "JOBS_DETAIL_SCREEN",
+	jobStart: "JOBS_START_SCREEN",
+	jobFinish: "JOBS_FINISH_SCREEN",
 
 }
