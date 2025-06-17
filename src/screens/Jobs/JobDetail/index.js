@@ -1,5 +1,5 @@
-import { Pressable, ScrollView, StyleSheet, View, } from 'react-native'
-import React from 'react'
+import { Animated, Pressable, ScrollView, StyleSheet, View, useAnimatedValue, } from 'react-native'
+import React, { useEffect } from 'react'
 import RootView from '../../../components/RootView'
 import MyHeader from '../../../components/MyHeader'
 import { colors, fonts, icons } from '../../../utils'
@@ -10,6 +10,8 @@ import { routes } from '../../../navigations/routes'
 
 const JobDetail = ({ navigation, route }) => {
 	const { item, type } = route.params
+	const fadeRepeat = useAnimatedValue(0);
+	const iconAnimate = useAnimatedValue(0);
 
 
 	const alphabets = [
@@ -18,6 +20,45 @@ const JobDetail = ({ navigation, route }) => {
 		'O', 'P', 'Q', 'R', 'S', 'T', 'U',
 		'V', 'W', 'X', 'Y', 'Z'
 	]
+
+	const cycleAnimate = () => {
+		Animated.sequence([
+			Animated.timing(fadeRepeat, {
+				toValue: 1,
+				duration: 1000,
+				useNativeDriver: true,
+			}),
+			Animated.timing(fadeRepeat, {
+				toValue: 0,
+				duration: 1000,
+				useNativeDriver: true,
+			})
+		]).start(() => {
+			cycleAnimate();
+		});
+	}
+
+	const forwardAnimate = () => {
+		Animated.sequence([
+			Animated.timing(iconAnimate, {
+				toValue: 5,
+				duration: 1000,
+				useNativeDriver: true,
+			}),
+			Animated.timing(iconAnimate, {
+				toValue: 0,
+				duration: 1000,
+				useNativeDriver: true,
+			}),
+		]).start(() => {
+			forwardAnimate();
+		})
+	}
+
+	useEffect(() => {
+		cycleAnimate()
+		forwardAnimate()
+	}, [])
 
 	const swipeBtn = () => {
 		if (type == undefined || type == "upcoming") return
@@ -40,17 +81,19 @@ const JobDetail = ({ navigation, route }) => {
 						marginHorizontal: 0,
 						borderWidth: 0,
 					}}
-					thumbIconComponent={() => icons.doubleright(colors.pickerPointer, 17)}
+					thumbIconComponent={() =>
+						<Animated.View style={{ transform: [{ translateX: iconAnimate }] }}>
+							{icons.doubleright(colors.pickerPointer, 17)}
+						</Animated.View>
+					}
 					thumbIconStyles={{
 						borderWidth: 0,
 					}}
-					titleStyles={{
-						fontSize: 15,
-						color: colors.white,
-						includeFontPadding: false,
-						fontFamily: fonts.bold
-					}}
-					title="Start The Job"
+					titleComponent={() =>
+						<Animated.View style={{ opacity: fadeRepeat }}>
+							<Regular color={colors.white} fontSize={15} fontFamily="b">Start the job</Regular>
+						</Animated.View>
+					}
 				/>
 			</View>
 		)
@@ -83,7 +126,7 @@ const JobDetail = ({ navigation, route }) => {
 	const routeView = (item, index,) => {
 		return (
 			<View style={{ width: 20, marginRight: 5, alignItems: "center" }} >
-				<View style={{ borderLeftWidth: 1, borderLeftColor: (index == 0) ? colors.white : colors.icons, flex: 1 }} />
+				<View style={{ borderLeftWidth: 1, borderLeftColor: (index == 0) ? colors.icons : colors.icons, flex: 1 }} />
 				<View style={{ width: 20, height: 20, backgroundColor: item?.type == "pickup" ? "#428D4D" : "#D73131", borderRadius: 20 / 2, alignItems: "center", justifyContent: "center", }}>
 					<Regular fontSize={13}
 						color={colors.white}
@@ -156,7 +199,7 @@ const JobDetail = ({ navigation, route }) => {
 									{routeView(item, index)}
 									<Flex flex={1}>
 										<Pressable
-											style={[__styles.taskView, { padding: 10, backgroundColor: colors.lightBG }]} >
+											style={[__styles.taskView, { padding: 10 }]} >
 
 											<Row>
 												<Flex flex={3} style={__styles.rightBox} >
@@ -258,7 +301,7 @@ export default JobDetail
 
 const __styles = StyleSheet.create({
 	addView: {
-		backgroundColor: colors.secondary,
+		backgroundColor: colors.primary,
 		borderRadius: 20,
 		height: 40,
 		alignItems: "center",
@@ -269,9 +312,8 @@ const __styles = StyleSheet.create({
 
 	taskView: {
 		// backgroundColor: "#F3DD69",
-		backgroundColor: colors.lightBG,
+		backgroundColor: colors.white,
 		padding: 10,
-		// paddingBottom:5,
 
 		borderRadius: 10,
 
@@ -279,8 +321,6 @@ const __styles = StyleSheet.create({
 		// marginTop: 10,
 		marginBottom: 10,
 		marginTop: 5,
-		borderWidth: 1,
-		borderColor: colors.primary + "22",
 	},
 	chip: {
 		// borderWidth: 1,

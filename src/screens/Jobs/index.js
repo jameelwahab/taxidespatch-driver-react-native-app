@@ -1,118 +1,209 @@
-import { View, FlatList, Pressable, Image, StyleSheet } from 'react-native'
+import { View, FlatList, Pressable, Image, Linking, StyleSheet, TouchableOpacity } from 'react-native'
 import React, { useRef, useState } from 'react'
 import RootView from '../../components/RootView'
 import MyHeader from '../../components/MyHeader'
 import { Flex, Row } from '../../UIComponents/FlexViews'
 import { routes } from '../../navigations/routes'
 import { colors, icons } from '../../utils'
-import { Description, Regular, Title } from '../../components/Typography'
+import { Description, Heading, Regular, Title } from '../../components/Typography'
 import Divider from '../../UIComponents/Divider'
+import clipName from '../../functions/clipName'
 
 const JobList = ({ navigation }) => {
 	const [selectedTab, setSelectedTab] = useState(0)
 	const tab_ref = useRef(null)
 
-
-
-
-	const __renderItem = ({ item, index }) => {
+	const __renderItem = ({ item, index, type }) => {
 		return (
-			<Pressable
-				onPress={() => navigation.navigate(routes.jobsDetail, { item, type: (selectedTab == 0 || selectedTab == 3) ? "live" : "upcoming" })}
-				style={__styles.taskView}>
-				<Row alignItems="center">
-					<Flex flex={1}>
-						<Regular color={colors.primary} fontSize={16} fontFamily='S'  >{item?.referene}</Regular>
-						<Row alignItems="center">
-							<Description fontFamily='M' >{item?.phone}</Description>
-							{selectedTab == 0 &&
-								<View style={{ marginLeft: 5, paddingHorizontal: 8, paddingVertical: 1, backgroundColor: statusColors[item?.status]?.bg, borderRadius: 10 }}>
-									<Description style={{ textTransform: "capitalize" }} fontFamily='B' color={statusColors[item?.status]?.text} >{item?.status}</Description>
-								</View>}
-						</Row>
-					</Flex>
-					<Flex>
-						<Title color={colors.primary} >£{item?.price}</Title>
-					</Flex>
+			<TouchableOpacity
+				activeOpacity={0.8}
+				onPress={() => navigation.navigate(routes.jobsDetail, { item, type })}
+				style={{ backgroundColor: colors.white, paddingHorizontal: 10, paddingBottom: 10, borderRadius: 10, marginBottom: 10 }}>
+
+				<Row justifyContent="center">
+					<View style={{ backgroundColor: statusColors[item?.status].bg, width: 100, height: 20, alignItems: "center", borderBottomEndRadius: 5, borderBottomLeftRadius: 5, opacity: selectedTab != 0 ? 0 : 1 }}>
+						<Regular color={statusColors[item?.status].text} style={{ textTransform: "capitalize" }}>{item?.status}</Regular>
+					</View>
 				</Row>
 
+				<Row alignItems="center">
+					<View style={{ backgroundColor: colors.secondary, width: 30, height: 30, borderRadius: 50, alignItems: 'center', justifyContent: 'center' }}>
+						<Description color={colors.white}>{clipName(item.referene)}</Description>
+					</View>
+					<View style={{ marginLeft: 5 }}>
+						<Title style={{}}>{item.referene}</Title>
+					</View>
+				</Row>
+
+				<View style={{ marginTop: 15 }}>
+
+					<Row alignItems="center" justifyContent="space-between">
+
+						<View style={{ alignItems: 'center', justifyContent: 'center', marginRight: 10 }}>
+							<Row>
+								<View style={{ backgroundColor: colors.secondary + "40", borderRadius: 50, width: 20, height: 20, alignItems: 'center', justifyContent: 'center' }}>
+									{icons.cash(undefined, 10)}
+								</View>
+								<Regular fontFamily="b" style={{ marginLeft: 5 }}>Price</Regular>
+							</Row>
+							<Heading style={{ marginTop: 3 }}>$20</Heading>
+						</View>
+
+						<View style={{ height: "100%", width: 1, backgroundColor: colors.border, opacity: 0.2 }} />
 
 
-				<Row marginTop={5}>
+						<View style={{ alignItems: 'center', }}>
+							<Row>
+								<View style={{ backgroundColor: colors.pickerPointer + "40", borderRadius: 50, width: 20, height: 20, alignItems: 'center', justifyContent: 'center' }}>
+									{icons.money(colors.pickerPointer, 10)}
+								</View>
+								<Regular fontFamily="b" style={{ marginLeft: 5 }}>Pay Type</Regular>
+							</Row>
+							<Row style={{ paddingTop: 5 }} >
 
+								<Row alignItems="center">
+									<Description style={{ marginRight: 5 }}>Cash</Description>
+									<View style={{ backgroundColor: colors.pickerPointer + "40", borderRadius: 50, width: 18, height: 18, alignItems: 'center', justifyContent: 'center' }}>
+										{icons.cash(colors.pickerPointer, 10)}
+									</View>
+								</Row>
 
-
-
-					<Flex flex={1}>
-						<View style={[__styles.chip, { marginLeft: 0 }]} >
-
-							<Row alignItems="center">
-								{icons.calendar(colors.primary, 15)}
-								<Flex ml={2}>
-									<Regular color={colors.primary} fontFamily='B'   >{item?.date}, {item?.time}</Regular>
-								</Flex>
 							</Row>
 						</View>
 
-					</Flex>
 
-					{/* <Flex alignItems="center" justifyContent="center">
-            <View style={{ width: 3, height: 3, borderRadius: 3 / 2, backgroundColor: colors.icons }} />
-          </Flex> */}
+						<View style={{ height: "100%", width: 1, backgroundColor: colors.border, opacity: 0.2 }} />
 
+						<Pressable
+							onPress={() => Linking.openURL("tel:03013636007")}
+							style={{ alignItems: 'center' }}>
+							<Row>
+								{icons.phoneImg()}
+								<Regular fontFamily="b" style={{ marginLeft: 5 }}>Contact</Regular>
+							</Row>
+							<Row style={{ paddingTop: 5 }} >
 
+								<Row alignItems="center">
+									<Description fontFamily="s" style={{ marginRight: 0 }}>{item.phone}</Description>
+								</Row>
 
-					<View style={__styles.chip} >
-						<Row alignItems="center">
-							{icons.personWithChild(colors.icons, 15)}
-							<Flex ml={2}>
-								<Regular color={colors.icons}   >{item?.person}</Regular>
-							</Flex>
-						</Row>
-					</View>
+							</Row>
+						</Pressable>
 
-					{/* <Flex alignItems="center" justifyContent="center">
-            <View style={{ width: 3, height: 3, borderRadius: 3 / 2, backgroundColor: colors.icons }} />
-          </Flex> */}
-
-
-					<View style={__styles.chip} >
-						<Row alignItems="center">
-							{icons.totalbags(colors.icons, 15)}
-							<Flex ml={2}>
-								<Regular color={colors.icons}   >{item?.locations}</Regular>
-							</Flex>
-						</Row>
-					</View>
-
-
-					{/* <Flex flex={1} alignItems="flex-end">
-
-            <Description underlined color={colors.primary}>View Detail</Description>
-
-          </Flex> */}
-
-
-
-				</Row>
-
-				<View style={{ marginHorizontal: 20 }}>
-					<Divider bgColor={colors.primary + "22"} style={{ marginHorizontal: 20 }} height={1} mt={10} />
-				</View>
-				{item.locationsArr.map((x, i) => (
-					<Row alignItems="center" marginTop={5} key={i}>
-						{icons.location(x?.type == "pickup" ? "#428D4D" : "#D73131", 15)}
-						<Flex ml={5}>
-							<Regular  >{x?.address}</Regular>
-						</Flex>
 					</Row>
-				))}
-			</Pressable >
+
+				</View>
+
+				<View style={{ marginTop: 15 }}>
+
+					<Row alignItems="center" justifyContent="space-between">
+
+
+						<View style={{ alignItems: 'center', }}>
+							<Row>
+								<View style={{ backgroundColor: colors.pickerPointer + "40", borderRadius: 50, width: 20, height: 20, alignItems: 'center', justifyContent: 'center' }}>
+									{icons.personWithChild(colors.pickerPointer, 10)}
+								</View>
+								<Regular fontFamily="b" style={{ marginLeft: 5 }}>Passengers</Regular>
+							</Row>
+							<Row style={{ paddingTop: 5 }} >
+
+								<Row style={{ paddingRight: 15 }} alignItems="center">
+									<Description style={{ marginRight: 5 }}>2</Description>
+									<View style={{ backgroundColor: colors.pickerPointer + "40", borderRadius: 50, width: 15, height: 15, alignItems: 'center', justifyContent: 'center' }}>
+										{icons.person(colors.pickerPointer, 8)}
+									</View>
+								</Row>
+
+								<Row alignItems="center">
+									<Description style={{ marginRight: 5 }}>2</Description>
+									<View style={{ backgroundColor: colors.pickerPointer + "40", borderRadius: 50, width: 18, height: 18, alignItems: 'center', justifyContent: 'center' }}>
+										{icons.child(colors.pickerPointer, 10)}
+									</View>
+								</Row>
+
+							</Row>
+						</View>
+
+						<View style={{ height: "100%", width: 1, backgroundColor: colors.border, opacity: 0.2 }} />
+
+						<View style={{ alignItems: 'center', }}>
+							<Row>
+								<View style={{ backgroundColor: colors.dropPointer + "40", borderRadius: 50, width: 20, height: 20, alignItems: 'center', justifyContent: 'center' }}>
+									{icons.totalbags(colors.dropPointer, 10)}
+								</View>
+								<Regular fontFamily="b" style={{ marginLeft: 5 }}>Luggages</Regular>
+							</Row>
+							<Row style={{ paddingTop: 5 }} >
+
+								<Row style={{ paddingRight: 15 }}>
+									<Description style={{ marginRight: 5 }}>3</Description>
+									<View style={{ backgroundColor: colors.dropPointer + "40", borderRadius: 50, width: 15, height: 15, alignItems: 'center', justifyContent: 'center' }}>
+										{icons.handBag(colors.dropPointer, 8)}
+									</View>
+								</Row>
+
+								<Row>
+									<Description style={{ marginRight: 5 }}>4</Description>
+									<View style={{ backgroundColor: colors.dropPointer + "40", borderRadius: 50, width: 15, height: 15, alignItems: 'center', justifyContent: 'center' }}>
+										{icons.luggage(colors.dropPointer, 8)}
+									</View>
+								</Row>
+
+							</Row>
+						</View>
+
+						<View style={{ height: "100%", width: 1, backgroundColor: colors.border, opacity: 0.2 }} />
+
+
+						<View style={{ alignItems: 'center', }}>
+							<Row>
+								<View style={{ backgroundColor: colors.secondary + "40", borderRadius: 50, width: 20, height: 20, alignItems: 'center', justifyContent: 'center' }}>
+									{icons.carSchedule(colors.secondary, 12)}
+								</View>
+								<Regular fontFamily="b" style={{ marginLeft: 5 }}>Schedule</Regular>
+							</Row>
+							<View style={{ paddingTop: 5 }} >
+
+								<Row style={{ paddingRight: 15, paddingBottom: 5 }} alignItems="center">
+									<Description fontFamily="s" style={{ marginRight: 5 }}>29, May</Description>
+									<View style={{ backgroundColor: colors.secondary + "40", borderRadius: 50, width: 15, height: 15, alignItems: 'center', justifyContent: 'center' }}>
+										{icons.calendar(colors.secondary, 8)}
+									</View>
+								</Row>
+
+								<Row alignItems="center">
+									<Description fontFamily="s" style={{ marginRight: 5 }}>09:23 PM</Description>
+									<View style={{ backgroundColor: colors.secondary + "40", borderRadius: 50, width: 15, height: 15, alignItems: 'center', justifyContent: 'center' }}>
+										{icons.clock(colors.secondary, 8)}
+									</View>
+								</Row>
+
+							</View>
+						</View>
+
+					</Row>
+
+				</View>
+
+				<View style={{ marginTop: 10 }}>
+					{item.locationsArr.map((x, i) => (
+						<Row alignItems="center" marginTop={5} key={i}>
+							{icons.location(x?.type == "pickup" ? "#428D4D" : "#D73131", 15)}
+							<Flex ml={5}>
+								<Description fontFamily="s" numberOfLines={1}>{x?.address}</Description>
+							</Flex>
+						</Row>
+					))}
+				</View>
+
+
+			</TouchableOpacity>
 		)
 	}
 
 	const tabsViews = () => {
-		const tabs = ["All", "Pending", "Assigned", "Live", "Completed", "Cancelled"];
+		const tabs = ["All", "Pending", "Live", "Completed", "Cancelled"];
 		return (
 			<FlatList
 				data={tabs}
@@ -120,12 +211,10 @@ const JobList = ({ navigation }) => {
 					maxHeight: 45,
 					overflow: 'hidden',
 					marginVertical: 10,
-					backgroundColor: colors.lightBG,
+					backgroundColor: colors.white,
 					marginHorizontal: 10,
 					borderRadius: 5,
 					paddingVertical: 5,
-					borderWidth: 1,
-					borderColor: colors.primary + "22",
 				}}
 				ref={tab_ref}
 				KeyExtractor={(_, index) => index.toString()}

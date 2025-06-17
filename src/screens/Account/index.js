@@ -31,6 +31,11 @@ const Accounts = ({ navigation }) => {
 			action: () => navigation.navigate(routes.changePass),
 		},
 		{
+			title: "Earnings",
+			icon: icons.cash,
+			action: () => navigation.navigate(routes.earnings),
+		},
+		{
 			title: "Term of Use",
 			icon: icons.shield,
 			action: () => navigation.navigate(routes.webView, { data: terms, title: "Term of Use" }),
@@ -51,7 +56,7 @@ const Accounts = ({ navigation }) => {
 
 	const optionsView = () => {
 		return (
-			<View style={{ marginTop: 40, marginHorizontal: 5, paddingHorizontal: 10, backgroundColor: colors.lightBG, borderRadius: 10, paddingVertical: 5 }}>
+			<View style={{ marginTop: 40, paddingHorizontal: 10, backgroundColor: colors.white, borderRadius: 10, paddingVertical: 5 }}>
 				{options.map((el, index) =>
 					<TouchableOpacity
 						onPress={el.action}
@@ -62,7 +67,7 @@ const Accounts = ({ navigation }) => {
 					>
 						<Row alignItems="center" justifyContent={"space-between"}>
 							<Row alignItems="center">
-								{el.icon(index != options.length - 1 ? colors.primary : colors.danger)}
+								{el.icon(index != 2 ? (index != options.length - 1 ? colors.primary : colors.danger) : undefined)}
 								<Regular
 									fontFamily="B"
 									color={index != options.length - 1 ? undefined : colors.danger}

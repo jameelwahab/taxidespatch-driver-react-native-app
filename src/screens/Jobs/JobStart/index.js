@@ -113,9 +113,9 @@ const JobStart = ({ navigation, route }) => {
 		return (
 			<View style={{ marginTop: "auto" }}>
 				<SwipeButton
-					railBackgroundColor={list[currInd].type == "normal" ? colors.primary :
+					railBackgroundColor={list[currInd].type == "normal" ? colors.secondary :
 						list[currInd].type == "pickup" ? colors.pickerPointer :
-							list[currInd].type == "drop" ? colors.dropPointer : colors.primary
+							list[currInd].type == "drop" ? colors.dropPointer2 : colors.secondary
 					}
 					shouldResetAfterSuccess={true}
 					disableActiveOpacity={true}
@@ -124,9 +124,9 @@ const JobStart = ({ navigation, route }) => {
 						else setCurrPoint(currPoint + 1)
 					}}
 					railStyles={{
-						backgroundColor: list[currInd].type == "normal" ? colors.primary :
+						backgroundColor: list[currInd].type == "normal" ? colors.secondary :
 							list[currInd].type == "pickup" ? colors.pickerPointer :
-								list[currInd].type == "drop" ? colors.dropPointer : colors.primary,
+								list[currInd].type == "drop" ? colors.dropPointer2 : colors.secondary,
 						borderWidth: 0,
 					}}
 					thumbIconBackgroundColor={colors.lightBG}
@@ -148,10 +148,10 @@ const JobStart = ({ navigation, route }) => {
 						fontFamily: fonts.bold
 					}}
 					title={
-						list[currInd].type == "heading" ? "Heading torward point " + list[currInd].point
-							: list[currInd].type == 'pickup' ? "Reached at pickup point " + list[currInd].point
-								: list[currInd].type == 'start' ? "Heading to dropoff point " + list[currInd].point
-									: "Dropped at point " + list[currInd].point}
+						list[currInd].type == "heading" ? "Heading toward point  " + list[currInd].point
+							: list[currInd].type == 'pickup' ? "Reached at pickup  " + list[currInd].point
+								: list[currInd].type == 'start' ? "Heading to dropoff  " + list[currInd].point
+									: "Drop off " + list[currInd].point}
 				/>
 			</View>
 		)
@@ -277,7 +277,7 @@ const __styles = StyleSheet.create({
 		marginHorizontal: -10,
 		paddingHorizontal: 10,
 		paddingTop: 20,
-		backgroundColor: colors.lightBG,
+		backgroundColor: colors.white,
 		borderTopLeftRadius: 20,
 		borderTopRightRadius: 20,
 		maxHeight: 430,

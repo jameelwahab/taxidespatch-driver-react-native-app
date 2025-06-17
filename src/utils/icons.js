@@ -44,6 +44,7 @@ export const icons = {
 	addUser: (color = colors.icon, size = 20) => <AntDesign name="adduser" size={size} color={color} />,
 	plusFill: (color = colors.icon, size = 20) => <AntDesign name="pluscircle" size={size} color={color} />,
 	minuFill: (color = colors.icon, size = 20) => <AntDesign name="minuscircle" size={size} color={color} />,
+	dollar: (color = colors.icon, size = 20) => <AntDesign name="dollar-circle" size={size} color={color} />,
 	barGraph: (color = colors.icon, size = 20) => <Entypo name="bar-graph" size={size} color={color} />,
 	right: (color = colors.icon, size = 20) => <Feather name="chevron-right" size={size} color={color} />,
 	right2: (color = colors.icon, size = 20) => <MaterialCommunityIcons name="arrow-right" size={size} color={color} />,
@@ -105,5 +106,7 @@ export const icons = {
 	totalbags: (color = undefined, size = 20) => <Image source={require("../assets/icons/suitcase.png")} style={{ height: size, width: size, tintColor: color }} />,
 	personWithChild: (color = undefined, size = 20) => <Image source={require("../assets/icons/withChild.png")} style={{ height: size, width: size, tintColor: color }} />,
 	details: (color = undefined, size = 20) => <Image source={require("../assets/icons/details.png")} style={{ height: size, width: size, tintColor: color }} />,
+	carSchedule: (color = undefined, size = 20) => <Image source={require("../assets/icons/checklist.png")} style={{ height: size, width: size, tintColor: color }} />,
+	cash: (color = undefined, size = 20) => <Image source={require("../assets/images/pound.png")} style={{ height: size, width: size, tintColor: color }} />,
 }
 

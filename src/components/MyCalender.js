@@ -85,8 +85,8 @@ const MyCalender = forwardRef(({ onDateSelected, minimum, maximun }, ref) => {
 						<View style={{ backgroundColor: colors.secondaryVariant, borderRadius: 10, overflow: "hidden" }}>
 							<Calendar
 								initialDate={date}
-								// minDate={!!minDate ? dayjs(minDate).format("YYYY-MM-DD") : undefined}
-								// maxDate={!!maximun ? dayjs(maximun).format("YYYY-MM-DD") : undefined}
+								minDate={dayjs().format("YYYY-MM-DD")}
+								maxDate={dayjs().add(1, "d").format("YYYY-MM-DD")}
 								// date={date}
 								markedDates={{
 									[date]: { selected: true }

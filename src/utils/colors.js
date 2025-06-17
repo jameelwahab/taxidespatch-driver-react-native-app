@@ -5,10 +5,10 @@ export const colors = {
 	text: "#2D2D2D",
 	icons: "#616467",
 	border: "#888A91",
-	inputView: "#F1F3FA",
+	inputView: "#FFFFFF",
 
 	rootBg: "#ffffff",
-	lightBG: "#F4F6F8",
+	lightBG: "#F5F6FA",
 	white: '#ffffff',
 	black: '#000000',
 	divider: "#e6e6e6",
@@ -20,5 +20,8 @@ export const colors = {
 
 	pickerPointer: "#428D4D",
 	dropPointer: "#D73131",
+	dropPointer2: "#FC8108",
+
+
 
 }

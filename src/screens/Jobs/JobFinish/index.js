@@ -21,12 +21,12 @@ const JobFinish = ({ navigation }) => {
 		return (
 			<View style={{ marginTop: 180 }}>
 				<SwipeButton
-					railBackgroundColor={colors.primary}
+					railBackgroundColor={colors.secondary}
 					shouldResetAfterSuccess={true}
 					disableActiveOpacity={true}
 					onSwipeSuccess={handleFinnish}
 					railStyles={{
-						backgroundColor: colors.primary,
+						backgroundColor: colors.secondary,
 						borderWidth: 0,
 					}}
 					thumbIconBackgroundColor={colors.lightBG}
@@ -35,6 +35,7 @@ const JobFinish = ({ navigation }) => {
 						paddingVertical: 5,
 						paddingHorizontal: 2,
 						marginHorizontal: 0,
+						borderWidth: 0,
 					}}
 					thumbIconComponent={() => icons.doubleright()}
 					thumbIconStyles={{
@@ -46,7 +47,7 @@ const JobFinish = ({ navigation }) => {
 						includeFontPadding: false,
 						fontFamily: fonts.bold
 					}}
-					title="Finish the jobs"
+					title="Finish the job"
 				/>
 			</View>
 		)
@@ -87,7 +88,7 @@ const JobFinish = ({ navigation }) => {
 	return (
 		<RootView>
 			<MyHeader
-				title="Jobs Finish"
+				title="Job Finish"
 				hideBackButton
 				style={{ marginHorizontal: -10 }}
 			/>
