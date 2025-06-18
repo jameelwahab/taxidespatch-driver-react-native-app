@@ -7,6 +7,7 @@ import SwipeButton from 'rn-swipe-button';
 import { Description, Regular, Title } from '../../../components/Typography'
 import { Flex, Row } from '../../../UIComponents/FlexViews'
 import { routes } from '../../../navigations/routes'
+import CircaleIconView from '../../../components/CircleIconView'
 
 const JobDetail = ({ navigation, route }) => {
 	const { item, type } = route.params
@@ -150,15 +151,24 @@ const JobDetail = ({ navigation, route }) => {
 					<View style={__styles.taskView}>
 						<Title fontSize={20} color={colors.primary} >{"Ava Thompson"}</Title>
 						<Row marginTop={5} alignItems="center">
-							<Row>
-								{icons.calendar(colors.primary, 15)}
+							<Row alignItems="center">
+								<CircaleIconView
+									icon={() => icons.calendar(colors.secondary, 15)}
+									color={colors.secondary}
+									size={25}
+								/>
 								<Flex ml={3}>
 									<Regular>{"May 25, 2025"}</Regular>
 								</Flex>
 							</Row>
 
 							<Row style={{ marginLeft: 20 }} >
-								{icons.clock(colors.primary, 15)}
+								{}
+								<CircaleIconView
+									icon={() => icons.clock(colors.secondary, 15)}
+									color={colors.secondary}
+									size={25}
+								/>
 								<Flex ml={3}>
 									<Regular>{"06:30 PM"}</Regular>
 								</Flex>
@@ -239,7 +249,11 @@ const JobDetail = ({ navigation, route }) => {
 																{item?.phone &&
 																	<Flex mt={2}>
 																		<Row style={{ marginRight: 10 }} alignItems="center">
-																			{icons.phoneFilled(colors.primary, 12)}
+																			<CircaleIconView
+																				icon={() => icons.phoneFilled(colors.primary, 10)}
+																				color={colors.primary}
+																				size={18}
+																			/>
 																			<Flex ml={3}>
 																				<Regular fontFamily='M' color={colors.primary}>{item?.phone}</Regular>
 																			</Flex>
@@ -252,7 +266,11 @@ const JobDetail = ({ navigation, route }) => {
 
 																{item?.person &&
 																	<Row alignItems="center">
-																		{icons.person(colors.primary, 12)}
+																		<CircaleIconView
+																			icon={() => icons.person(colors.secondary, 10)}
+																			color={colors.secondary}
+																			size={18}
+																		/>
 																		<Flex ml={2}>
 																			<Regular fontFamily='M' color={colors.primary}>{item?.person}</Regular>
 																		</Flex>
@@ -260,7 +278,11 @@ const JobDetail = ({ navigation, route }) => {
 
 																{item?.bags &&
 																	<Row style={{ marginLeft: 10 }} alignItems="center">
-																		{icons.luggage(colors.primary, 12)}
+																		<CircaleIconView
+																			icon={() => icons.luggage(colors.dropPointer, 10)}
+																			color={colors.dropPointer}
+																			size={18}
+																		/>
 																		<Flex ml={2}>
 																			<Regular fontFamily='M' color={colors.primary}>{item?.bags}</Regular>
 																		</Flex>
@@ -269,7 +291,11 @@ const JobDetail = ({ navigation, route }) => {
 
 																{item?.handBag &&
 																	<Row style={{ marginLeft: 10 }} alignItems="center">
-																		{icons.handBag(colors.primary, 12)}
+																		<CircaleIconView
+																			icon={() => icons.handBag(colors.dropPointer, 10)}
+																			color={colors.dropPointer}
+																			size={18}
+																		/>
 																		<Flex ml={2}>
 																			<Regular fontFamily='M' color={colors.primary}>{1}</Regular>
 																		</Flex>

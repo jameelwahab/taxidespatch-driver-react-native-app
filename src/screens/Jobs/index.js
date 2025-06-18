@@ -8,10 +8,12 @@ import { colors, icons } from '../../utils'
 import { Description, Heading, Regular, Title } from '../../components/Typography'
 import Divider from '../../UIComponents/Divider'
 import clipName from '../../functions/clipName'
+import CircaleIconView from '../../components/CircleIconView'
 
 const JobList = ({ navigation }) => {
 	const [selectedTab, setSelectedTab] = useState(0)
 	const tab_ref = useRef(null)
+
 
 	const __renderItem = ({ item, index, type }) => {
 		return (
@@ -21,7 +23,7 @@ const JobList = ({ navigation }) => {
 				style={{ backgroundColor: colors.white, paddingHorizontal: 10, paddingBottom: 10, borderRadius: 10, marginBottom: 10 }}>
 
 				<Row justifyContent="center">
-					<View style={{ backgroundColor: statusColors[item?.status].bg, width: 100, height: 20, alignItems: "center", borderBottomEndRadius: 5, borderBottomLeftRadius: 5, opacity: selectedTab != 0 ? 0 : 1 }}>
+					<View style={{ backgroundColor: statusColors[item?.status].bg, width: 100, height: 20, alignItems: "center", borderBottomEndRadius: 5, borderBottomLeftRadius: 5 }}>
 						<Regular color={statusColors[item?.status].text} style={{ textTransform: "capitalize" }}>{item?.status}</Regular>
 					</View>
 				</Row>
@@ -41,12 +43,15 @@ const JobList = ({ navigation }) => {
 
 						<View style={{ alignItems: 'center', justifyContent: 'center', marginRight: 10 }}>
 							<Row>
-								<View style={{ backgroundColor: colors.secondary + "40", borderRadius: 50, width: 20, height: 20, alignItems: 'center', justifyContent: 'center' }}>
-									{icons.cash(undefined, 10)}
-								</View>
+
+								<CircaleIconView
+									icon={() => icons.cash(undefined, 10)}
+									color={colors.secondary}
+								/>
+
 								<Regular fontFamily="b" style={{ marginLeft: 5 }}>Price</Regular>
 							</Row>
-							<Heading style={{ marginTop: 3 }}>$20</Heading>
+							<Heading style={{ marginTop: 3 }}>£20</Heading>
 						</View>
 
 						<View style={{ height: "100%", width: 1, backgroundColor: colors.border, opacity: 0.2 }} />
@@ -54,18 +59,19 @@ const JobList = ({ navigation }) => {
 
 						<View style={{ alignItems: 'center', }}>
 							<Row>
-								<View style={{ backgroundColor: colors.pickerPointer + "40", borderRadius: 50, width: 20, height: 20, alignItems: 'center', justifyContent: 'center' }}>
-									{icons.money(colors.pickerPointer, 10)}
-								</View>
+
+								<CircaleIconView
+									icon={() => icons.money(colors.pickerPointer, 10)}
+									color={colors.pickerPointer}
+									size={20}
+								/>
+
 								<Regular fontFamily="b" style={{ marginLeft: 5 }}>Pay Type</Regular>
 							</Row>
 							<Row style={{ paddingTop: 5 }} >
 
 								<Row alignItems="center">
-									<Description style={{ marginRight: 5 }}>Cash</Description>
-									<View style={{ backgroundColor: colors.pickerPointer + "40", borderRadius: 50, width: 18, height: 18, alignItems: 'center', justifyContent: 'center' }}>
-										{icons.cash(colors.pickerPointer, 10)}
-									</View>
+									<Description fontFamily="s" style={{ marginRight: 5 }}>Cash</Description>
 								</Row>
 
 							</Row>
@@ -100,26 +106,27 @@ const JobList = ({ navigation }) => {
 
 
 						<View style={{ alignItems: 'center', }}>
-							<Row>
-								<View style={{ backgroundColor: colors.pickerPointer + "40", borderRadius: 50, width: 20, height: 20, alignItems: 'center', justifyContent: 'center' }}>
-									{icons.personWithChild(colors.pickerPointer, 10)}
-								</View>
-								<Regular fontFamily="b" style={{ marginLeft: 5 }}>Passengers</Regular>
-							</Row>
-							<Row style={{ paddingTop: 5 }} >
+							<Regular fontFamily="b" style={{ marginLeft: 5 }}>Passengers</Regular>
+
+							<Row style={{ paddingTop: 15 }} >
 
 								<Row style={{ paddingRight: 15 }} alignItems="center">
 									<Description style={{ marginRight: 5 }}>2</Description>
-									<View style={{ backgroundColor: colors.pickerPointer + "40", borderRadius: 50, width: 15, height: 15, alignItems: 'center', justifyContent: 'center' }}>
-										{icons.person(colors.pickerPointer, 8)}
-									</View>
+
+									<CircaleIconView
+										icon={() => icons.person(colors.pickerPointer, 8)}
+										color={colors.pickerPointer}
+										size={15}
+									/>
 								</Row>
 
 								<Row alignItems="center">
 									<Description style={{ marginRight: 5 }}>2</Description>
-									<View style={{ backgroundColor: colors.pickerPointer + "40", borderRadius: 50, width: 18, height: 18, alignItems: 'center', justifyContent: 'center' }}>
-										{icons.child(colors.pickerPointer, 10)}
-									</View>
+									<CircaleIconView
+										icon={() => icons.child(colors.pickerPointer, 10)}
+										color={colors.pickerPointer}
+										size={18}
+									/>
 								</Row>
 
 							</Row>
@@ -129,25 +136,26 @@ const JobList = ({ navigation }) => {
 
 						<View style={{ alignItems: 'center', }}>
 							<Row>
-								<View style={{ backgroundColor: colors.dropPointer + "40", borderRadius: 50, width: 20, height: 20, alignItems: 'center', justifyContent: 'center' }}>
-									{icons.totalbags(colors.dropPointer, 10)}
-								</View>
-								<Regular fontFamily="b" style={{ marginLeft: 5 }}>Luggages</Regular>
+								<Regular fontFamily="b" style={{ marginLeft: 5, }}>Luggages</Regular>
 							</Row>
-							<Row style={{ paddingTop: 5 }} >
+							<Row style={{ paddingTop: 15 }} >
 
 								<Row style={{ paddingRight: 15 }}>
 									<Description style={{ marginRight: 5 }}>3</Description>
-									<View style={{ backgroundColor: colors.dropPointer + "40", borderRadius: 50, width: 15, height: 15, alignItems: 'center', justifyContent: 'center' }}>
-										{icons.handBag(colors.dropPointer, 8)}
-									</View>
+									<CircaleIconView
+										icon={() => icons.handBag(colors.dropPointer, 8)}
+										color={colors.dropPointer}
+										size={15}
+									/>
 								</Row>
 
 								<Row>
 									<Description style={{ marginRight: 5 }}>4</Description>
-									<View style={{ backgroundColor: colors.dropPointer + "40", borderRadius: 50, width: 15, height: 15, alignItems: 'center', justifyContent: 'center' }}>
-										{icons.luggage(colors.dropPointer, 8)}
-									</View>
+									<CircaleIconView
+										icon={() => icons.luggage(colors.dropPointer, 8)}
+										color={colors.dropPointer}
+										size={18}
+									/>
 								</Row>
 
 							</Row>
@@ -158,25 +166,20 @@ const JobList = ({ navigation }) => {
 
 						<View style={{ alignItems: 'center', }}>
 							<Row>
-								<View style={{ backgroundColor: colors.secondary + "40", borderRadius: 50, width: 20, height: 20, alignItems: 'center', justifyContent: 'center' }}>
-									{icons.carSchedule(colors.secondary, 12)}
-								</View>
+								<CircaleIconView
+									icon={() => icons.carSchedule(colors.secondary, 12)}
+									color={colors.secondary}
+								/>
 								<Regular fontFamily="b" style={{ marginLeft: 5 }}>Schedule</Regular>
 							</Row>
 							<View style={{ paddingTop: 5 }} >
 
 								<Row style={{ paddingRight: 15, paddingBottom: 5 }} alignItems="center">
 									<Description fontFamily="s" style={{ marginRight: 5 }}>29, May</Description>
-									<View style={{ backgroundColor: colors.secondary + "40", borderRadius: 50, width: 15, height: 15, alignItems: 'center', justifyContent: 'center' }}>
-										{icons.calendar(colors.secondary, 8)}
-									</View>
 								</Row>
 
 								<Row alignItems="center">
 									<Description fontFamily="s" style={{ marginRight: 5 }}>09:23 PM</Description>
-									<View style={{ backgroundColor: colors.secondary + "40", borderRadius: 50, width: 15, height: 15, alignItems: 'center', justifyContent: 'center' }}>
-										{icons.clock(colors.secondary, 8)}
-									</View>
 								</Row>
 
 							</View>

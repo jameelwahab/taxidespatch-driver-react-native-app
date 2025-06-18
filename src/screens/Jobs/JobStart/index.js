@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import Divider from '../../../UIComponents/Divider';
 import { Flex, Row } from '../../../UIComponents/FlexViews';
 import { routes } from '../../../navigations/routes';
+import CircaleIconView from '../../../components/CircleIconView';
 
 const JobStart = ({ navigation, route }) => {
 	const { item } = route.params;
@@ -176,7 +177,10 @@ const JobStart = ({ navigation, route }) => {
 							<Title style={{ marginBottom: 5 }}>Passengers</Title>
 							<Row alignItems="center" justifyContent="space-between">
 								<Row style={{ paddingBottom: 5, }} alignItems="center">
-									{icons.person(colors.primary, 15)}
+									<CircaleIconView
+										icon={() => icons.person(colors.pickerPointer, 11)}
+										color={colors.pickerPointer}
+									/>
 									<Regular style={{ marginLeft: 5 }}>Adult</Regular>
 								</Row>
 								<Animated.View style={{ opacity: opacityEffect }}>
@@ -186,7 +190,10 @@ const JobStart = ({ navigation, route }) => {
 
 							<Row alignItems="center" justifyContent="space-between">
 								<Row>
-									{icons.child(colors.primary, 15)}
+									<CircaleIconView
+										icon={() => icons.child(colors.pickerPointer, 11)}
+										color={colors.pickerPointer}
+									/>
 									<Regular style={{ marginLeft: 5 }}>Kids</Regular>
 								</Row>
 								<Animated.View style={{ opacity: opacityEffect }}>
@@ -200,7 +207,10 @@ const JobStart = ({ navigation, route }) => {
 							<Title style={{ marginBottom: 5 }}>Luggags</Title>
 							<Row alignItems="center" justifyContent="space-between">
 								<Row style={{ paddingBottom: 5 }}>
-									{icons.handBag(colors.primary, 15)}
+									<CircaleIconView
+										icon={() => icons.handBag(colors.dropPointer, 11)}
+										color={colors.dropPointer}
+									/>
 									<Regular style={{ marginLeft: 5 }}>Bags</Regular>
 								</Row>
 								<Animated.View style={{ opacity: opacityEffect }}>
@@ -209,7 +219,10 @@ const JobStart = ({ navigation, route }) => {
 							</Row>
 							<Row alignItems="center" justifyContent="space-between">
 								<Row style={{ paddingBottom: 5 }}>
-									{icons.luggage(colors.primary, 15)}
+									<CircaleIconView
+										icon={() => icons.luggage(colors.dropPointer, 11)}
+										color={colors.dropPointer}
+									/>
 									<Regular style={{ marginLeft: 5 }}>Heavy Bags</Regular>
 								</Row>
 								<Animated.View style={{ opacity: opacityEffect }}>
