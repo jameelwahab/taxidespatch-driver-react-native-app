@@ -1,15 +1,21 @@
 import { View, TouchableOpacity } from 'react-native'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import RootView from '../../components/RootView'
 import { colors, icons } from '../../utils'
 import { Heading, Regular } from '../../components/Typography'
 import { Row } from '../../UIComponents/FlexViews'
 import { routes } from '../../navigations/routes'
 import MyHeader from '../../components/MyHeader'
+import { storage } from '../../functions/mmkv'
+import { LOGOUT } from '../../DAL'
 
 const Accounts = ({ navigation }) => {
+	const [token, setToken] = useState("")
 
 	const headerView = () => {
+		useEffect(() => {
+			setToken(storage.getString("token"))
+		}, [])
 		return (
 			<View style={{ alignItems: "center", justifyContent: "center", marginTop: 15, zIndex: 1 }}>
 				{icons.johnSmith(undefined, 90, 100)}
@@ -49,7 +55,12 @@ const Accounts = ({ navigation }) => {
 		{
 			title: "Logout",
 			icon: icons.logout,
-			action: () => navigation.navigate(routes.login),
+			action: () =>
+				LOGOUT({ token }).then(_ => {
+					storage.delete('token')
+					storage.delete('user')
+					navigation.naigate(routes.login)
+				})
 		}
 	]
 

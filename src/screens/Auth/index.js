@@ -21,7 +21,7 @@ let schemeLogin = object().shape({
 const Login = ({ navigation }) => {
 	const [loading, setLoading] = useState(false)
 
-	const { values, handleChange, handleSubmit, handleBlur, errors, touched } = useFormik({
+	const { values, handleChange, handleSubmit, handleBlur, errors, touched, setFieldError } = useFormik({
 		initialValues: { email: "", password: "" },
 		validationSchema: schemeLogin,
 		onSubmit: async (val) => {
@@ -33,8 +33,10 @@ const Login = ({ navigation }) => {
 				storage.set("user", JSON.stringify(res.user))
 				navigation.navigate(routes.drawer)
 			}
-			else
+			else {
 				setLoading(false)
+				setFieldError("email", "Invalied Email or Password")
+			}
 
 		}
 	})

@@ -8,6 +8,8 @@ import { MyButton } from "../../components/Buttons"
 import MyKeyboardAvoidingView from "../../components/MyKeyboardAvoidingView"
 import { object, string } from "yup"
 import { EMAIL_VERIFY } from "../../DAL"
+import { routes } from "../../navigations/routes"
+import { useState } from "react"
 
 const scheme = object().shape({
 	email: string().email("Email address isn't correct").required("Please enter your email address"),
@@ -15,17 +17,23 @@ const scheme = object().shape({
 
 
 const ForgotPass = ({ navigation }) => {
+	const [loading, setLoading] = useState(false)
 
 	const { values, handleChange, handleSubmit, errors, touched, setFieldError } = useFormik({
 		initialValues: { email: "" },
 		validationSchema: scheme,
 		onSubmit: async ({ email }) => {
+			setLoading(true)
 			const res = await EMAIL_VERIFY({ data: { email } })
 			if (!!res && res.code == 200) {
+				setLoading(false)
 				navigation.navigate(routes.OTP, { email })
 			}
-			else
+			else {
 				setFieldError("email", "Please enter the registered email address")
+				setLoading(false)
+
+			}
 		}
 	})
 
@@ -58,6 +66,7 @@ const ForgotPass = ({ navigation }) => {
 						/>
 
 						<MyButton
+							loading={loading}
 							handlePress={handleSubmit}
 							title="Verify" style={{ marginTop: 30, }} letterSpacing={3} />
 					</View>

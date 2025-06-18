@@ -9,6 +9,7 @@ import MyKeyboardAvoidingView from "../../components/MyKeyboardAvoidingView"
 import { object, string, ref } from "yup"
 import { CHANGE_PASSWORD } from "../../DAL"
 import { routes } from "../../navigations/routes"
+import { useState } from "react"
 
 const schema = object().shape({
 	password: string()
@@ -22,16 +23,21 @@ const schema = object().shape({
 
 const ResetPass = ({ navigation, route }) => {
 	const { email } = route.params;
-	const { values, handleChange, handleSubmit, handleBlur } = useFormik({
+	const [loading, setLoading] = useState(false)
+
+	const { values, handleChange, handleSubmit, handleBlur, errors, setFieldError, touched } = useFormik({
 		initialValues: { password: "", confirm_password: "" },
 		validationSchema: schema,
-		onSubmit: async () => {
+		onSubmit: async (val) => {
+			setLoading(true)
 			const res = await CHANGE_PASSWORD({ data: { ...val, email } })
 			if (!!res && res.code == 200) {
 				navigation.navigate(routes.login)
+				setLoading(false)
 			}
 		}
 	})
+
 	return (
 		<RootView >
 			<MyKeyboardAvoidingView>
@@ -44,7 +50,15 @@ const ResetPass = ({ navigation, route }) => {
 						<Regular color={colors.icon} fontFamily='m'>
 							Please enter your new password
 						</Regular>
+
+
+						<Regular align='center' color={colors.tomato} style={{ marginTop: 10 }}>
+							{(!!errors.password && touched.password) ? errors.password :
+								(!!errors.confirm_password && touched.confirm_password) && errors.confirm_password}
+						</Regular>
+
 					</View>
+
 
 					<View style={{ marginTop: 10 }}>
 
@@ -61,15 +75,16 @@ const ResetPass = ({ navigation, route }) => {
 						<MyInputs
 							label="Confirm Password"
 							placeholder="**********"
-							value={values?.password}
-							handleChange={handleChange("password")}
-							onBlur={handleBlur("password")}
+							value={values?.confirm_password}
+							handleChange={handleChange("confirm_password")}
+							onBlur={handleBlur("confirm_password")}
 							style={{ width: "100%" }}
 							isPassword={true}
 						/>
 
 
 						<MyButton
+							loading={loading}
 							handlePress={handleSubmit}
 							title="Reset"
 							style={{ marginTop: 30, }}

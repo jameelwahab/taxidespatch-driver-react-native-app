@@ -1,7 +1,7 @@
+
 import { View, StyleSheet, TouchableOpacity, Platform } from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
 import RootView from '../../components/RootView'
-import MyHeader from '../../components/MyHeader'
 import { Flex } from '../../UIComponents/FlexViews'
 import { Formik, useFormik } from 'formik'
 import MyKeyboardAvoidingView from '../../components/MyKeyboardAvoidingView'
@@ -10,33 +10,33 @@ import OTPInputView from '@twotalltotems/react-native-otp-input';
 import { colors, fonts } from '../../utils'
 import { Heading, Regular } from '../../components/Typography'
 import { MyButton } from '../../components/Buttons'
-import { CODE_VERIFY } from '../../DAL'
+import { CODE_VERIFY, EMAIL_VERIFY } from '../../DAL'
 import { object, string } from "yup"
 
 const scheme = object().shape({
-	code: string().min(6).required(),
+	code: string().required("Please Enter the OTP")
 })
-
 
 const OTP = ({ navigation, route }) => {
 	const { email } = route.params;
 	const interval = useRef();
 	const [countDown, setCountDown] = useState(30);
+	const [loading, setLoading] = useState(false);
 
-	const { handleSubmit, errors, touched, setFieldError, setFieldValue } = useFormik({
+	const { handleSubmit, setFieldValue, setFieldError, errors } = useFormik({
 		initialValues: { code: "" },
 		validationSchema: scheme,
-		onSubmit: async () => {
-			if (code.length != 6) setError("Please Enter The OTP")
+		onSubmit: async ({ code }) => {
+			if (code.length != 6) return setFieldError("code", "Please Enter all 6 digit of otp")
+			setLoading(true)
+			const res = await CODE_VERIFY({ data: { verification_code: code, email } })
+			if (!!res && res.code == 200) {
+				setLoading(false)
+				navigation.navigate(routes.resetPassword, { email })
+			}
 			else {
-				setError("")
-				const res = await CODE_VERIFY({ data: { verification_code: code, email } })
-				if (!!res && res.code == 200) {
-					setError("")
-					navigation.navigate(routes.resetPass, { email })
-				}
-				else
-					setError("Please enter the correct OTP code")
+				setLoading(false);
+				setFieldError("code", "Please enter the correct otp digits");
 			}
 		}
 	})
@@ -62,21 +62,18 @@ const OTP = ({ navigation, route }) => {
 			<View>
 				<View style={{ alignItems: 'center', paddingTop: "25%" }}>
 					<Heading fontSize={25} >
-						Verify Your	Email
+						Verify Your Email
 					</Heading>
-					<Regular color={colors.icon} fontFamily='m' >
-						Please Enter 6 digit code we sent to
+					<Regular color={colors.icon} fontFamily='m' alignItems="center">
+						Please Enter  6 digit code we sent to
 					</Regular>
 					<Regular color={colors.icon} alignItems="center" underlined>
 						{email}
 					</Regular>
 				</View>
-
-				{!!errors &&
-					<Regular align='center' color={colors.tomato} style={{ marginTop: 10 }}>
-						{errors.code}
-					</Regular>
-				}
+				<Regular align='center' color={colors.tomato} style={{ marginTop: 10 }}>
+					{!!errors.code && errors.code}
+				</Regular>
 
 			</View>
 		)
@@ -84,13 +81,22 @@ const OTP = ({ navigation, route }) => {
 
 
 	const counter = () => {
+		const handlePress = async () => {
+			setLoading(true)
+			setFieldError("code", "")
+			const res = await EMAIL_VERIFY({ data: { email } })
+			if (!!res && res.code == 200) {
+				setLoading(false)
+				setCountDown(30)
+			}
+		}
 
 		return (
 			<View style={{ marginTop: 40 }}>
 				<View style={{ alignItems: "center" }}>
 					<Regular color={colors.icon} fontFamily="b">{"Don't receive email?"}</Regular>
 					<TouchableOpacity
-						onPress={() => setCountDown(30)}
+						onPress={handlePress}
 						disabled={countDown != 0}
 						hitSlop={{ left: 10, bottom: 10, top: 10, right: 10 }}
 						style={[__styles.forgotPasswordView, { marginTop: 5 }]} >
@@ -147,11 +153,14 @@ const OTP = ({ navigation, route }) => {
 
 
 				<MyButton
+					loading={loading}
 					handlePress={handleSubmit}
 					title="Verify Code"
 					style={{ marginTop: 20, }}
 					fontType="bold"
-					radius={10} />
+					radius={10}
+				/>
+
 			</View>
 		)
 	}
@@ -160,7 +169,7 @@ const OTP = ({ navigation, route }) => {
 
 
 	return (
-		<RootView style={{}}>
+		<RootView >
 			<Flex flex={1} >
 				<MyKeyboardAvoidingView>
 					<Flex  >
@@ -219,3 +228,4 @@ const __styles = StyleSheet.create({
 		width: 40
 	}
 })
+

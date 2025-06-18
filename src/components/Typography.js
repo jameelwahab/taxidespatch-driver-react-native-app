@@ -38,13 +38,14 @@ const Regular = ({
 	fontFamily = "M",
 	color = colors.text,
 	style,
+	underlined = false,
+	align = "left",
 	children,
 	...props }) => {
 	return (
-		<Text style={[{ fontSize, fontFamily: type[fontFamily], color, }, style]}
+		<Text style={[{ letterSpacing: 0.3, fontSize, fontFamily: type[fontFamily], color, textAlign: align }, underlined ? __styles.underline : underlined, style]}
 			{...props}
-		>{children}</Text>
-	)
+		>{children}</Text>)
 }
 
 
