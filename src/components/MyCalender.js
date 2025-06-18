@@ -85,8 +85,8 @@ const MyCalender = forwardRef(({ onDateSelected, minimum, maximun }, ref) => {
 						<View style={{ backgroundColor: colors.secondaryVariant, borderRadius: 10, overflow: "hidden" }}>
 							<Calendar
 								initialDate={date}
-								minDate={dayjs().format("YYYY-MM-DD")}
-								maxDate={dayjs().add(1, "d").format("YYYY-MM-DD")}
+								// minDate={dayjs().format("YYYY-MM-DD")}
+								// maxDate={dayjs().add(1, "d").format("YYYY-MM-DD")}
 								// date={date}
 								markedDates={{
 									[date]: { selected: true }
@@ -99,7 +99,7 @@ const MyCalender = forwardRef(({ onDateSelected, minimum, maximun }, ref) => {
 									selectedDayBackgroundColor: colors.primary,
 									selectedDayTextColor: colors.white,
 									todayTextColor: colors.primary,
-									dayTextColor: colors.inputPlaceholder,
+									dayTextColor: colors.text,
 									textDisabledColor: colors.inputPlaceholder,
 									dotColor: 'blue',
 									selectedDotColor: 'blue',

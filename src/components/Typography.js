@@ -10,9 +10,10 @@ const Heading = ({
 	color = colors.primary,
 	style,
 	children,
+	underlined = false,
 	...props }) => {
 	return (
-		<Text style={[{ fontSize, fontFamily: type[fontFamily], color }, style]}
+		<Text style={[{ letterSpacing: 0.3, fontSize, fontFamily: type[fontFamily], color }, style]}
 			{...props}
 		>{children}</Text>
 	)
@@ -21,12 +22,14 @@ const Heading = ({
 const Title = ({
 	fontSize = 15,
 	fontFamily = "B",
-	color = colors.primary,
+	color = colors.text,
 	style,
 	children,
+	underlined = false,
+	align = 'left',
 	...props }) => {
 	return (
-		<Text style={[{ fontSize, fontFamily: type[fontFamily], color, includeFontPadding: false }, style]}
+		<Text style={[{ letterSpacing: 0.3, fontSize, fontFamily: type[fontFamily], color, textAlign: align, includeFontPadding: false }, style]}
 			{...props}
 		>{children}</Text>
 	)
@@ -38,10 +41,12 @@ const Regular = ({
 	fontFamily = "M",
 	color = colors.text,
 	style,
+	align = 'left',
+	underlined = false,
 	children,
 	...props }) => {
 	return (
-		<Text style={[{ fontSize, fontFamily: type[fontFamily], color, }, style]}
+		<Text style={[{ letterSpacing: 0.3, fontSize, fontFamily: type[fontFamily], color, textAlign: align }, underlined ? __styles.underline : underlined, style]}
 			{...props}
 		>{children}</Text>
 	)
@@ -53,12 +58,12 @@ const Description = ({
 	fontFamily = "R",
 	color = colors.text,
 	style,
-	align = 'start',
+	align = 'left',
 	underlined = false,
 	children,
 	...props }) => {
 	return (
-		<Text style={[{ fontSize, fontFamily: type[fontFamily], color, textAlign: align }, underlined ? __styles.underline : underlined, style]}
+		<Text style={[{ letterSpacing: 0.3, fontSize, fontFamily: type[fontFamily], color, textAlign: align }, underlined ? __styles.underline : underlined, style]}
 			{...props}
 		>{children}</Text>
 	)
@@ -68,10 +73,10 @@ const Label = ({
 	style,
 	underlined,
 	children,
-	align = "start",
+	align = 'left',
 	...props }) => {
 	return (
-		<Text style={[{ fontSize: 14, fontFamily: fonts.bold, textAlign: align }, { marginVertical: 5 }, underlined ? __styles.underline : underlined, style]}
+		<Text style={[{ letterSpacing: 0.3, fontSize: 14, fontFamily: fonts.bold, textAlign: align }, { marginVertical: 5 }, underlined ? __styles.underline : underlined, style]}
 			{...props}
 		>{children}</Text>
 	)
@@ -90,6 +95,19 @@ const type = {
 	"R": fonts.regular,
 	"B": fonts.bold,
 	"S": fonts.semibold,
+	"mi": fonts.mediumItalic,
+	"li": fonts.lightItalic,
+	"ri": fonts.italic,
+	"bi": fonts.boldItalic,
+	"si": fonts.semiboldItalic,
+	"Mi": fonts.mediumItalic,
+	"Li": fonts.lightItalic,
+	"Ri": fonts.italic,
+	"Bi": fonts.boldItalic,
+	"Si": fonts.semiboldItalic,
+
+
+
 }
 
 
@@ -107,7 +125,7 @@ export {
 const __styles = StyleSheet.create({
 	underline: {
 		textDecorationLine: "underline",
-		fontFamily: fonts.italic
-		// fontStyle: "italic"
+		// fontFamily: fonts.italic
+		fontStyle: "italic"
 	}
 })

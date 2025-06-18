@@ -150,7 +150,7 @@ const JobStart = ({ navigation, route }) => {
 					}}
 					title={
 						list[currInd].type == "heading" ? "Heading toward point  " + list[currInd].point
-							: list[currInd].type == 'pickup' ? "Reached at pickup  " + list[currInd].point
+							: list[currInd].type == 'pickup' ? "Arrived at pickup  " + list[currInd].point
 								: list[currInd].type == 'start' ? "Heading to dropoff  " + list[currInd].point
 									: "Drop off " + list[currInd].point}
 				/>

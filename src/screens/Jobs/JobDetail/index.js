@@ -153,26 +153,15 @@ const JobDetail = ({ navigation, route }) => {
 						<Row marginTop={5} alignItems="center">
 							<Row alignItems="center">
 								<CircaleIconView
-									icon={() => icons.calendar(colors.secondary, 15)}
+									icon={() => icons.clock(colors.secondary, 15)}
 									color={colors.secondary}
-									size={25}
+									size={15}
 								/>
 								<Flex ml={3}>
-									<Regular>{"May 25, 2025"}</Regular>
+									<Regular>{"Wed, May 25, 2025 06:30 PM"}</Regular>
 								</Flex>
 							</Row>
 
-							<Row style={{ marginLeft: 20 }} >
-								{}
-								<CircaleIconView
-									icon={() => icons.clock(colors.secondary, 15)}
-									color={colors.secondary}
-									size={25}
-								/>
-								<Flex ml={3}>
-									<Regular>{"06:30 PM"}</Regular>
-								</Flex>
-							</Row>
 						</Row>
 
 						<Row marginTop={5}>
