@@ -13,8 +13,9 @@ import WebViewScreen from "../screens/Account/WebView"
 import JobDetail from "../screens/Jobs/JobDetail"
 import JobStart from "../screens/Jobs/JobStart"
 import JobFinish from "../screens/Jobs/JobFinish"
-import JobList from "../screens/Jobs"
+import JobList from "../screens/Jobs/JobList"
 import Earnings from "../screens/Account/Earnings"
+import EarningFilter from "../screens/Account/EarningFilter"
 
 const Stack = createNativeStackNavigator()
 
@@ -42,6 +43,7 @@ const AppStack = () => {
 			<Stack.Screen name={routes.editProfile} component={EditProfile} />
 			<Stack.Screen name={routes.webView} component={WebViewScreen} />
 			<Stack.Screen name={routes.earnings} component={Earnings} />
+			<Stack.Screen name={routes.earningFilter} component={EarningFilter} />
 
 			<Stack.Screen name={routes.jobsDetail} component={JobDetail} />
 			<Stack.Screen name={routes.jobStart} component={JobStart} />

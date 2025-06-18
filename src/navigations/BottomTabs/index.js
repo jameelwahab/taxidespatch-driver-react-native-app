@@ -7,7 +7,7 @@ import { colors, fonts, icons } from '../../utils';
 import { routes } from '../routes';
 import { Description } from '../../components/Typography';
 import Accounts from '../../screens/Account';
-import JobList from '../../screens/Jobs';
+import JobList from '../../screens/Jobs/JobList';
 
 const BottomTabs = () => {
 

@@ -7,12 +7,95 @@ import { Flex, Row } from '../../../UIComponents/FlexViews';
 import { IconButton } from '../../../components/Buttons';
 import MyCalender from '../../../components/MyCalender';
 import CircaleIconView from '../../../components/CircleIconView';
-import { routes } from "../../../navigations"
-import { useRef } from 'react';
+// import { routes } from "../../../navigations"
+import { useRef, useState } from 'react';
 import clipName from '../../../functions/clipName';
+import JobView from '../../../MajorComponents/JobView';
+import MyChip from '../../../components/MyChip';
+import { routes } from '../../../navigations/routes';
+import dayjs from "dayjs"
+
 
 const Earnings = ({ navigation }) => {
 	const ref_calender = useRef(null);
+	const [filters, setFilters] = useState({
+		startDate: "24-05-2024",
+		endDate: "24-05-2025"
+	})
+
+	const filtersView = () => {
+		if (!filters.startDate || !filters.endDate) return null;
+		return (
+			<Row alignItems="center" marginTop={10} >
+				<Regular>Filtered by: </Regular>
+				<MyChip title={`${dayjs(filters.startDate).format("MMM DD, YYYY")} - ${dayjs(filters.endDate).format("MMM DD, YYYY")}`}
+				 onPress={() => setFilters({ startDate: "", endDate: "" })} />
+			</Row>
+		)
+	}
+
+	const statsView = () => {
+		return (
+			<View style={{ paddingBottom: 10, marginTop: 10 }}>
+				<Row alignItems="center" justifyContent="space-between">
+
+					<View style={{ flex: 1, backgroundColor: colors.white, borderRadius: 10, padding: 10, }}>
+						<Title color={colors.primary}>Earnings</Title>
+						<Row alignItems="center" style={{}}>
+							{/* <Heading fontSize={30} color={colors.icons}>£</Heading> */}
+							<CircaleIconView
+								icon={() => icons.pound(colors.primary, 18)}
+								color={colors.secondary}
+								size={30}
+							/>
+							{/* {icons.pound(colors.black, 25)} */}
+							<Heading style={{ marginLeft: 4 }} fontSize={30} color={colors.black}>18.9k</Heading>
+						</Row>
+
+
+						{/* <View style={{ backgroundColor: colors.white, alignItems: "flex-end", marginTop: 5 }}>
+							<Description color={colors.secondary} >Since last month</Description>
+						</View> */}
+					</View>
+
+					<View style={{ flex: 1, marginLeft: 10, backgroundColor: colors.white, borderRadius: 10, padding: 10, }}>
+						<Title color={colors.primary}>Jobs</Title>
+						<Row alignItems="center" style={{}}>
+							{/* <Heading fontSize={30} color={colors.icons}>£</Heading> */}
+							<CircaleIconView
+								icon={() => icons.job(colors.primary, 18)}
+								color={colors.secondary}
+								size={30}
+							/>
+							{/* {icons.pound(colors.black, 25)} */}
+							<Heading style={{ marginLeft: 4 }} fontSize={30} color={colors.black}>20</Heading>
+						</Row>
+
+
+						{/* <View style={{ backgroundColor: colors.white, alignItems: "flex-end", marginTop: 5 }}>
+							<Description color={colors.secondary} >This month</Description>
+						</View> */}
+					</View>
+
+					{/* <View style={{ flex: 1, marginLeft: 10, backgroundColor: colors.white, borderRadius: 10, padding: 10, }}>
+
+						<View style={{ justifyContent: "space-between", }}>
+							<Title color={colors.border}>Jobs</Title>
+							<Row style={{ paddingVertical: 5 }}>
+								<Heading fontSize={30}>86</Heading>
+							</Row>
+							<View style={{ borderRadius: 50, marginTop: 10, alignItems: "flex-end" }}>
+								<Regular  >Current month</Regular>
+							</View>
+						</View>
+
+					</View> */}
+
+				</Row>
+			</View>
+		)
+	}
+
 	const topView = () => {
 		return (
 			<View style={{ marginTop: 15 }}>
@@ -251,7 +334,7 @@ const Earnings = ({ navigation }) => {
 				<FlatList
 					scrollEnabled={false}
 					data={referene}
-					renderItem={__renderItem}
+					renderItem={({ item, index }) => <JobView item={item} index={index} />}
 					showsVerticalScrollIndicator={false}
 					contentContainerStyle={{ paddingBottom: 50 }}
 				/>
@@ -263,9 +346,17 @@ const Earnings = ({ navigation }) => {
 
 	return (
 		<RootView>
-			<MyHeader title="Total Earnings" />
+			<MyHeader title="Total Earnings"
+				rightIconOnPress={() => navigation.navigate(routes?.earningFilter)}
+				rightIcon={() => <CircaleIconView
+					icon={() => icons.filter(colors.white, 16)}
+					color={colors.secondary}
+					size={25}
+					noOpacity
+				/>} />
 			<ScrollView showsVerticalScrollIndicator={false}>
-				{topView()}
+				{filtersView()}
+				{statsView()}
 				{joblisting()}
 			</ScrollView>
 		</RootView>

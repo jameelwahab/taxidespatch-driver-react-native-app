@@ -74,7 +74,8 @@ export const icons = {
 	edit2: (color = colors.icons, size = 20) => <Image source={require("../assets/icons/edit.png")} style={{ height: size, width: size, tintColor: color }} />,
 	doubleArrow: (color = colors.icons, size = 20) => <Octicons name="arrow-both" color={color} size={size} />,
 	drag: (color = colors.icons, size = 20) => <MaterialIcons name="drag-indicator" color={color} size={size} />,
-	pound: (color = colors.icons, size = 20) => <MaterialIcons name="currency-pound" color={color} size={size} />,
+	// pound: (color = colors.icons, size = 20) => <MaterialIcons name="currency-pound" color={color} size={size} />,
+	pound: (color = colors.icons, size = 20) => <Image source={require("../assets/icons/pound.png")} style={{ height: size, width: size, tintColor: color }} />,
 	copy: (color = colors.icons, size = 20) => <Ionicons name="copy" color={color} size={size} />,
 	edit2: (color = colors.icons, size = 20) => <Image source={require("../assets/icons/edit.png")} style={{ height: size, width: size, tintColor: color }} />,
 	doubleArrow: (color = colors.icons, size = 20) => <Octicons name="arrow-both" color={color} size={size} />,
@@ -109,5 +110,6 @@ export const icons = {
 	details: (color = undefined, size = 20) => <Image source={require("../assets/icons/details.png")} style={{ height: size, width: size, tintColor: color }} />,
 	carSchedule: (color = undefined, size = 20) => <Image source={require("../assets/icons/checklist.png")} style={{ height: size, width: size, tintColor: color }} />,
 	cash: (color = undefined, size = 20) => <Image source={require("../assets/images/pound.png")} style={{ height: size, width: size, tintColor: color }} />,
+	filter: (color = colors.icons, size = 20) =>  <Ionicons	name="filter" color={color} size={size} />,
 }
 

@@ -14,9 +14,7 @@ const RootView = ({
 	style,
 	paddingHorizontal = 10
 }) => {
-
 	const { top, left, right, bottom } = useSafeAreaInsets();
-
 	return (
 		<View
 			style={{
@@ -33,9 +31,9 @@ const RootView = ({
 					paddingLeft: left,
 					paddingRight: right,
 					paddingBottom: isInBottomTab ? undefined : bottom,
-					backgroundColor: colors.lightBG
+					backgroundColor: backgroundColor
 				}}>
-					<View style={{ flex: 1, paddingHorizontal: paddingHorizontal }}>
+					<View style={{ flex: 1, paddingHorizontal: paddingHorizontal, backgroundColor: colors.lightBG }}>
 						{children}
 					</View>
 				</View>}
