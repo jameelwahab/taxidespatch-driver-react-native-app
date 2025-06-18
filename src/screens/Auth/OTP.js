@@ -3,18 +3,44 @@ import React, { useEffect, useRef, useState } from 'react'
 import RootView from '../../components/RootView'
 import MyHeader from '../../components/MyHeader'
 import { Flex } from '../../UIComponents/FlexViews'
-import { Formik } from 'formik'
+import { Formik, useFormik } from 'formik'
 import MyKeyboardAvoidingView from '../../components/MyKeyboardAvoidingView'
 import { routes } from '../../navigations/routes'
 import OTPInputView from '@twotalltotems/react-native-otp-input';
 import { colors, fonts } from '../../utils'
 import { Heading, Regular } from '../../components/Typography'
 import { MyButton } from '../../components/Buttons'
+import { CODE_VERIFY } from '../../DAL'
+import { object, string } from "yup"
+
+const scheme = object().shape({
+	code: string().min(6).required(),
+})
 
 
 const OTP = ({ navigation, route }) => {
+	const { email } = route.params;
 	const interval = useRef();
 	const [countDown, setCountDown] = useState(30);
+
+	const { handleSubmit, errors, touched, setFieldError, setFieldValue } = useFormik({
+		initialValues: { code: "" },
+		validationSchema: scheme,
+		onSubmit: async () => {
+			if (code.length != 6) setError("Please Enter The OTP")
+			else {
+				setError("")
+				const res = await CODE_VERIFY({ data: { verification_code: code, email } })
+				if (!!res && res.code == 200) {
+					setError("")
+					navigation.navigate(routes.resetPass, { email })
+				}
+				else
+					setError("Please enter the correct OTP code")
+			}
+		}
+	})
+
 
 
 	useEffect(() => {
@@ -36,19 +62,26 @@ const OTP = ({ navigation, route }) => {
 			<View>
 				<View style={{ alignItems: 'center', paddingTop: "25%" }}>
 					<Heading fontSize={25} >
-						Reseting your password
+						Verify Your	Email
 					</Heading>
 					<Regular color={colors.icon} fontFamily='m' >
-						Please enter your email. So we could verify it.
+						Please Enter 6 digit code we sent to
+					</Regular>
+					<Regular color={colors.icon} alignItems="center" underlined>
+						{email}
 					</Regular>
 				</View>
+
+				{!!errors &&
+					<Regular align='center' color={colors.tomato} style={{ marginTop: 10 }}>
+						{errors.code}
+					</Regular>
+				}
+
 			</View>
 		)
 	}
 
-	const onSubmit = () => {
-		navigation.navigate(routes.resetPassword)
-	}
 
 	const counter = () => {
 
@@ -75,61 +108,51 @@ const OTP = ({ navigation, route }) => {
 
 	const formsView = () => {
 		return (
-			<Formik
-				initialValues={{ code: "" }}
-				onSubmit={onSubmit}
-			>
-				{({ handleChange, values, handleBlur, handleSubmit, errors, touched, isValidating }) => {
-					return (
-						<View style={{ marginTop: 20 }}>
-							<View style={{}}>
-								<OTPInputView
-									style={{
-										width: '100%',
-										height: 50,
-										justifyContent: 'center',
-										alignSelf: 'center',
+			<View style={{ marginTop: 20 }}>
+				<View style={{}}>
+					<OTPInputView
+						style={{
+							width: '100%',
+							height: 50,
+							justifyContent: 'center',
+							alignSelf: 'center',
 
-									}}
-									pinCount={6}
-									placeholderCharacter=""
-									placeholderTextColor="#BABABA"
-									selectionColor="#353636"
-									// autoFocusOnLoad={true}
-									// code={""}
-									codeInputFieldStyle={{
-										height: 50,
-										width: 50,
-										borderRadius: 7,
-										backgroundColor: colors.lightBG,
-										borderWidth: Platform.OS == "android" ? 0.2 : 0.2,
-										borderColor: colors.primary + "99",
-										// borderColor: Platform.OS == "ios" ? colors.white + "22" : colors.white + "44",
-										color: colors.icon,
-										fontSize: 18,
-										// fontFamily: fonts.bold
-									}}
-									// keyboardAppearance="dark"
-									onCodeFilled={(code) => {
-										console.log("")
-									}}
-								/>
+						}}
+						pinCount={6}
+						placeholderCharacter=""
+						placeholderTextColor="#BABABA"
+						selectionColor="#353636"
+						// autoFocusOnLoad={true}
+						// code={""}
+						codeInputFieldStyle={{
+							height: 50,
+							width: 50,
+							borderRadius: 7,
+							backgroundColor: colors.lightBG,
+							borderWidth: Platform.OS == "android" ? 0.2 : 0.2,
+							borderColor: colors.primary + "99",
+							// borderColor: Platform.OS == "ios" ? colors.white + "22" : colors.white + "44",
+							color: colors.icon,
+							fontSize: 18,
+							// fontFamily: fonts.bold
+						}}
+						// keyboardAppearance="dark"
+						onCodeChanged={(code) => {
+							setFieldValue("code", code)
+						}}
+					/>
 
-							</View>
+				</View>
 
 
 
-							<MyButton
-								handlePress={handleSubmit}
-								title="Verify Code"
-								style={{ marginTop: 20, }}
-								fontType="bold"
-								radius={10} />
-
-						</View>
-					)
-				}}
-			</Formik>
+				<MyButton
+					handlePress={handleSubmit}
+					title="Verify Code"
+					style={{ marginTop: 20, }}
+					fontType="bold"
+					radius={10} />
+			</View>
 		)
 	}
 

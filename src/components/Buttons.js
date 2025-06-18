@@ -1,11 +1,13 @@
-import { Text, View, TouchableOpacity, Pressable } from "react-native"
-import { colors } from "../utils"
+import { Text, View, TouchableOpacity, Pressable, useAnimatedValue, Animated, Easing } from "react-native"
+import { colors, icons } from "../utils"
 import { Regular, Title } from "./Typography"
 import { Row } from "../UIComponents/FlexViews"
+import { useEffect } from "react"
 
 export const MyButton = ({
 	fontSize = 15,
 	fontType = undefined,
+	loading = false,
 	style,
 	outline = false,
 	title = "",
@@ -15,8 +17,32 @@ export const MyButton = ({
 	customView = undefined,
 	handlePress = () => { },
 }) => {
+
+	const rotateAnimate = useAnimatedValue(0)
+
+	useEffect(() => {
+		Animated.loop(
+			Animated.timing(
+				rotateAnimate,
+				{
+					toValue: 1,
+					duration: 1000,
+					easing: Easing.linear,
+					useNativeDriver: true
+				}
+			)
+		).start();
+	}, [])
+
+	const spin = rotateAnimate.interpolate({
+		inputRange: [0, 1],
+		outputRange: ['0deg', '360deg']
+	})
+
+
 	return (
 		<TouchableOpacity
+			disabled={loading}
 			onPress={handlePress}
 			style={[{
 				backgroundColor: !outline ? (!!color ? color : colors.secondary) : "white",
@@ -27,15 +53,21 @@ export const MyButton = ({
 				alignItems: "center",
 				justifyContent: "center",
 				borderWidth: outline ? 1 : 0,
+				opacity: loading ? 0.8 : 1,
 				borderColor: colors.black2
 			}, style]}
 		>
-			{!!customView ? customView() :
-				<Title fontSize={fontSize} type={fontType} color={colors.white} style={{
-					letterSpacing
-				}} >
-					{title}
-				</Title>
+			{loading ?
+				<Animated.View style={{ transform: [{ rotate: spin }] }}>
+					{icons.loading(colors.white)}
+				</Animated.View>
+				: !!customView ? customView() :
+					<Title fontSize={fontSize} type={fontType} color={colors.white} style={{
+						letterSpacing
+					}}
+					>
+						{title}
+					</Title>
 			}
 		</TouchableOpacity>
 	)

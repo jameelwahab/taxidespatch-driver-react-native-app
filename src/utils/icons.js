@@ -95,6 +95,7 @@ export const icons = {
 	babyseat: (color = colors.icons, size = 20) => <Image source={require("../assets/icons/baby.png")} style={{ height: size, width: size, tintColor: color }} />,
 	wheelChair: (color = colors.icons, size = 20) => <FontAwesome6 name="wheelchair" color={color} size={size} />,
 	money: (color = colors.icons, size = 20) => <FontAwesome6 name="money-check" color={color} size={size} />,
+	loading: (color = colors.icons, size = 20) => <MaterialCommunityIcons name="loading" color={color} size={size} />,
 	luggage: (color = colors.icons, size = 20) => <Image source={require("../assets/icons/luggage.png")} style={{ height: size, width: size, tintColor: color }} />,
 
 

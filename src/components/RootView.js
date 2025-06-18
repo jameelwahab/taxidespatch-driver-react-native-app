@@ -24,7 +24,7 @@ const RootView = ({
 				paddingTop: (!noStatusBarHeight && noSafeArea) ? StatusBar.currentHeight : undefined, ...style
 			}}
 		>
-			<StatusBar translucent backgroundColor={statusColor} barStyle={barStyle} />
+			<StatusBar translucent={true} backgroundColor={statusColor} barStyle={barStyle} />
 			{(noSafeArea) ?
 				children :
 				<View style={{
