@@ -1,8 +1,8 @@
-import { View, TouchableOpacity } from 'react-native'
+import { View, TouchableOpacity, Image } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import RootView from '../../components/RootView'
-import { colors, icons } from '../../utils'
-import { Heading, Regular } from '../../components/Typography'
+import { IMG_URL, colors, icons } from '../../utils'
+import { Heading, Regular, Title } from '../../components/Typography'
 import { Row } from '../../UIComponents/FlexViews'
 import { routes } from '../../navigations/routes'
 import MyHeader from '../../components/MyHeader'
@@ -10,17 +10,26 @@ import { storage } from '../../functions/mmkv'
 import { LOGOUT } from '../../DAL'
 
 const Accounts = ({ navigation }) => {
-	const [token, setToken] = useState("")
+	const [user, setUser] = useState({})
+
+	useEffect(() => {
+		setUser(JSON.parse(storage.getString("user")))
+	}, [])
+
 
 	const headerView = () => {
-		useEffect(() => {
-			setToken(storage.getString("token"))
-		}, [])
 		return (
 			<View style={{ alignItems: "center", justifyContent: "center", marginTop: 15, zIndex: 1 }}>
-				{icons.johnSmith(undefined, 90, 100)}
-				<Heading>John Smith</Heading>
-				<Regular>johnsmith@gmail.com</Regular>
+				{user.logo != "" ?
+					<Image source={{ uri: IMG_URL + user.image }} style={{ height: 90, width: 90, borderRadius: 100 }} />
+					:
+					<View style={{ height: 90, width: 90, borderRadius: 100, backgroundColor: colors.secondary + '50', alignItems: 'center', justifyContent: 'center' }}>
+						<Title fontSize={30}>{user.first_name[0] + user.last_name[0]}</Title>
+					</View>
+
+				}
+				<Heading style={{ marginTop: 5 }}>{user.first_name + " " + user.last_name}</Heading>
+				<Regular>{user.email}</Regular>
 			</View>
 		)
 	}
