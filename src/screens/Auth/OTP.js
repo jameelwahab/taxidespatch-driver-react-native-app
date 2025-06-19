@@ -7,9 +7,9 @@ import { Formik, useFormik } from 'formik'
 import MyKeyboardAvoidingView from '../../components/MyKeyboardAvoidingView'
 import { routes } from '../../navigations/routes'
 import OTPInputView from '@twotalltotems/react-native-otp-input';
-import { colors, fonts } from '../../utils'
+import { colors, fonts, icons } from '../../utils'
 import { Heading, Regular } from '../../components/Typography'
-import { MyButton } from '../../components/Buttons'
+import { IconButton, MyButton } from '../../components/Buttons'
 import { CODE_VERIFY, EMAIL_VERIFY } from '../../DAL'
 import { object, string } from "yup"
 
@@ -60,7 +60,7 @@ const OTP = ({ navigation, route }) => {
 	const topView = () => {
 		return (
 			<View>
-				<View style={{ alignItems: 'center', paddingTop: "25%" }}>
+				<View style={{ alignItems: 'center', paddingTop: "15%" }}>
 					<Heading fontSize={25} >
 						Verify Your Email
 					</Heading>
@@ -172,6 +172,11 @@ const OTP = ({ navigation, route }) => {
 			<Flex flex={1} >
 				<MyKeyboardAvoidingView>
 					<Flex  >
+						<IconButton
+							style={{ marginTop: 15 }}
+							icon={icons.back}
+							handlePress={() => navigation.goBack()}
+						/>
 						{topView()}
 						{formsView()}
 						{counter()}

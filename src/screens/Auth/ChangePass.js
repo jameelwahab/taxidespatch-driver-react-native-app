@@ -4,7 +4,7 @@ import { Heading, Regular } from "../../components/Typography"
 import { Formik, useFormik } from "formik"
 import MyInputs from "../../components/MyInputs"
 import { colors, icons } from "../../utils"
-import { MyButton } from "../../components/Buttons"
+import { IconButton, MyButton } from "../../components/Buttons"
 import MyKeyboardAvoidingView from "../../components/MyKeyboardAvoidingView"
 import { useEffect, useState } from "react"
 import { object, string, ref } from "yup"
@@ -48,7 +48,12 @@ const ChangePass = ({ navigation }) => {
 			<MyKeyboardAvoidingView>
 				<View style={__styles.container}>
 
-					<View style={{ alignItems: 'center', paddingTop: "25%" }}>
+					<IconButton
+						style={{ marginTop: 15 }}
+						icon={icons.back}
+						handlePress={() => navigation.goBack()}
+					/>
+					<View style={{ alignItems: 'center', paddingTop: "15%" }}>
 						<Heading fontSize={25} >
 							Change your password
 						</Heading>
