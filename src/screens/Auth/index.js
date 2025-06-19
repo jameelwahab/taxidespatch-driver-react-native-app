@@ -9,7 +9,7 @@ import { Row } from "../../UIComponents/FlexViews"
 import { routes } from "../../navigations/routes"
 import MyKeyboardAvoidingView from "../../components/MyKeyboardAvoidingView"
 import { object, string } from "yup"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { LOGIN } from "../../DAL"
 import { storage } from "../../functions/mmkv"
 
@@ -31,15 +31,20 @@ const Login = ({ navigation }) => {
 				setLoading(false)
 				storage.set("token", res.token)
 				storage.set("user", JSON.stringify(res.user))
-				navigation.navigate(routes.drawer)
+				navigation.navigate(routes.bottomTab)
 			}
 			else {
 				setLoading(false)
-				setFieldError("email", "Invalied Email or Password")
 			}
-
 		}
 	})
+
+	useEffect(() => {
+		const token = storage.getString("token")
+		if (!!token && token != "") {
+			navigation.navigate(routes.bottomTab)
+		}
+	}, [])
 
 
 	return (
@@ -54,14 +59,7 @@ const Login = ({ navigation }) => {
 					</View>
 
 
-					<Row alignItems="center" justifyContent="center" style={{ marginTop: 10 }}>
-						{(!!errors && touched) &&
-							<Regular align='center' color={colors.tomato}>
-								{!!errors.email ? errors.email : errors.password}
-							</Regular>
-						}
 
-					</Row>
 					<View style={{ marginTop: 10 }}>
 						<MyInputs
 							label="Email"
@@ -71,6 +69,13 @@ const Login = ({ navigation }) => {
 							style={{ width: "100%" }}
 						/>
 
+
+						{(!!errors.email && touched.email) &&
+							<Regular color={colors.tomato}>
+								{errors.email}
+							</Regular>
+						}
+
 						<MyInputs
 							label="Password"
 							placeholder="**********"
@@ -79,6 +84,12 @@ const Login = ({ navigation }) => {
 							onBlur={handleBlur("password")}
 							isPassword={true}
 						/>
+
+						{(!!errors.password && touched.password) &&
+							<Regular color={colors.tomato}>
+								{errors.password}
+							</Regular>
+						}
 						<Row justifyContent="flex-end">
 							<TouchableOpacity
 								hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}

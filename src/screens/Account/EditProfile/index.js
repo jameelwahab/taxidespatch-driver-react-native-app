@@ -1,9 +1,9 @@
 import MyHeader from "../../../components/MyHeader"
 import RootView from "../../../components/RootView"
-import { Image, TouchableOpacity, View } from "react-native"
-import { colors, icons } from "../../../utils"
+import { Image, Pressable, TouchableOpacity, View, VirtualizedList } from "react-native"
+import { IMG_URL, colors, icons } from "../../../utils"
 import { IconButton } from "../../../components/Buttons"
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import ImageSelector from "../../../components/ImageSelector"
 import { MyButton } from "../../../components/Buttons"
 import { useFormik } from "formik"
@@ -12,30 +12,97 @@ import MyCalender from "../../../components/MyCalender"
 import MyInputs from "../../../components/MyInputs"
 import MyKeyboardAvoidingView from "../../../components/MyKeyboardAvoidingView"
 import dayjs from "dayjs"
+import { storage } from "../../../functions/mmkv"
+import { Regular, Title } from "../../../components/Typography"
+import { UPLOAD_SINGAL_IMAGE } from "../../../DAL/upload"
+import { UPDATE_THE_DRIVER } from "../../../DAL"
+import { routes } from "../../../navigations/routes"
+import { object, string, ref, date } from "yup"
+
+const scheme = object().shape({
+	first_name: string().required("Please enter your first name"),
+	contact_number: string().required("Please enter your contact number"),
+	date_of_birth: date().required("Please add your date of birth"),
+	address: string().required("Please enter your address")
+
+})
 
 const EditProfile = ({ navigation }) => {
-	const [img, setImg] = useState(undefined)
 	const [showCameraModel, setShowCameraModel] = useState(false)
 	const ref_calender = useRef(null)
+	const [loading, setLoading] = useState(false)
 
-	const { values, handleChange, setFieldValue } = useFormik({
+	const { values, handleChange, setFieldValue, handleSubmit, errors, touched } = useFormik({
 		initialValues: {
-			firstName: "John", lastName: "Smith",
-			email: "johnsmith@gmail.com",
-			contactnumber: "+44 238923411",
-			dateofbirth: "10/10/10", address: "Saeed center near jail road"
+			image: undefined,
+			first_name: "John",
+			last_name: "Smith",
+			gender: "",
+			contact_number: "+44 238923411",
+			date_of_birth: "10/10/10",
+			address: "Saeed center near jail road"
+		},
+		validationSchema: scheme,
+		onSubmit: async (val) => {
+			setLoading(true)
+			const img_res = values.image == undefined || typeof values.image == 'string' ? "true" : await uploadImg();
+			if (typeof img_res == "string") {
+				const res = await UPDATE_THE_DRIVER({
+					data: {
+						image: img_res == "true" ? "" : img_res,
+						first_name: val.first_name,
+						last_name: val.last_name,
+						gender: val.gender,
+						contact_number: val.contact_number,
+						date_of_birth: val.date_of_birth,
+						address: val.address
+					}
+				})
+				if (!!res && res.code == 200) {
+					storage.delete("user")
+					storage.set("user", JSON.stringify(res.driver));
+					navigation.navigate(routes.bottomTab, { route: routes.account })
+				}
+			}
+
+			setLoading(false)
 		}
 	})
 
+	const uploadImg = async () => {
+		const file = new FormData()
+		file.append("file", values.image)
+		return UPLOAD_SINGAL_IMAGE({ file })
+			.then(res => res.path).catch(_ => undefined)
+	}
+
+
+	useEffect(() => {
+		const user = JSON.parse(storage.getString("user"));
+		for (const [key, value] of Object.entries(user)) {
+			setFieldValue(key, value)
+		}
+	}, [])
+
+
 
 	const headerView = () => {
+		function imgCheck() {
+			return typeof values.image == "string" ? IMG_URL + values.image : values.image.uri
+		}
 		return (
 			<View style={{ alignItems: "center", justifyContent: "center", marginTop: 20 }}>
 				<View style={{ borderRadius: 100, }}>
-					{!!img ?
-						<Image source={{ uri: img.uri }} style={{ height: 80, width: 80, borderRadius: 100 }} />
+					{!!values.image ?
+						<Pressable
+						>
+							<Image source={{ uri: imgCheck() }} style={{ height: 80, width: 80, borderRadius: 100 }} />
+						</Pressable>
 						:
-						icons.johnSmith(undefined, 80, 100)
+						<View style={{ height: 80, width: 80, borderRadius: 100, backgroundColor: colors.secondary + '50', alignItems: 'center', justifyContent: 'center' }}>
+							<Title fontSize={30}>{values.first_name[0] + values.last_name[0]}</Title>
+						</View>
+
 					}
 					<IconButton
 						handlePress={() => setShowCameraModel(true)}
@@ -54,15 +121,20 @@ const EditProfile = ({ navigation }) => {
 			<View style={{}}>
 				<MyInputs
 					label="First Name"
-					value={values.firstName}
+					value={values.first_name}
 					placeholder="John"
-					handleChange={handleChange('firstName')}
+					handleChange={handleChange('first_name')}
 				/>
+				{(!!errors.first_name && touched.first_name) &&
+					<Regular color={colors.tomato}>
+						{errors.first_name}
+					</Regular>
+				}
 				<MyInputs
 					label="Last Name"
 					placeholder="smith"
-					value={values.lastName}
-					handleChange={handleChange('lastName')}
+					value={values.last_name}
+					handleChange={handleChange('last_name')}
 				/>
 
 				{formRatioBtn({
@@ -75,24 +147,35 @@ const EditProfile = ({ navigation }) => {
 
 				<MyCalender
 					ref={ref_calender}
-					onDateSelected={(date, type) => setFieldValue("dateofbirth", dayjs(date).format("DD-MM-YYYY"))}
+					onDateSelected={(date, type) => setFieldValue(type, dayjs(date).format("DD-MM-YYYY"))}
 				/>
 
 				<MyInputs
 					label="Date of Birth"
 					placeholder="10/10/2025"
-					value={values.dateofbirth}
-					onPress={() => ref_calender.current.openModal(undefined, "birth")}
+					value={dayjs(values.date_of_birth).format("DD-MM-YYYY")}
+					onPress={() => ref_calender.current.openModal(undefined, "date_of_birth")}
 					rightIcon={() => icons.calendar()}
 				/>
 
+				{(!!errors.date_of_birth && touched.date_of_birth) &&
+					<Regular color={colors.tomato}>
+						{errors.date_of_birth}
+					</Regular>
+				}
 				<MyInputs
 					label="Contact Number"
 					placeholder="0101000661"
 					isNumber={true}
-					value={values.contactnumber}
-					handleChange={handleChange('contactnumber')}
+					value={values.contact_number}
+					handleChange={handleChange('contact_number')}
 				/>
+
+				{(!!errors.contact_number && touched.contact_number) &&
+					<Regular color={colors.tomato}>
+						{errors.contact_number}
+					</Regular>
+				}
 				<MyInputs
 					label="Address"
 					placeholder="Some place only you know"
@@ -100,6 +183,11 @@ const EditProfile = ({ navigation }) => {
 					handleChange={handleChange('address')}
 				/>
 
+				{(!!errors.address && touched.address) &&
+					<Regular color={colors.tomato}>
+						{errors.address}
+					</Regular>
+				}
 			</View>
 		)
 	}
@@ -111,11 +199,15 @@ const EditProfile = ({ navigation }) => {
 			<MyKeyboardAvoidingView>
 				{headerView()}
 				{formsView()}
-				<MyButton title="Save" handlePress={() => navigation.goBack()} />
+				<MyButton
+					loading={loading}
+					title="Save"
+					handlePress={handleSubmit}
+				/>
 				<ImageSelector
 					isVisible={showCameraModel}
 					closeModal={() => setShowCameraModel(false)}
-					onImagePicked={(res) => setImg(res)}
+					onImagePicked={(res) => setFieldValue("image", res)}
 				/>
 			</MyKeyboardAvoidingView>
 		</RootView>

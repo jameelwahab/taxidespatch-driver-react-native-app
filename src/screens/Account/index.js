@@ -56,10 +56,10 @@ const Accounts = ({ navigation }) => {
 			title: "Logout",
 			icon: icons.logout,
 			action: () =>
-				LOGOUT({ token }).then(_ => {
+				LOGOUT({}).then(_ => {
 					storage.delete('token')
 					storage.delete('user')
-					navigation.naigate(routes.login)
+					navigation.popTo(routes.login)
 				})
 		}
 	]

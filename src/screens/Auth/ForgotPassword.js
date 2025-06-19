@@ -32,7 +32,6 @@ const ForgotPass = ({ navigation }) => {
 			else {
 				setFieldError("email", "Please enter the registered email address")
 				setLoading(false)
-
 			}
 		}
 	})
@@ -50,9 +49,6 @@ const ForgotPass = ({ navigation }) => {
 							Please enter your email. So we could verify it.
 						</Regular>
 
-						<Regular align='center' color={colors.tomato} style={{ marginTop: 10 }}>
-							{(!!errors.email && touched.email) && errors.email}
-						</Regular>
 					</View>
 
 					<View style={{ marginTop: 10 }}>
@@ -65,6 +61,11 @@ const ForgotPass = ({ navigation }) => {
 							autoFocus={true}
 						/>
 
+						{(!!errors.email && touched.email) &&
+							<Regular color={colors.tomato}>
+								{errors.email}
+							</Regular>
+						}
 						<MyButton
 							loading={loading}
 							handlePress={handleSubmit}

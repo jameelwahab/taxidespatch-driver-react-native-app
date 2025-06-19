@@ -71,10 +71,6 @@ const OTP = ({ navigation, route }) => {
 						{email}
 					</Regular>
 				</View>
-				<Regular align='center' color={colors.tomato} style={{ marginTop: 10 }}>
-					{!!errors.code && errors.code}
-				</Regular>
-
 			</View>
 		)
 	}
@@ -150,6 +146,9 @@ const OTP = ({ navigation, route }) => {
 
 				</View>
 
+				<Regular align='center' color={colors.tomato} style={{ marginTop: 0 }}>
+					{!!errors.code && errors.code}
+				</Regular>
 
 
 				<MyButton

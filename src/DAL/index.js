@@ -1,1 +1,3 @@
 export { LOGIN, EMAIL_VERIFY, CODE_VERIFY, RESET_PASSWORD as CHANGE_PASSWORD, LOGOUT } from "./auth"
+
+export { UPDATE_THE_DRIVER } from "./driver"

@@ -28,7 +28,7 @@ const ChangePass = ({ navigation }) => {
 		setUser(JSON.parse(storage.getString("user")))
 	}, [])
 
-	const { values, handleChange, handleSubmit, handleBlur } = useFormik({
+	const { values, handleChange, handleSubmit, handleBlur, errors, touched } = useFormik({
 		initialValues: { old_password: "", new_password: "", confirm_password: "" },
 		onSubmit: async () => {
 			setLoading(true)
@@ -69,6 +69,12 @@ const ChangePass = ({ navigation }) => {
 							isPassword={true}
 						/>
 
+						{(!!errors.old_password && touched.old_password) &&
+							<Regular color={colors.tomato}>
+								{errors.old_password}
+							</Regular>
+						}
+
 						<MyInputs
 							label="New Password"
 							placeholder="**********"
@@ -79,6 +85,12 @@ const ChangePass = ({ navigation }) => {
 							isPassword={true}
 						/>
 
+						{(!!errors.new_password && touched.new_password) &&
+							<Regular color={colors.tomato}>
+								{errors.new_password}
+							</Regular>
+						}
+
 						<MyInputs
 							label="Confirm Password"
 							placeholder="**********"
@@ -88,6 +100,12 @@ const ChangePass = ({ navigation }) => {
 							style={{ width: "100%" }}
 							isPassword={true}
 						/>
+
+						{(!!errors.confirm_password && touched.confirm_password) &&
+							<Regular color={colors.tomato}>
+								{errors.confirm_password}
+							</Regular>
+						}
 
 
 						<MyButton

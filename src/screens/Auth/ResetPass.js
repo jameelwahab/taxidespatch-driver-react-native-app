@@ -72,6 +72,12 @@ const ResetPass = ({ navigation, route }) => {
 							isPassword={true}
 						/>
 
+						{(!!errors.password && touched.password) &&
+							<Regular color={colors.tomato}>
+								{errors.password}
+							</Regular>
+						}
+
 						<MyInputs
 							label="Confirm Password"
 							placeholder="**********"
@@ -82,6 +88,11 @@ const ResetPass = ({ navigation, route }) => {
 							isPassword={true}
 						/>
 
+						{(!!errors.confirm_password && touched.confirm_password) &&
+							<Regular color={colors.tomato}>
+								{errors.confirm_password}
+							</Regular>
+						}
 
 						<MyButton
 							loading={loading}

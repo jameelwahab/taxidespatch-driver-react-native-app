@@ -162,15 +162,15 @@ export const formRatioBtn = ({
 		<View style={{ paddingTop: 10, ...style }}>
 			<Row alignItems="center" justifyContent="space-between">
 				<Regular fontFamily='B' style={{ marginVertical: 5 }} fontSize={14} >{title}</Regular>
-				<View style={{ backgroundColor: colors.lightBG, paddingHorizontal: 5, paddingVertical: 5, borderRadius: 10 }}>
+				<View style={{ backgroundColor: colors.white, paddingHorizontal: 5, paddingVertical: 5, borderRadius: 10 }}>
 					<Row justifyContent="space-between">
 						{list.map((el, index) =>
 							<Pressable
 								onPress={() => handleSelect(el, index)}
-								style={{ backgroundColor: (index == selected || el == selected) ? colors.primary : colors.lightBG, marginLeft: (index + 1) % 2 == 0 ? 5 : 0, paddingVertical: 5, paddingHorizontal: 10, borderRadius: 5 }}
+								style={{ backgroundColor: (index == selected || el.toLowerCase() == selected.toLowerCase()) ? colors.primary : colors.white, marginLeft: (index + 1) % 2 == 0 ? 5 : 0, paddingVertical: 5, paddingHorizontal: 10, borderRadius: 5 }}
 								key={index}
 							>
-								<Regular color={(index == selected || el == selected) ? colors.white : undefined}>{el}</Regular>
+								<Regular color={(index == selected || el.toLowerCase() == selected.toLowerCase()) ? colors.white : undefined}>{el}</Regular>
 							</Pressable>
 						)}
 					</Row>
