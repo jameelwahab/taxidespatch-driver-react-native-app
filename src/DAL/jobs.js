@@ -1,0 +1,15 @@
+import invokeApi from "../functions/invokeApi";
+
+export const JOBS_LIST = ({ data, navigation }) => invokeApi({
+	path: "api/driver/list_driver_jobs",
+	method: "POST",
+	navigation,
+	postData: { ...data },
+})
+
+export const JOBS_STATUS = ({ data, navigation }) => invokeApi({
+	path: "api/jobs/update_route_status",
+	method: "POST",
+	navigation,
+	postData: data,
+})

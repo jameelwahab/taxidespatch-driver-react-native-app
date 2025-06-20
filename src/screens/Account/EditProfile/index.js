@@ -49,10 +49,10 @@ const EditProfile = ({ navigation }) => {
 			if (typeof img_res == "string") {
 				const res = await UPDATE_THE_DRIVER({
 					data: {
-						image: img_res == "true" ? "" : img_res,
+						image: img_res == "true" ? values.image : img_res,
 						first_name: val.first_name,
 						last_name: val.last_name,
-						gender: val.gender,
+						gender: val.gender.toLowerCase(),
 						contact_number: val.contact_number,
 						date_of_birth: val.date_of_birth,
 						address: val.address

@@ -17,6 +17,9 @@ import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons"
 
 export const icons = {
 
+
+	emptyBox: require('../assets/icons/empty-box.png'),
+
 	johnSmith: (color = undefined, size = 20, radius = 30) => <Image source={require("../assets/temp/user.jpg")} style={{ height: size, width: size, tintColor: color, borderRadius: radius }} />,
 	logo: (color = undefined, size = 20) => <Image source={require("../assets/images/car.png")} style={{ height: size, width: size, tintColor: color }} />,
 	profile: (size = 20) => <Image source={require("../assets/temp/user.jpg")} style={{ height: size, width: size }} />,
@@ -110,6 +113,6 @@ export const icons = {
 	details: (color = undefined, size = 20) => <Image source={require("../assets/icons/details.png")} style={{ height: size, width: size, tintColor: color }} />,
 	carSchedule: (color = undefined, size = 20) => <Image source={require("../assets/icons/checklist.png")} style={{ height: size, width: size, tintColor: color }} />,
 	cash: (color = undefined, size = 20) => <Image source={require("../assets/images/pound.png")} style={{ height: size, width: size, tintColor: color }} />,
-	filter: (color = colors.icons, size = 20) =>  <Ionicons	name="filter" color={color} size={size} />,
+	filter: (color = colors.icons, size = 20) => <Ionicons name="filter" color={color} size={size} />,
 }
 

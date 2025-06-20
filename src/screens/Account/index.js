@@ -66,8 +66,7 @@ const Accounts = ({ navigation }) => {
 			icon: icons.logout,
 			action: () =>
 				LOGOUT({}).then(_ => {
-					storage.delete('token')
-					storage.delete('user')
+					storage.getAllKeys().map(el => storage.delete(el))
 					navigation.popTo(routes.login)
 				})
 		}

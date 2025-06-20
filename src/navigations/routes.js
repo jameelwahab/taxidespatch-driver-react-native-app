@@ -1,4 +1,5 @@
 export const routes = {
+	init: "INIT_SCREEN",
 
 	login: "LOGIN_SCREEN",
 	forgotPass: "FORGOT_PASSWORD_SCREEN",

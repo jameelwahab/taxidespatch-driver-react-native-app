@@ -3,7 +3,7 @@ import axios from 'axios';
 import { colors, domain } from '../utils';
 import { storage } from './mmkv';
 import { showErrorToast } from './showToast';
-import routes from '../navigations/routes';
+import { routes } from '../navigations/routes';
 
 const invokeApi = async ({
 	path = "",
@@ -29,7 +29,7 @@ const invokeApi = async ({
 		url: domain + path,
 		headers: {
 			...headers,
-			"x-sh-auth": token
+			"x-sh-auth": token,
 		}
 	}
 
@@ -63,19 +63,15 @@ const invokeApi = async ({
 				code: 'ERR_NETWORK',
 				message: 'No Internet Connection',
 			};
-		} else if (error?.response?.data?.code === 401 && checkAuth == true && alertShown == false) {
-			if (!noAlerts) {
-				showErrorToast({ body: "Please login again", title: "Authentication failed" });
-			}
-			storage.delete("token")
-			if (navigation) {
-				navigation.reset({
-					index: 0,
-					routes: [{
-						name: routes.login
-					}]
-				})
-			}
+		} else if (error.status === 401) {
+			showErrorToast({ body: "Please login again", title: "Authentication failed" });
+			storage.getAllKeys().map(el => storage.delete(el))
+			navigation.reset({
+				index: 0,
+				routes: [{
+					name: routes.login
+				}]
+			})
 		} else {
 			if (!noAlerts) {
 				if (!!error?.response?.data?.message) {

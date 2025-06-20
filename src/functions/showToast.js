@@ -19,7 +19,6 @@ const showSuccessToast = (body, title = "") => {
 const showErrorToast = ({ body, title = 'Error' }) => {
 	Toast.hide();
 	setTimeout(() => {
-		console.log('heelo')
 		Toast.show({
 			type: "error",
 			text1: title,

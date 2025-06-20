@@ -31,6 +31,7 @@ const Login = ({ navigation }) => {
 				setLoading(false)
 				storage.set("token", res.token)
 				storage.set("user", JSON.stringify(res.user))
+
 				navigation.navigate(routes.bottomTab)
 			}
 			else {
@@ -40,10 +41,10 @@ const Login = ({ navigation }) => {
 	})
 
 	useEffect(() => {
-		const token = storage.getString("token")
-		if (!!token && token != "") {
-			navigation.navigate(routes.bottomTab)
-		}
+		// const token = storage.getString("token")
+		// if (!!token && token != "") {
+		// 	navigation.navigate(routes.bottomTab)
+		// }
 	}, [])
 
 
