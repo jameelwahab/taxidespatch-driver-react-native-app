@@ -41,10 +41,10 @@ const JobDetail = ({ navigation, route }) => {
 		})
 		if (!!res && res.code == 200) {
 			setReset(true)
-			navigation.navigate(routes.jobStart, { job_routes: item.job_routes })
+			navigation.navigate(routes.jobStart, { job_routes: item.job_routes, id: item._id })
 		}
 		else {
-			showErrorToast({ body: "Yo dog you can't do programming", title: "Just use chatgpt" })
+			showErrorToast({ body: "Error", title: "Please contact support" })
 		}
 	}
 

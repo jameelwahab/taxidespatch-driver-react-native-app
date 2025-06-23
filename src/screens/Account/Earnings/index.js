@@ -15,9 +15,9 @@ import numFormatter from '../../../functions/clipCount';
 
 
 const Earnings = ({ navigation }) => {
-	const [list, setList] = useState(JSON.parse(storage.getString("job_list")).jobs || [])
+	const [list, setList] = useState([])
 
-	const user = JSON.parse(storage.getString("user"))
+	const user = {}
 
 	const [filters, setFilters] = useState({
 		startDate: "24-05-2024",

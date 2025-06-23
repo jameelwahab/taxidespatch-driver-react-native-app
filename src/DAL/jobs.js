@@ -13,3 +13,14 @@ export const JOBS_STATUS = ({ data, navigation }) => invokeApi({
 	navigation,
 	postData: data,
 })
+
+
+export const COMPLETE_JOBS = ({ data, navigation }) => invokeApi({
+	path: "api/jobs/update_job_status",
+	method: "POST",
+	navigation,
+	postData: data,
+})
+
+
+

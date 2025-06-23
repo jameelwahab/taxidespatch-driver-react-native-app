@@ -2,17 +2,15 @@ import { Description, Heading, Title } from "../../components/Typography"
 import RootView from "../../components/RootView"
 import MyHeader from "../../components/MyHeader"
 import MyRefreshingControl from "../../components/MyRefreshingControl"
-import { FlatList, View, StyleSheet } from "react-native"
+import { FlatList, View } from "react-native"
 import { Row } from "../../UIComponents/FlexViews"
 import { colors, icons } from "../../utils"
 import CircaleIconView from "../../components/CircleIconView"
 import JobView from "../../MajorComponents/JobView"
-import { storage } from "../../functions/mmkv"
 import { useEffect, useState } from "react"
 import EmptyView from "../../components/MyEmptyView"
 import numFormatter from "../../functions/clipCount"
 import { DASHBOARD_DATA } from "../../DAL"
-import { setLocale } from "yup"
 import MyLoader from "../../components/MyLoading"
 
 const Dashboard = ({ navigation }) => {
@@ -38,21 +36,6 @@ const Dashboard = ({ navigation }) => {
 			setTotalJobs(res.dashboard.completed_jobs_count)
 			setTodayList(res.dashboard.todays_jobs)
 			setUpComeList(res.dashboard.upcoming_jobs)
-
-			// storage.set("today_list", JSON.stringify(res.dashboard.todays_jobs))
-			// storage.set("upcoming_list", JSON.stringify(res.dashboard.upcoming_jobs))
-
-			// let user = storage.getString("user");
-			// if (user == undefined) return
-			// user = JSON.parse(storage.getString("user"))
-
-			// user = {
-			// 	...user,
-			// 	job_count: res.dashboard.completed_jobs_count,
-			// 	total_earning: res.dashboard.total_earning,
-			// };
-			//
-			// storage.set("user", JSON.stringify(user))
 		}
 		setLoading(false)
 		setRefreshing(false)
@@ -121,7 +104,7 @@ const Dashboard = ({ navigation }) => {
 						<Heading color={colors.black} style={{ marginTop: 10, marginBottom: 10 }}>{title}</Heading>
 					</>}
 					data={list}
-					ListEmptyComponent={<EmptyView label={`${title.split(' ')[0]} jobs not found`} />}
+					ListEmptyComponent={!loading && <EmptyView label={`${title.split(' ')[0]} jobs not found`} />}
 					KeyExtractor={(_, index) => index.toString()}
 					renderItem={({ item, index }) => <JobView item={item} index={index} type={type} />}
 				/>
@@ -146,7 +129,7 @@ const Dashboard = ({ navigation }) => {
 				contentContainerStyle={{ paddingBottom: 50 }}
 				renderItem={() => <>
 					{statsView()}
-					{jobsListing("Today Jobs", todayList)}
+					{todayList.length > 0 && jobsListing("Today Jobs", todayList)}
 					{jobsListing("Upcoming Jobs", upcomeList)}
 				</>
 				}

@@ -13,6 +13,7 @@ const JobView = ({
 	item,
 	hideStatus = false,
 }) => {
+
 	const navigation = useNavigation()
 
 	const divider = () => (
@@ -27,13 +28,24 @@ const JobView = ({
 		return val
 	}
 
+	function checkValid() {
+		for (let i = 0; i < item.job_routes.length; i++) {
+			if (item.job_routes[i].route_status == "picked" || item.job_routes[i].route_status == "dropped") {
+				navigation.navigate(routes.jobFinish, { id: item._id })
+				break;
+			}
+			else {
+				navigation.navigate(routes.jobStart, { job_routes: item.job_routes, id: item._id })
+				break;
+			}
+		}
+	}
 
 
 	return (
 		<TouchableOpacity
 			activeOpacity={0.8}
-			onPress={() => item.job_status == "live" ?
-				navigation.navigate(routes.jobStart, { job_routes: item.job_routes })
+			onPress={() => item.job_status == "live" ? checkValid()
 				: navigation.navigate(routes.jobsDetail, { item })
 			}
 			style={[

@@ -1,21 +1,63 @@
 import RootView from '../../../components/RootView'
 import MyHeader from '../../../components/MyHeader'
-import OptionModal from '../../../components/OpenModal'
 import { StyleSheet, View, Animated, Pressable, ScrollView, Linking, ImageBackground, Image, useAnimatedValue, TouchableOpacity, Alert } from 'react-native'
 import SwipeButton from 'rn-swipe-button';
 import { colors, fonts, icons } from '../../../utils'
 import { Description, Regular, Title } from '../../../components/Typography';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Divider from '../../../UIComponents/Divider';
 import { Flex, Row } from '../../../UIComponents/FlexViews';
 import { routes } from '../../../navigations/routes';
 import CircaleIconView from '../../../components/CircleIconView';
+import MyLoader from '../../../components/MyLoading';
+import { JOBS_STATUS } from '../../../DAL';
+import { showErrorToast } from '../../../functions/showToast';
+import Geolocation from 'react-native-geolocation-service';
+import distanceCalculate from '../../../functions/distanceCalculate';
 
 const JobStart = ({ navigation, route }) => {
-	const { job_routes, item } = route.params;
+
+	const { id } = route.params;
+	const [job_routes, setJobRoutes] = useState(route.params.job_routes)
 
 	const [currPoint, setCurrPoint] = useState(0)
 	const opacityEffect = useAnimatedValue(1);
+	const [loading, setLoading] = useState(false);
+
+	const [swiperEnable, setSwiperEnable] = useState(false);
+	const [distance, setDistance] = useState(undefined);
+
+	// let watahcId = null
+
+	function carLocation() {
+
+		Geolocation.watchPosition((postion) => {
+			let d = distanceCalculate(postion.coords.latitude, postion.coords.longitude, 30.663804261954354, 73.09584405951745)
+			setDistance(d)
+		},
+			(error) => console.log(error.code, error.message),
+			{ accuracy: true, enableHighAccuracy: true, interval: 500 }
+		)
+
+
+	}
+	useEffect(() => {
+		carLocation()
+		for (let i = 0; i < job_routes.length; i++) {
+			if (job_routes[i].route_status == "picked" || job_routes[i].route_status == "dropped") {
+				navigation.navigate(routes.jobFinish)
+				break
+			}
+			else if (i == job_routes.length - 1) {
+				setCurrPoint(currPoint)
+				break
+			}
+		}
+	}, [])
+
+	// useEffect(() => {
+	// 	console.log(job_routes[currPoint])
+	// }, [currPoint])
 
 	const openMap = () => {
 		let lat = job_routes[currPoint].location.lat;
@@ -34,7 +76,48 @@ const JobStart = ({ navigation, route }) => {
 
 	}
 
+	async function handleSwipe() {
+		setLoading(true)
+		try {
+			const res = await JOBS_STATUS({
+				navigation,
+				data: {
+					job_id: id,
+					job_route_id: job_routes[currPoint]._id,
+					route_status: routeDiff(),
+				}
+			})
+			if (!!res && res.code == 200) {
+				setLoading(false)
+				setJobRoutes(res.job.job_routes)
+				if (currPoint == job_routes.length - 1 && res.job.job_routes[currPoint].route_status == "dropped") navigation.navigate(routes.jobFinish, { id })
+				else {
+					if (res.job.job_routes[currPoint].route_status == "picked" || res.job.job_routes[currPoint].route_status == "dropped")
+						setCurrPoint(currPoint + 1)
+				}
+			}
+			else {
+				setLoading(false)
+				showErrorToast({ body: "Something went wrong please try again", title: "Errors" })
+			}
+		}
+
+		catch (e) {
+			setLoading(false)
+			showErrorToast({ body: "Something went wrong please contact support", title: "Errors" })
+		}
+
+	}
+
+	function routeDiff() {
+		if (job_routes[currPoint].route_status == undefined || job_routes[currPoint].route_status == "pending") return "heading_toward"
+		else if (job_routes[currPoint].route_status == "heading_toward") return "reached"
+		else if (job_routes[currPoint].route_status == "reached") return job_routes[currPoint].purpose == "pickup" ? "picked" : "dropped"
+		else if (job_routes[currPoint].route_status == "picked") return "heading_toward"
+	}
+
 	useEffect(() => {
+
 		Animated.sequence([
 			Animated.timing(opacityEffect, {
 				toValue: 0,
@@ -79,15 +162,17 @@ const JobStart = ({ navigation, route }) => {
 		return (
 			<View style={{ marginTop: "auto" }}>
 				<SwipeButton
-					railBackgroundColor={job_routes[currPoint].purpose == "pickup" ? colors.pickerPointer : colors.dropPointer2}
+					railBackgroundColor={routeDiff() == "reached" || routeDiff() == "picked" ? colors.pickerPointer :
+						routeDiff() == "dropped" ? colors.dropPointer2 :
+							colors.primary
+					}
 					shouldResetAfterSuccess={true}
 					disableActiveOpacity={true}
-					onSwipeSuccess={() => {
-						if (currPoint == job_routes.length - 1) navigation.navigate(routes.jobFinish)
-						else setCurrPoint(currPoint + 1)
-					}}
+					onSwipeSuccess={handleSwipe}
 					railStyles={{
-						backgroundColor: job_routes[currPoint].purpose == "pickup" ? colors.pickerPointer : colors.dropPointer2,
+						backgroundColor: routeDiff() == "reached" || routeDiff() == "picked" ? colors.pickerPointer :
+							routeDiff() == "dropped" ? colors.dropPointer2 :
+								colors.primary,
 						borderWidth: 0,
 					}}
 					thumbIconBackgroundColor={colors.lightBG}
@@ -108,7 +193,12 @@ const JobStart = ({ navigation, route }) => {
 						includeFontPadding: false,
 						fontFamily: fonts.bold
 					}}
-					title={job_routes[currPoint].purpose == "pickup" ? "Picked the Passenger" : "Dropped the Passenger"}
+					title={routeDiff() == "picked" ? "Picked the Passenger"
+						: routeDiff() == "reached" ? `Reached at ${job_routes[currPoint].purpose}`
+							: routeDiff() == "heading_toward" ? `Heading toward the ${job_routes[currPoint].purpose}` :
+								routeDiff() == "dropped" ? "Dropped the Passenger" :
+									""
+					}
 				/>
 			</View>
 		)
@@ -116,7 +206,6 @@ const JobStart = ({ navigation, route }) => {
 	}
 
 	const jobsDetails = () => {
-		console.log(job_routes[currPoint])
 		return (
 			<View>
 				<Animated.View style={{ opacity: opacityEffect }}>
@@ -227,12 +316,11 @@ const JobStart = ({ navigation, route }) => {
 					</TouchableOpacity>
 				}
 				title="Start Job"
-				handleBackPress={() => {
-					navigation.pop(2)
-				}}
 			/>
 			{topView()}
 			{bottoView()}
+
+			<MyLoader enable={loading} />
 
 
 		</RootView>
