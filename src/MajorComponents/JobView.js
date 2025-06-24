@@ -11,6 +11,7 @@ import { routes } from '../navigations/routes'
 
 const JobView = ({
 	item,
+	from = undefined,
 	hideStatus = false,
 }) => {
 
@@ -29,15 +30,12 @@ const JobView = ({
 	}
 
 	function checkValid() {
-		for (let i = 0; i < item.job_routes.length; i++) {
-			if (item.job_routes[i].route_status == "picked" || item.job_routes[i].route_status == "dropped") {
-				navigation.navigate(routes.jobFinish, { id: item._id })
-				break;
-			}
-			else {
-				navigation.navigate(routes.jobStart, { job_routes: item.job_routes, id: item._id })
-				break;
-			}
+		if (item.job_routes[item.job_routes.length - 1].route_status == "dropped")
+			navigation.navigate(routes.jobFinish, { id: item._id, from })
+
+		else {
+			if (from == undefined) return
+			navigation.navigate(routes.jobStart, { job_routes: item.job_routes, id: item._id, from })
 		}
 	}
 
@@ -46,7 +44,7 @@ const JobView = ({
 		<TouchableOpacity
 			activeOpacity={0.8}
 			onPress={() => item.job_status == "live" ? checkValid()
-				: navigation.navigate(routes.jobsDetail, { item })
+				: navigation.navigate(routes.jobsDetail, { item, from })
 			}
 			style={[
 				{ backgroundColor: colors.white, paddingHorizontal: 10, paddingBottom: 10, borderRadius: 10, marginBottom: 10 },
@@ -88,7 +86,7 @@ const JobView = ({
 										size={18}
 									/>
 									<Flex ml={3}>
-										<Description fontFamily="s">{"20"}</Description>
+										<Description fontFamily="s">{item.driver_fare}</Description>
 									</Flex>
 								</Row>
 							</Flex>
@@ -217,7 +215,7 @@ const JobView = ({
 					<Row alignItems="center" marginTop={5} key={i}>
 						{icons.location(x?.purpose == "pickup" ? "#428D4D" : "#D73131", 15)}
 						<Flex ml={5}>
-							<Description fontFamily="s" numberOfLines={1}>{x?.note}</Description>
+							<Description fontFamily="s" numberOfLines={1}>{x?.location?.address}</Description>
 						</Flex>
 					</Row>
 				))}

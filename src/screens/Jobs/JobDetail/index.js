@@ -1,5 +1,5 @@
-import { Animated, Pressable, ScrollView, StyleSheet, View, useAnimatedValue, } from 'react-native'
-import React, { useEffect, useState } from 'react'
+import { Animated, PermissionsAndroid, Platform, Pressable, ScrollView, StyleSheet, View, useAnimatedValue, } from 'react-native'
+import React, { useCallback, useEffect, useState } from 'react'
 import RootView from '../../../components/RootView'
 import MyHeader from '../../../components/MyHeader'
 import { colors, fonts, icons } from '../../../utils'
@@ -10,17 +10,20 @@ import { routes } from '../../../navigations/routes'
 import CircaleIconView from '../../../components/CircleIconView'
 import { statusColors } from '../../../utils/constant'
 import dayjs from "dayjs"
-import { showSplash } from 'react-native-splash-view'
 import { showErrorToast } from '../../../functions/showToast'
-import { JOBS_STATUS } from '../../../DAL'
+import { COMPLETE_JOBS, JOBS_STATUS } from '../../../DAL'
 import MyLoader from '../../../components/MyLoading'
+import checkLocation from '../../../functions/checkLocation'
 
 const JobDetail = ({ navigation, route }) => {
-	const { item, type } = route.params
+	const { item, type, from } = route.params
 	const fadeRepeat = useAnimatedValue(0);
 	const iconAnimate = useAnimatedValue(0);
 	const [reset, setReset] = useState(true)
+	const [finishSwipeAnimDuration, setFinishSwipeAnimDuration] = useState(400)
 
+	let forceResetLastButton = null;
+	let forceCompleteCallback = null;
 
 	const alphabets = [
 		'A', 'B', 'C', 'D', 'E', 'F', 'G',
@@ -29,19 +32,43 @@ const JobDetail = ({ navigation, route }) => {
 		'V', 'W', 'X', 'Y', 'Z'
 	]
 
+
+	const forceCompleteButtonCallback = useCallback(() => {
+		setFinishSwipeAnimDuration(0)
+		forceCompleteCallback()
+	}, [])
+
+	const forceResetButtonCallback = useCallback(() => {
+		forceResetLastButton()
+		setInterval(() => setFinishSwipeAnimDuration(400), 1000)
+	}, [])
+
+
 	async function handleSwipe() {
 		setReset(false)
-		const res = await JOBS_STATUS({
+
+		const permission = await checkLocation();
+
+		if (!permission) {
+			forceResetButtonCallback()
+			setReset(true)
+			return
+		}
+
+		const res = await COMPLETE_JOBS({
 			navigation,
 			data: {
 				job_id: item._id,
-				job_route_id: item.job_routes[0]._id,
-				route_status: "heading_toward"
+				job_status: "live",
 			}
 		})
 		if (!!res && res.code == 200) {
 			setReset(true)
-			navigation.navigate(routes.jobStart, { job_routes: item.job_routes, id: item._id })
+			navigation.navigate(routes.jobStart, { job_routes: res.job.job_routes, id: res.job._id, from })
+			setTimeout(() =>
+				forceResetButtonCallback(),
+				500)
+
 		}
 		else {
 			showErrorToast({ body: "Error", title: "Please contact support" })
@@ -93,7 +120,13 @@ const JobDetail = ({ navigation, route }) => {
 		return (
 			<View style={{ marginTop: "auto" }}>
 				<SwipeButton
-					shouldResetAfterSuccess={reset}
+					forceReset={(reset) => {
+						forceResetLastButton = reset
+					}}
+					forceCompleteSwipe={(forceComplete) => {
+						forceCompleteCallback = forceComplete
+					}}
+					shouldResetAfterSuccess={false}
 					disableActiveOpacity={true}
 					railBackgroundColor={colors.pickerPointer}
 					onSwipeSuccess={handleSwipe}
@@ -151,18 +184,26 @@ const JobDetail = ({ navigation, route }) => {
 	}
 
 
-	const routeView = (item, index,) => {
+	const routeView = (i, index,) => {
 		return (
 			<View style={{ width: 20, marginRight: 5, alignItems: "center" }} >
 				<View style={{ borderLeftWidth: 1, borderLeftColor: (index == 0) ? colors.icons : colors.icons, flex: 1 }} />
-				<View style={{ width: 20, height: 20, backgroundColor: item?.purpose == "pickup" ? "#428D4D" : "#D73131", borderRadius: 20 / 2, alignItems: "center", justifyContent: "center", }}>
+				<View style={{ width: 20, height: 20, backgroundColor: i?.purpose == "pickup" ? "#428D4D" : "#D73131", borderRadius: 20 / 2, alignItems: "center", justifyContent: "center", }}>
 					<Regular fontSize={13}
 						color={colors.white}
 						fontFamily='B' >
 						{alphabets[index]}
 					</Regular>
 				</View>
-				<View style={{ borderLeftWidth: 1, borderLeftColor: (index == (item.job_routes?.length - 1)) ? colors.white : colors.icons, flex: 1 }} />
+				{console.log(item, "item")}
+				<View style={{
+					borderLeftWidth: 1,
+					borderLeftColor:
+						index == item?.job_routes?.length - 1
+							? colors.lightBG
+							: colors.icons,
+					flex: 1
+				}} />
 			</View>
 		)
 	}

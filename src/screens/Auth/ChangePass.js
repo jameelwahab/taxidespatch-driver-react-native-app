@@ -14,7 +14,10 @@ import { routes } from "../../navigations/routes"
 
 const scheme = object().shape({
 	old_password: string().required(),
-	new_password: string().required(),
+	new_password:
+		string()
+			.notOneOf([ref("old_password")], "New password shouldn't be the same as old one")
+			.required(),
 	confirm_password: string()
 		.oneOf([ref("new_password")], "New password is not the same as confirm Password")
 		.required(),
@@ -32,7 +35,7 @@ const ChangePass = ({ navigation }) => {
 		initialValues: { old_password: "", new_password: "", confirm_password: "" },
 		onSubmit: async () => {
 			setLoading(true)
-			const res = await CHANGE_PASSWORD({ data: { ...val, email: user?.email } })
+			const res = await CHANGE_PASSWORD({ data: { ...val } })
 			if (!!res && res.code == 200) {
 				storage.delete("token")
 				storage.delete("user")

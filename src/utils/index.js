@@ -3,5 +3,6 @@ export { fonts } from "./fonts.js"
 export { icons } from "./icons.js"
 
 
-export const domain = "http://192.168.1.234:4001/"
+export const domain = "https://apicabbee.metadevzone.com/"
 export const IMG_URL = "https://cabbee.lon1.digitaloceanspaces.com/"
+export const API_KEY = "3ZGErMDCyxTOZYFr56HGD"

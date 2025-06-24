@@ -1,31 +1,84 @@
 import MyHeader from '../../../components/MyHeader';
 import RootView from '../../../components/RootView'
+import MyRefreshingControl from '../../../components/MyRefreshingControl'
 import { FlatList, ScrollView, StyleSheet, View } from "react-native"
 import { Heading, Regular, Title } from '../../../components/Typography';
 import { colors, icons } from '../../../utils';
 import { Row } from '../../../UIComponents/FlexViews';
 import CircaleIconView from '../../../components/CircleIconView';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import JobView from '../../../MajorComponents/JobView';
 import MyChip from '../../../components/MyChip';
 import { routes } from '../../../navigations/routes';
 import dayjs from "dayjs"
 import { storage } from '../../../functions/mmkv';
 import numFormatter from '../../../functions/clipCount';
+import { EARNING_DETAILS } from '../../../DAL';
+import MyLoader from '../../../components/MyLoading';
 
 
-const Earnings = ({ navigation }) => {
+const Earnings = ({ navigation, route }) => {
 	const [list, setList] = useState([])
+	const [loading, setLoading] = useState(false)
+	const [refreshing, setRefreshing] = useState(false)
 
-	const user = {}
+	const [user, setUser] = useState({})
 
 	const [filters, setFilters] = useState({
-		startDate: "24-05-2024",
-		endDate: "24-05-2025"
+		startDate: "",
+		endDate: ""
 	})
 
 	function filterList() {
 		return list.filter(el => el.job_status == 'completed')
+	}
+
+	async function getEarningDetails() {
+		let data = {}
+		if (!!filters.startDate) {
+			data = {
+				start_date: dayjs(filters.startDate).format("YYYY-MM-DD"),
+				end_date: dayjs(filters.endDate).format("YYYY-MM-DD")
+			}
+
+		}
+
+		const res = await EARNING_DETAILS({
+			navigation,
+			data
+		})
+
+		if (!!res && res.code == 200) {
+			console.log(res.dashboard)
+			setList(res.dashboard.completed_jobs)
+			setUser({
+				total_earning: res.dashboard.total_earning,
+				job_count: res.dashboard.completed_jobs_count
+			})
+		}
+
+		setLoading(false)
+		setRefreshing(false)
+	}
+
+	useEffect(() => {
+		setLoading(true)
+		getEarningDetails()
+	}, [filters])
+
+	useEffect(() => {
+		setFilters({
+			startDate: route?.params?.values.startDate,
+			endDate: route?.params?.values.endDate
+		})
+	}, [route?.params?.values])
+
+
+
+	const onRefresh = () => {
+		setRefreshing(true)
+		getEarningDetails()
+		return null
 	}
 
 	const filtersView = () => {
@@ -54,7 +107,7 @@ const Earnings = ({ navigation }) => {
 								size={30}
 							/>
 							{/* {icons.pound(colors.black, 25)} */}
-							<Heading style={{ marginLeft: 4 }} fontSize={30} color={colors.black}>{numFormatter(user.total_earning)}</Heading>
+							<Heading style={{ marginLeft: 4 }} fontSize={30} color={colors.black}>{numFormatter(user.total_earning || 0)}</Heading>
 						</Row>
 
 					</View>
@@ -69,7 +122,7 @@ const Earnings = ({ navigation }) => {
 								size={30}
 							/>
 							{/* {icons.pound(colors.black, 25)} */}
-							<Heading style={{ marginLeft: 4 }} fontSize={30} color={colors.black}>{numFormatter(user.job_count)}</Heading>
+							<Heading style={{ marginLeft: 4 }} fontSize={30} color={colors.black}>{numFormatter(user.job_count || 0)}</Heading>
 						</Row>
 
 
@@ -102,157 +155,34 @@ const Earnings = ({ navigation }) => {
 	return (
 		<RootView>
 			<MyHeader title="Total Earnings"
-				rightIconOnPress={() => navigation.navigate(routes?.earningFilter)}
+				rightIconOnPress={() => navigation.navigate(routes?.earningFilter, { filters })}
 				rightIcon={() => <CircaleIconView
 					icon={() => icons.filter(colors.white, 16)}
 					color={colors.secondary}
 					size={25}
 					noOpacity
 				/>} />
-			<ScrollView showsVerticalScrollIndicator={false}>
-				{filtersView()}
-				{statsView()}
-				{joblisting()}
-			</ScrollView>
+			<FlatList
+				data={[1]}
+				showsVerticalScrollIndicator={false}
+				refreshControl={<MyRefreshingControl
+					refreshing={refreshing}
+					onRefresh={onRefresh}
+				/>
+				}
+				KeyExtractor={(_, index) => index.toString()}
+				renderItem={() =>
+					<>
+						{filtersView()}
+						{statsView()}
+						{joblisting()}
+					</>
+				}
+			/>
+
+			<MyLoader enable={loading} />
 		</RootView>
 	)
 }
-
-const __styles = StyleSheet.create({
-	container: {
-		backgroundColor: colors.white,
-		padding: 10,
-		borderRadius: 5
-	}
-})
-
-
-const referene = [
-	{
-		referene: "Liam Carter",
-		date: "May 29",
-		status: "pending",
-		time: "09:30 PM",
-		phone: "+44 12 2324 6723",
-		locationsArr: [
-			{ type: "pickup", address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan", },
-			{ type: "pickup", address: "Scheme 2 Farid Town, Sahiwal, Pakistan" },
-			{ type: "drop", address: "M3MQ+PFR, Naiki Midhali Road, Sahiwal, Pakistan" }
-		],
-		person: 2,
-		locations: 2,
-		bag: 1,
-		price: 80,
-	},
-	{
-		referene: "Rosario Warren",
-		date: "Jul 05",
-		time: "01:30 PM",
-		phone: "+44 10 0294 2048",
-		locationsArr: [
-			{ type: "pickup", address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan", },
-			{ type: "drop", address: "M3MQ+PFR, Naiki Midhali Road, Sahiwal, Pakistan" }
-		],
-		person: 1,
-		status: "assigned",
-		locations: 5,
-		bag: 1,
-		price: 150,
-		driver: {
-			id: 3,
-			name: "Michael Johnson",
-			profile: "https://img.freepik.com/free-photo/front-view-business-male-with-laptop_23-2148479543.jpg?uid=R199324511&ga=GA1.1.1320713312.1746686271&semt=ais_items_boosted&w=740",
-			car: "Ford Mustang",
-			carType: "7 Seater",
-			number: "+44 7500 112233",
-			earned: 20,
-			date: "May 29, 09:30PM",
-			jobs: 1,
-			stutus: "On Job",
-			stutusColor: "#A8D14B",
-		},
-	},
-
-	{
-		referene: "Shelly Hernandez",
-		date: "Apr 30",
-		time: "11:30 AM",
-		phone: "+44 23 2238 1039",
-		status: "live",
-		locationsArr: [
-			{ type: "pickup", address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan", },
-			{ type: "drop", address: "M3MQ+PFR, Naiki Midhali Road, Sahiwal, Pakistan" }
-		],
-		driver: {
-			id: 4,
-			name: "David Goggin",
-			profile: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQGHWlh8ku0QRuIe5x3lhBknlQg4six1_9W_A&s",
-			car: "Chevrolet Silverado",
-			number: "+44 7500 445566",
-			carType: "7 Seater",
-			earned: 250,
-			date: "May 29, 09:30PM",
-			jobs: 10,
-			stutus: "Finished",
-			stutusColor: "#3B864B",
-		},
-		person: 5,
-		locations: 2,
-		bag: 2,
-		price: 250,
-		estimated: 120
-	},
-
-	{
-		referene: "Rigoberto Ortega",
-		date: "Jun 31",
-		time: "11:30 AM",
-		phone: "+44 23 2238 1039",
-		status: "completed",
-		locationsArr: [
-			{ type: "pickup", address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan", },
-			{ type: "drop", address: "M3MQ+PFR, Naiki Midhali Road, Sahiwal, Pakistan" }
-		],
-		driver: {
-			id: 5,
-			name: "David Brown",
-			profile: "https://img.freepik.com/free-photo/business-man-by-skyscraper_1303-13655.jpg?uid=R199324511&ga=GA1.1.1320713312.1746686271&semt=ais_items_boosted&w=740",
-			car: "BMW 3 Series",
-			number: "+44 7600 778899",
-			carType: "Saloon",
-			earned: 300,
-			date: "May 29, 09:30PM",
-			jobs: 2,
-			stutus: "Pending",
-			stutusColor: "#EBBD46",
-
-		},
-		person: 5,
-		locations: 2,
-		bag: 2,
-		price: 250,
-		estimated: 120
-	},
-
-
-	{
-		referene: "Gerard Fischer",
-		date: "Sep 31",
-		time: "01:30 AM",
-		phone: "+44 23 2238 1039",
-		status: "cancelled",
-		locationsArr: [
-			{ type: "pickup", address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan", },
-			{ type: "drop", address: "M3MQ+PFR, Naiki Midhali Road, Sahiwal, Pakistan" }
-		],
-
-		person: 5,
-		locations: 2,
-		bag: 2,
-		price: 250,
-		estimated: 120
-	}
-
-]
 
 export default Earnings;

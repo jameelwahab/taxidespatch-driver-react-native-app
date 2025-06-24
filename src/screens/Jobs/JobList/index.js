@@ -23,7 +23,7 @@ const JobList = ({ navigation }) => {
 			title: "All",
 		},
 		{
-			title: "Upcoming",
+			title: "Assigned",
 			key: "assigned"
 		},
 		{
@@ -145,7 +145,7 @@ const JobList = ({ navigation }) => {
 						/>
 						}
 						renderItem={({ item, index }) =>
-							<JobView item={item} index={index} />
+							<JobView item={item} index={index} from="jobs" />
 						}
 						showsVerticalScrollIndicator={false}
 						ListEmptyComponent={!loading && <EmptyView />}
