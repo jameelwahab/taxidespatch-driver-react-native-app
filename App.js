@@ -3,6 +3,8 @@ import AppStack from "./src/navigations"
 import { ErrorToast, SuccessToast } from "react-native-toast-message";
 import { colors, fonts } from "./src/utils";
 import { Toast } from "react-native-toast-message/lib/src/Toast";
+import { Provider } from 'react-redux';
+import { store } from "./src/redux";
 
 
 const toastConfig = {
@@ -27,8 +29,10 @@ const toastConfig = {
 const App = () => {
 	return (
 		<NavigationContainer>
-			<AppStack />
-			<Toast config={toastConfig} />
+			<Provider store={store}>
+				<AppStack />
+				<Toast config={toastConfig} />
+			</Provider>
 		</NavigationContainer>
 	)
 }

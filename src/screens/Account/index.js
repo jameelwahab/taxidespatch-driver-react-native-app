@@ -1,5 +1,5 @@
 import { View, TouchableOpacity, Image } from 'react-native'
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import RootView from '../../components/RootView'
 import { IMG_URL, colors, icons } from '../../utils'
 import { Heading, Regular, Title } from '../../components/Typography'
@@ -8,14 +8,11 @@ import { routes } from '../../navigations/routes'
 import MyHeader from '../../components/MyHeader'
 import { storage } from '../../functions/mmkv'
 import { LOGOUT } from '../../DAL'
+import { useSelector } from 'react-redux'
+import { selectUser } from '../../redux/reducers/userSlices'
 
 const Accounts = ({ navigation }) => {
-	const [user, setUser] = useState({})
-
-	useEffect(() => {
-		setUser(JSON.parse(storage.getString("user")))
-	}, [])
-
+	const { user } = useSelector(selectUser);
 
 	const headerView = () => {
 		return (

@@ -10,14 +10,18 @@ import JobView from "../../MajorComponents/JobView"
 import { useEffect, useState } from "react"
 import EmptyView from "../../components/MyEmptyView"
 import numFormatter from "../../functions/clipCount"
-import { DASHBOARD_DATA } from "../../DAL"
+import { DASHBOARD_DATA, DRIVER_DETAIL } from "../../DAL"
 import MyLoader from "../../components/MyLoading"
+import { useDispatch } from "react-redux"
+import { setUser } from "../../redux/reducers/userSlices"
 
 const Dashboard = ({ navigation }) => {
 	const [earning, setEarning] = useState(0)
 	const [totalJobs, setTotalJobs] = useState(0)
 	const [todayList, setTodayList] = useState([]);
 	const [upcomeList, setUpComeList] = useState([]);
+
+	const dispatch = useDispatch()
 
 	const [loading, setLoading] = useState(false)
 	const [refreshing, setRefreshing] = useState(false)
@@ -30,20 +34,32 @@ const Dashboard = ({ navigation }) => {
 	}
 
 	const getList = async () => {
-		const res = await DASHBOARD_DATA({ navigation })
-		if (!!res && res.code == 200) {
-			setEarning(res.dashboard.total_earning)
-			setTotalJobs(res.dashboard.completed_jobs_count)
-			setTodayList(res.dashboard.todays_jobs)
-			setUpComeList(res.dashboard.upcoming_jobs)
+		try {
+			const res = await DASHBOARD_DATA({ navigation })
+			if (!!res && res.code == 200) {
+				setEarning(res.dashboard.total_earning)
+				setTotalJobs(res.dashboard.completed_jobs_count)
+				setTodayList(res.dashboard.todays_jobs)
+				setUpComeList(res.dashboard.upcoming_jobs)
+			}
+			setLoading(false)
+			setRefreshing(false)
 		}
-		setLoading(false)
-		setRefreshing(false)
+		catch (e) {
+			setLoading(false)
+			setRefreshing(false)
+		}
+	}
+
+	async function getUser() {
+		const res = await DRIVER_DETAIL({ navigation })
+		dispatch(setUser({ user: res.driver }))
 	}
 
 	useEffect(() => {
 		setLoading(true)
 		getList()
+		getUser()
 	}, [])
 
 
@@ -106,7 +122,7 @@ const Dashboard = ({ navigation }) => {
 					data={list}
 					ListEmptyComponent={!loading && <EmptyView label={`${title.split(' ')[0]} jobs not found`} />}
 					KeyExtractor={(_, index) => index.toString()}
-					renderItem={({ item, index }) => <JobView item={item} index={index} type={type} />}
+					renderItem={({ item, index }) => <JobView item={item} index={index} type={type} from={"dashboard"} />}
 				/>
 			</View>
 		)

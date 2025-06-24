@@ -18,6 +18,10 @@ import { UPLOAD_SINGAL_IMAGE } from "../../../DAL/upload"
 import { UPDATE_THE_DRIVER } from "../../../DAL"
 import { routes } from "../../../navigations/routes"
 import { object, string, ref, date } from "yup"
+import { useDispatch, useSelector } from "react-redux"
+import { selectUser, setUser } from "../../../redux/reducers/userSlices"
+import PhoneInput from "../../../components/PhoneInput"
+import getPhoneNumberAnditsCounrtyCode from "../../../functions/getPhoneNumberAnditsCounrtyCode"
 
 const scheme = object().shape({
 	first_name: string().required("Please enter your first name"),
@@ -31,6 +35,8 @@ const EditProfile = ({ navigation }) => {
 	const [showCameraModel, setShowCameraModel] = useState(false)
 	const ref_calender = useRef(null)
 	const [loading, setLoading] = useState(false)
+	const { user } = useSelector(selectUser);
+	const dispatch = useDispatch()
 
 	const { values, handleChange, setFieldValue, handleSubmit, errors, touched } = useFormik({
 		initialValues: {
@@ -46,6 +52,7 @@ const EditProfile = ({ navigation }) => {
 		onSubmit: async (val) => {
 			setLoading(true)
 			const img_res = values.image == undefined || typeof values.image == 'string' ? "true" : await uploadImg();
+
 			if (typeof img_res == "string") {
 				const res = await UPDATE_THE_DRIVER({
 					data: {
@@ -53,15 +60,15 @@ const EditProfile = ({ navigation }) => {
 						first_name: val.first_name,
 						last_name: val.last_name,
 						gender: val.gender.toLowerCase(),
-						contact_number: val.contact_number,
+						contact_number: val.countryCode + val.contact_number,
 						date_of_birth: val.date_of_birth,
 						address: val.address
 					}
 				})
 				if (!!res && res.code == 200) {
 					storage.delete("user")
-					storage.set("user", JSON.stringify(res.driver));
-					navigation.navigate(routes.bottomTab, { route: routes.account })
+					dispatch(setUser({ user: res.driver }))
+					navigation.goBack()
 				}
 			}
 
@@ -78,9 +85,15 @@ const EditProfile = ({ navigation }) => {
 
 
 	useEffect(() => {
-		const user = JSON.parse(storage.getString("user"));
 		for (const [key, value] of Object.entries(user)) {
-			setFieldValue(key, value)
+			if (key == 'contact_number') {
+				let { phone, country } = getPhoneNumberAnditsCounrtyCode(value);
+				setFieldValue('contact_number', phone);
+				setFieldValue('countryCode', country?.dial_code);
+			} else {
+				setFieldValue(key, value);
+			}
+
 		}
 	}, [])
 
@@ -147,14 +160,14 @@ const EditProfile = ({ navigation }) => {
 
 				<MyCalender
 					ref={ref_calender}
-					onDateSelected={(date, type) => setFieldValue(type, dayjs(date).format("DD-MM-YYYY"))}
+					onDateSelected={(date, type) => setFieldValue(type, date)}
 				/>
 
 				<MyInputs
 					label="Date of Birth"
 					placeholder="10/10/2025"
-					value={dayjs(values.date_of_birth).format("DD-MM-YYYY")}
-					onPress={() => ref_calender.current.openModal(undefined, "date_of_birth")}
+					value={dayjs(values.date_of_birth).format("MMM DD, YYYY")}
+					onPress={() => ref_calender.current.openModal(values.date_of_birth, "date_of_birth")}
 					rightIcon={() => icons.calendar()}
 				/>
 
@@ -163,12 +176,17 @@ const EditProfile = ({ navigation }) => {
 						{errors.date_of_birth}
 					</Regular>
 				}
-				<MyInputs
+
+				<PhoneInput
 					label="Contact Number"
-					placeholder="0101000661"
+					placeholder="Your number"
 					isNumber={true}
 					value={values.contact_number}
 					handleChange={handleChange('contact_number')}
+					onCountryChange={handleChange('countryCode')}
+					defaultCountryCode={values.countryCode}
+					showError={touched.contact_number && errors.contact_number}
+					errorMessage={errors.contact_number}
 				/>
 
 				{(!!errors.contact_number && touched.contact_number) &&

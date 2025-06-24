@@ -5,3 +5,8 @@ export const UPDATE_THE_DRIVER = ({ data }) => invokeApi({
 	method: "PUT",
 	postData: data
 })
+
+export const DRIVER_DETAIL = ({ navigation }) => invokeApi({
+	path: "api/driver/detail_driver_app",
+	navigation
+})

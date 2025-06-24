@@ -12,6 +12,8 @@ import { object, string } from "yup"
 import { useEffect, useState } from "react"
 import { LOGIN } from "../../DAL"
 import { storage } from "../../functions/mmkv"
+import { useDispatch } from "react-redux"
+import { setToken, setUserAndToken } from "../../redux/reducers/userSlices"
 
 let schemeLogin = object().shape({
 	email: string().email("Please type the correct email").required("Please enter your email"),
@@ -20,6 +22,7 @@ let schemeLogin = object().shape({
 
 const Login = ({ navigation }) => {
 	const [loading, setLoading] = useState(false)
+	const dispatch = useDispatch()
 
 	const { values, handleChange, handleSubmit, handleBlur, errors, touched, setFieldError } = useFormik({
 		initialValues: { email: "", password: "" },
@@ -30,8 +33,8 @@ const Login = ({ navigation }) => {
 			if (!!res && res?.code == 200) {
 				setLoading(false)
 				storage.set("token", res.token)
-				storage.set("user", JSON.stringify(res.user))
-
+				// storage.set("user", JSON.stringify(res.user))
+				dispatch(setUserAndToken({ user: res.user, token: res.token }))
 				navigation.navigate(routes.bottomTab)
 			}
 			else {
@@ -41,10 +44,11 @@ const Login = ({ navigation }) => {
 	})
 
 	useEffect(() => {
-		// const token = storage.getString("token")
-		// if (!!token && token != "") {
-		// 	navigation.navigate(routes.bottomTab)
-		// }
+		const token = storage.getString("token")
+		if (!!token && token != "") {
+			dispatch(setToken({ token }))
+			navigation.navigate(routes.bottomTab)
+		}
 	}, [])
 
 

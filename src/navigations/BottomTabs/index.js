@@ -8,21 +8,17 @@ import { routes } from '../routes';
 import { Description, Regular } from '../../components/Typography';
 import Accounts from '../../screens/Account';
 import JobList from '../../screens/Jobs/JobList';
-import { storage } from '../../functions/mmkv';
+import { useSelector } from 'react-redux';
+import { selectUser } from '../../redux/reducers/userSlices';
 
 const BottomTabs = ({ navigation, route }) => {
 
 	const Tab = createBottomTabNavigator();
-	const [user, setUser] = useState({})
-
-
-	useEffect(() => {
-		setUser(JSON.parse(storage.getString("user")))
-	}, [route])
-
+	const { user } = useSelector(selectUser);
 
 	return (
 		<Tab.Navigator
+			initialRouteName={route?.params?.route || routes.dashboardTab}
 			// android_ripple={null}
 			screenOptions={{
 				tabBarButton: (props) => <TouchableOpacity activeOpacity={1} {...props} />,
@@ -64,11 +60,11 @@ const BottomTabs = ({ navigation, route }) => {
 				options={{
 					title: "Account",
 					tabBarIcon: ({ focused }) => <View>
-						{user.logo == "" ?
+						{user?.logo == "" ?
 							<View style={{ height: 30, width: 30, borderRadius: 15, overflow: "hidden", backgroundColor: colors.white + '90', alignItems: 'center', justifyContent: 'center' }}>
 								<Regular>R</Regular>
 							</View> :
-							<Image source={{ uri: IMG_URL + user.image }} style={{ height: 30, width: 30, borderRadius: 100 }} />
+							<Image source={{ uri: IMG_URL + user?.image }} style={{ height: 30, width: 30, borderRadius: 100 }} />
 						}
 						<View style={{
 							position: "absolute",

@@ -1,6 +1,6 @@
 
 import axios from 'axios';
-import { colors, domain } from '../utils';
+import { API_KEY, colors, domain, } from '../utils';
 import { storage } from './mmkv';
 import { showErrorToast } from './showToast';
 import { routes } from '../navigations/routes';
@@ -15,12 +15,7 @@ const invokeApi = async ({
 	navigation,
 	noAlerts = false,
 }) => {
-	if (hasToken) {
-		headers = {
-			...headers,
-			"x-sh-auth": `${storage.getString("token")}`
-		}
-	}
+
 
 	const token = storage.getString("token");
 
@@ -30,6 +25,7 @@ const invokeApi = async ({
 		headers: {
 			...headers,
 			"x-sh-auth": token,
+			"x-sh-key": API_KEY
 		}
 	}
 
@@ -52,7 +48,7 @@ const invokeApi = async ({
 	}
 	catch (error) {
 		if (showConsole && __DEV__) {
-			console.log(`<===Api-Error===>\t %c${path} \n`, 'background:#F00; color: #FFF', error?.response?.data?.message);
+			console.log(`<===Api-Error===>\t %c${path} \n`, 'background:#F00; color: #FFF', error?.response);
 		}
 
 		if (error.code == 'ERR_NETWORK') {

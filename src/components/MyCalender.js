@@ -1,30 +1,49 @@
-import { forwardRef, useImperativeHandle, useState } from "react"
-import { Pressable, View, StyleSheet, TouchableOpacity } from "react-native"
+
+import { forwardRef, useEffect, useImperativeHandle, useState } from "react"
+import { Pressable, View, StyleSheet, TouchableOpacity, FlatList } from "react-native"
 import Modal from "react-native-modal"
 import dayjs from "dayjs"
 import { Regular } from "./Typography"
 import { colors, fonts, icons } from "../utils"
 import { Calendar } from "react-native-calendars"
+import Yearlist from '../assets/data/yearlist.json'
 
 const MyCalender = forwardRef(({ onDateSelected, minimum, maximun }, ref) => {
 	const [isVisible, setIsVisible] = useState(false)
 	const [date, setDate] = useState(dayjs().format("YYYY-MM-DD"));
 	const [type, setType] = useState("")
+	const [showYearView, setShowYearView] = useState(false);
+	const [minDate, setMinDate] = useState(!!minimum ? minimum : null);
 
-	const openModal = (date, type = "", minimimDate = undefined) => {
-		setDate(!!date ? dayjs(date).format("YYYY-MM-DD") : dayjs().format("YYYY-MM-DD"));
+	const openModal = (date, type = "", minimimDate = undefined, showYear = false) => {
+		if (showYear) setShowYearView(true)
+		setDate(!!date ? dayjs(date, "DD-MM-YYYY").format("YYYY-MM-DD") : dayjs().format("YYYY-MM-DD"));
 		setType(type);
-		// if (!!minimimDate && !minimum) {
-		//   setMinDate(minimimDate);
-		// }
+		if (!!minimimDate && !minimum) {
+			setMinDate(minimimDate);
+		}
 		setIsVisible(true)
 	}
 
 	const closeModal = () => {
+		setShowYearView(false)
 		setIsVisible(false);
 		setDate(dayjs().format("YYYY-MM-DD"));
 	}
 
+	useEffect(() => {
+		if (showYearView) {
+			let index = Yearlist.findIndex(x => x == dayjs(date).format("YYYY"));
+
+			// setTimeout(() => {
+			//   flatlistRef?.current?.scrollToIndex({
+			//     index: 100,
+			//     animated: false,
+			//   });
+			// }, 200);
+
+		}
+	}, [showYearView])
 
 	useImperativeHandle(ref, () => {
 		return {
@@ -57,6 +76,53 @@ const MyCalender = forwardRef(({ onDateSelected, minimum, maximun }, ref) => {
 		)
 	}
 
+	const yearslist = () => {
+		return (
+			<View style={{ flex: 1, marginTop: 10 }} >
+				<FlatList
+					// ref={flatlistRef}
+					data={Yearlist}
+					disableVirtualization={true}
+					numColumns={4}
+					initialNumToRender={200}
+					// getItemLayout={(data, index) => (
+					//   {length: 40,offset: 40 * (index-4),  index}
+					// )}
+					// getItemLayout=  (data, index) => {length: number, offset: number, index: number}
+
+
+					renderItem={({ item }) => (
+						<View
+							style={{ width: "25%", height: 40, alignItems: "center", justifyContent: "center", }} >
+							<Regular fontSize={16}  >{item}</Regular>
+						</View>
+					)}
+				/>
+				{/* <ScrollView onScrollEndDrag={event => {
+            console.log(event,"event")
+
+            console.log(event.nativeEvent,"layout")
+            // console.log('height:', layout.height);
+            // console.log('width:', layout.width);
+            // console.log('x:', layout.x);
+            // console.log('y:', layout.y);
+          }} indicatorStyle="white">
+          <View
+          
+           style={{ flexDirection: "row", flexWrap: "wrap" }} >
+            {Yearlist.map((x, i) => (
+              <View
+              
+               style={{ width: "25%", height: 40, alignItems: "center", justifyContent: "center", }} >
+                <MyText fontSize={16}  >{x}</MyText>
+              </View>
+            ))}
+          </View>
+        </ScrollView> */}
+			</View>
+		)
+	}
+
 
 	const modalCalendar = () => {
 		return (
@@ -81,47 +147,51 @@ const MyCalender = forwardRef(({ onDateSelected, minimum, maximun }, ref) => {
 
 						{headerView()}
 
+						{showYearView ?
+							yearslist()
+							:
+							<View style={{ backgroundColor: colors.secondaryVariant, borderRadius: 10, overflow: "hidden" }}>
+								<Calendar
+									initialDate={date}
+									// minDate={!!minDate ? dayjs(minDate).format("YYYY-MM-DD") : undefined}
+									// maxDate={!!maximun ? dayjs(maximun).format("YYYY-MM-DD") : undefined}
+									// date={date}
+									markedDates={{
+										[date]: { selected: true }
+									}}
+									theme={{
+										backgroundColor: colors.lightBG,
+										calendarBackground: colors.lightBG,
+										textSectionTitleColor: colors.primary,
+										textSectionTitleDisabledColor: colors.primary,
+										selectedDayBackgroundColor: colors.primary,
+										selectedDayTextColor: colors.white,
+										todayTextColor: colors.primary,
+										dayTextColor: colors.text,
+										textDisabledColor: colors.inputPlaceholder,
+										dotColor: 'blue',
 
-						<View style={{ backgroundColor: colors.secondaryVariant, borderRadius: 10, overflow: "hidden" }}>
-							<Calendar
-								initialDate={date}
-								// minDate={dayjs().format("YYYY-MM-DD")}
-								// maxDate={dayjs().add(1, "d").format("YYYY-MM-DD")}
-								// date={date}
-								markedDates={{
-									[date]: { selected: true }
-								}}
-								theme={{
-									backgroundColor: colors.lightBG,
-									calendarBackground: colors.lightBG,
-									textSectionTitleColor: colors.primary,
-									textSectionTitleDisabledColor: colors.primary,
-									selectedDayBackgroundColor: colors.primary,
-									selectedDayTextColor: colors.white,
-									todayTextColor: colors.primary,
-									dayTextColor: colors.text,
-									textDisabledColor: colors.inputPlaceholder,
-									dotColor: 'blue',
-									selectedDotColor: 'blue',
-									arrowColor: colors.primary,
-									disabledArrowColor: colors.primary,
-									monthTextColor: 'white',
-									textDayFontSize: 14,
-									// textMonthFontSize: 16,
-									textDayHeaderFontSize: 12,
-									textDayFontFamily: fonts.regular,
-									textDayHeaderFontFamily: fonts.regular,
-									textMonthFontFamily: fonts.medium,
+										selectedDotColor: 'blue',
+										arrowColor: colors.primary,
+										disabledArrowColor: colors.primary,
+										monthTextColor: 'white',
+										textDayFontSize: 14,
+										// textMonthFontSize: 16,
+										textDayHeaderFontSize: 12,
+										textDayFontFamily: fonts.medium,
+										textDayHeaderFontFamily: fonts.regular,
+										textMonthFontFamily: fonts.medium,
 
-								}}
-								onDayPress={(day) => {
-									setIsVisible(false);
-									onDateSelected?.(dayjs(day.dateString, "YYYY-MM-DD"), type);
-								}}
-								renderHeader={() => null}
-								hideArrows
-							/>
-						</View>
+									}}
+									onDayPress={(day) => {
+										setIsVisible(false);
+										// console.log(day)
+										onDateSelected?.(dayjs(day.dateString, "YYYY-MM-DD"), type);
+									}}
+									renderHeader={() => null}
+									hideArrows
+								/>
+							</View>}
 
 
 					</View>
@@ -161,3 +231,4 @@ const __styles = StyleSheet.create({
 })
 
 export default MyCalender
+

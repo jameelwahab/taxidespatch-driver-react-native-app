@@ -15,6 +15,7 @@ import MyLoader from "../../../components/MyLoading";
 import { showErrorToast, showSuccessToast } from "../../../functions/showToast";
 import { UPLOAD_MULTIPLE_IMAGE } from "../../../DAL/upload";
 import { COMPLETE_JOBS } from "../../../DAL";
+import useBackHandler from "../../../functions/useBackHandler";
 
 const scheme = object().shape({
 	summary: string(),
@@ -22,24 +23,31 @@ const scheme = object().shape({
 })
 
 const JobFinish = ({ navigation, route }) => {
-	const { id } = route.params;
+	const { id, from } = route.params;
 	const [loading, setLoading] = useState(false);
 	const [finishSwipeAnimDuration, setFinishSwipeAnimDuration] = useState(400)
 
-
-
 	let forceResetLastButton = null;
 	let forceCompleteCallback = null;
+
+
+	const haneBackPress = () => {
+		if (from == "dashboard") {
+			navigation.navigate(routes.bottomTab, { route: routes.dashboardTab })
+		}
+		else if (from == "jobs") {
+			navigation.navigate(routes.bottomTab, { route: routes.jobs })
+		}
+		return true
+	}
+
+	useBackHandler(haneBackPress)
 
 	const { handleChange, values, handleSubmit, setFieldValue, errors, touched } = useFormik({
 		initialValues: { summary: "", notes: "", imgs: undefined, images: [] },
 		validationSchema: scheme,
 		onSubmit: async (val) => {
-			if (val.summary == "") {
-				showErrorToast({ body: "Pleas add summary of your journey", title: "Summary is required" })
-				forceResetButtonCallback()
-				return
-			}
+
 			setLoading(true)
 
 			try {

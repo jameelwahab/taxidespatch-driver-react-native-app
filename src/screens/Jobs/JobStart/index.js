@@ -4,7 +4,7 @@ import { StyleSheet, View, Animated, Pressable, ScrollView, Linking, ImageBackgr
 import SwipeButton from 'rn-swipe-button';
 import { colors, fonts, icons } from '../../../utils'
 import { Description, Regular, Title } from '../../../components/Typography';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Divider from '../../../UIComponents/Divider';
 import { Flex, Row } from '../../../UIComponents/FlexViews';
 import { routes } from '../../../navigations/routes';
@@ -14,50 +14,84 @@ import { JOBS_STATUS } from '../../../DAL';
 import { showErrorToast } from '../../../functions/showToast';
 import Geolocation from 'react-native-geolocation-service';
 import distanceCalculate from '../../../functions/distanceCalculate';
+import useBackHandler from '../../../functions/useBackHandler';
+import checkLocation from '../../../functions/checkLocation';
 
 const JobStart = ({ navigation, route }) => {
 
-	const { id } = route.params;
+	const { id, from } = route.params;
 	const [job_routes, setJobRoutes] = useState(route.params.job_routes)
 
 	const [currPoint, setCurrPoint] = useState(0)
 	const opacityEffect = useAnimatedValue(1);
 	const [loading, setLoading] = useState(false);
 
-	const [swiperEnable, setSwiperEnable] = useState(false);
+	const [finishSwipeAnimDuration, setFinishSwipeAnimDuration] = useState(400)
+
+	let forceResetLastButton = null;
+	let forceCompleteCallback = null;
+
 	const [distance, setDistance] = useState(undefined);
 
-	// let watahcId = null
+
+
+	const forceCompleteButtonCallback = useCallback(() => {
+		setFinishSwipeAnimDuration(0)
+		forceCompleteCallback()
+	}, [])
+
+	const forceResetButtonCallback = useCallback(() => {
+		forceResetLastButton()
+		setInterval(() => setFinishSwipeAnimDuration(400), 1000)
+	}, [])
+
 
 	function carLocation() {
 
 		Geolocation.watchPosition((postion) => {
-			let d = distanceCalculate(postion.coords.latitude, postion.coords.longitude, 30.663804261954354, 73.09584405951745)
+			let d = distanceCalculate(postion.coords.latitude, postion.coords.longitude,
+				job_routes[currPoint].location.lat, job_routes[currPoint].location.lng)
+
 			setDistance(d)
 		},
 			(error) => console.log(error.code, error.message),
 			{ accuracy: true, enableHighAccuracy: true, interval: 500 }
 		)
 
-
 	}
+
+	async function someCheck() {
+		const res = await checkLocation();
+		if (res == false)
+			forceResetButtonCallback()
+	}
+
 	useEffect(() => {
+		someCheck()
 		carLocation()
-		for (let i = 0; i < job_routes.length; i++) {
-			if (job_routes[i].route_status == "picked" || job_routes[i].route_status == "dropped") {
-				navigation.navigate(routes.jobFinish)
-				break
-			}
-			else if (i == job_routes.length - 1) {
-				setCurrPoint(currPoint)
+		if (job_routes[job_routes.length - 1].route_status == "dropped")
+			navigation.navigate(routes.jobFinish, { id, from })
+
+		for (let i = job_routes.length - 1; i < 0; i--) {
+			if (job_routes[i].route_status == "dropped" || job_routes[i].route_status == "picked") {
+				setCurrPoint(i + 1)
 				break
 			}
 		}
 	}, [])
 
-	// useEffect(() => {
-	// 	console.log(job_routes[currPoint])
-	// }, [currPoint])
+
+	const haneBackPress = () => {
+		if (from == "dashboard") {
+			navigation.navigate(routes.bottomTab, { route: routes.dashboardTab })
+		}
+		else if (from == "jobs") {
+			navigation.navigate(routes.bottomTab, { route: routes.jobs })
+		}
+		return true
+	}
+
+	useBackHandler(haneBackPress)
 
 	const openMap = () => {
 		let lat = job_routes[currPoint].location.lat;
@@ -77,7 +111,16 @@ const JobStart = ({ navigation, route }) => {
 	}
 
 	async function handleSwipe() {
+		const permission = await checkLocation();
+
+
+		if (!permission) {
+			forceResetButtonCallback()
+			return
+		}
+
 		setLoading(true)
+
 		try {
 			const res = await JOBS_STATUS({
 				navigation,
@@ -90,7 +133,7 @@ const JobStart = ({ navigation, route }) => {
 			if (!!res && res.code == 200) {
 				setLoading(false)
 				setJobRoutes(res.job.job_routes)
-				if (currPoint == job_routes.length - 1 && res.job.job_routes[currPoint].route_status == "dropped") navigation.navigate(routes.jobFinish, { id })
+				if (currPoint == job_routes.length - 1 && res.job.job_routes[currPoint].route_status == "dropped") navigation.navigate(routes.jobFinish, { id, from })
 				else {
 					if (res.job.job_routes[currPoint].route_status == "picked" || res.job.job_routes[currPoint].route_status == "dropped")
 						setCurrPoint(currPoint + 1)
@@ -106,6 +149,9 @@ const JobStart = ({ navigation, route }) => {
 			setLoading(false)
 			showErrorToast({ body: "Something went wrong please contact support", title: "Errors" })
 		}
+		finally {
+			forceResetButtonCallback()
+		}
 
 	}
 
@@ -117,7 +163,6 @@ const JobStart = ({ navigation, route }) => {
 	}
 
 	useEffect(() => {
-
 		Animated.sequence([
 			Animated.timing(opacityEffect, {
 				toValue: 0,
@@ -166,7 +211,15 @@ const JobStart = ({ navigation, route }) => {
 						routeDiff() == "dropped" ? colors.dropPointer2 :
 							colors.primary
 					}
-					shouldResetAfterSuccess={true}
+
+					forceReset={(reset) => {
+						forceResetLastButton = reset
+					}}
+					forceCompleteSwipe={(forceComplete) => {
+						forceCompleteCallback = forceComplete
+					}}
+					finishRemainingSwipeAnimationDuration={finishSwipeAnimDuration}
+					shouldResetAfterSuccess={false}
 					disableActiveOpacity={true}
 					onSwipeSuccess={handleSwipe}
 					railStyles={{
@@ -310,6 +363,14 @@ const JobStart = ({ navigation, route }) => {
 	return (
 		<RootView>
 			<MyHeader
+				handleBackPress={() => {
+					if (from == "dashboard") {
+						navigation.navigate(routes.bottomTab, { route: routes.dashboardTab })
+					}
+					else if (from == "jobs") {
+						navigation.navigate(routes.bottomTab, { route: routes.jobs })
+					}
+				}}
 				rightView={() =>
 					<TouchableOpacity onPress={() => navigation.navigate(routes.jobsDetail, { item, type: "upcoming" })}>
 						{icons.details(colors.white)}
