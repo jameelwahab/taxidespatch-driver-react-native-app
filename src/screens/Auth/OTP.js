@@ -130,7 +130,7 @@ const OTP = ({ navigation, route }) => {
 							height: 50,
 							width: 50,
 							borderRadius: 7,
-							backgroundColor: colors.lightBG,
+							backgroundColor: colors.white,
 							borderWidth: Platform.OS == "android" ? 0.2 : 0.2,
 							borderColor: colors.primary + "99",
 							// borderColor: Platform.OS == "ios" ? colors.white + "22" : colors.white + "44",

@@ -20,6 +20,8 @@ const MyInputs = ({
 	enabled = true,
 	multiline = false,
 	textAlignVertical = "auto",
+	showError = false,
+	errorMessage = "",
 }) => {
 	const [showPassword, setShowPassword] = useState(false)
 
@@ -64,6 +66,7 @@ const MyInputs = ({
 						</TouchableOpacity> :
 						rightIcon ? rightIcon() : null}
 				</View>
+				{showError && <Description fontSize={12} style={{ marginTop: 3, marginLeft: 3 }} fontFamily='R' color={colors.danger}>{errorMessage}</Description>}
 			</View>
 		)
 	}

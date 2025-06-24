@@ -26,5 +26,6 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
       </activity>
+      <meta-data android:name="com.google.android.geo.API_KEY" android:value="AIzaSyCJG3tp-0y5oyqQfbarGQlW1GCVW6nM3Sw"/>
     </application>
 </manifest>

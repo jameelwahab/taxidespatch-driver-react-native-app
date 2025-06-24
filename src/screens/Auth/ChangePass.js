@@ -75,14 +75,11 @@ const ChangePass = ({ navigation }) => {
 							onBlur={handleBlur("old_password")}
 							style={{ width: "100%" }}
 							isPassword={true}
+							showError={!!errors.old_password && touched.old_password}
+							errorMessage={errors.old_password}
 						/>
 
-						{(!!errors.old_password && touched.old_password) &&
-							<Regular color={colors.tomato}>
-								{errors.old_password}
-							</Regular>
-						}
-
+					
 						<MyInputs
 							label="New Password"
 							placeholder="**********"
@@ -91,13 +88,11 @@ const ChangePass = ({ navigation }) => {
 							onBlur={handleBlur("new_password")}
 							style={{ width: "100%" }}
 							isPassword={true}
+							showError={!!errors.new_password && touched.new_password}
+							errorMessage={errors.new_password}
 						/>
 
-						{(!!errors.new_password && touched.new_password) &&
-							<Regular color={colors.tomato}>
-								{errors.new_password}
-							</Regular>
-						}
+
 
 						<MyInputs
 							label="Confirm Password"
@@ -107,13 +102,11 @@ const ChangePass = ({ navigation }) => {
 							onBlur={handleBlur("confirm_password")}
 							style={{ width: "100%" }}
 							isPassword={true}
+							showError={!!errors.confirm_password && touched.confirm_password}
+							errorMessage={errors.confirm_password}
 						/>
 
-						{(!!errors.confirm_password && touched.confirm_password) &&
-							<Regular color={colors.tomato}>
-								{errors.confirm_password}
-							</Regular>
-						}
+
 
 
 						<MyButton
