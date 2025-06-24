@@ -1,25 +1,89 @@
-import { View, FlatList, Pressable, Image, Linking, StyleSheet, TouchableOpacity } from 'react-native'
-import React, { useRef, useState } from 'react'
+import { FlatList, Pressable } from 'react-native'
+import React, { useEffect, useRef, useState } from 'react'
 import RootView from '../../../components/RootView'
 import MyHeader from '../../../components/MyHeader'
-import { Flex, Row } from '../../../UIComponents/FlexViews'
-import { routes } from '../../../navigations/routes'
-import { colors, icons } from '../../../utils'
-import { Description, Heading, Regular, Title } from '../../../components/Typography'
-import Divider from '../../../UIComponents/Divider'
-import clipName from '../../../functions/clipName'
-import CircaleIconView from '../../../components/CircleIconView'
+import MyRefreshingControl from '../../../components/MyRefreshingControl'
+import { Flex } from '../../../UIComponents/FlexViews'
+import { colors, } from '../../../utils'
+import { Regular } from '../../../components/Typography'
 import JobView from '../../../MajorComponents/JobView'
+import { JOBS_LIST } from '../../../DAL'
+import MyLoader from '../../../components/MyLoading'
+import EmptyView from '../../../components/MyEmptyView'
+import { storage } from '../../../functions/mmkv'
 
 const JobList = ({ navigation }) => {
 	const [selectedTab, setSelectedTab] = useState(0)
+	const [list, setlist] = useState([]);
+	const [refreshing, setRefreshing] = useState(false)
+	const [loading, setLoading] = useState(false)
+	const tabs = [
+		{
+			key: "all",
+			title: "All",
+		},
+		{
+			title: "Upcoming",
+			key: "assigned"
+		},
+		{
+			key: "live",
+			title: "Live",
+		},
+		{
+			key: "completed",
+			title: "Completed",
+		},
+		{
+			title: "Cancelled",
+			key: "cancelled"
+		}
+
+	];
+
 	const tab_ref = useRef(null)
 
+	const getList = async () => {
+		if (list.length == 0)
+			setLoading(true)
+		const res = await JOBS_LIST({
+			data: {
+				search: "",
+			}
+		})
+
+		if (!!res && res.code == 200) {
+			setlist(res.jobs)
+			setRefreshing(false)
+			setLoading(false)
+			// storage.set("job_list", JSON.stringify(res.jobs))
+		} else {
+
+			setRefreshing(false)
+			setLoading(false)
+		}
+
+
+	}
+
+	useEffect(() => {
+		getList();
+	}, [])
+
+	const onRefresh = () => {
+		setRefreshing(true)
+		getList()
+		return null
+	}
+
+	function filterList() {
+		if (selectedTab == 0) return list;
+		return list.filter(el => el.job_status.toLowerCase() == tabs[selectedTab].key)
+	}
 
 
 
 	const tabsViews = () => {
-		const tabs = ["All", "Pending", "Live", "Completed", "Cancelled"];
 		return (
 			<FlatList
 				data={tabs}
@@ -58,7 +122,7 @@ const JobList = ({ navigation }) => {
 							fontFamily="b"
 							color={index == selectedTab ? colors.white : undefined}
 						>
-							{item}
+							{item.title}
 						</Regular>
 
 					</Pressable>
@@ -74,207 +138,27 @@ const JobList = ({ navigation }) => {
 			<Flex flex={1}>
 				<Flex flex={1}>
 					<FlatList
-						data={referene}
-						renderItem={({ item, index }) => <JobView item={item} index={index} />}
+						data={filterList()}
+						refreshControl={<MyRefreshingControl
+							refreshing={refreshing}
+							onRefresh={onRefresh}
+						/>
+						}
+						renderItem={({ item, index }) =>
+							<JobView item={item} index={index} />
+						}
 						showsVerticalScrollIndicator={false}
-						contentContainerStyle={{paddingHorizontal: 10 , paddingBottom: 50 }}
+						ListEmptyComponent={!loading && <EmptyView />}
+						contentContainerStyle={{ paddingHorizontal: 10, paddingBottom: 50 }}
 					/>
 
 				</Flex>
 			</Flex>
+
+			<MyLoader enable={loading && !refreshing} />
 		</RootView>
 	)
 }
 
+
 export default JobList
-
-const __styles = StyleSheet.create({
-	taskView: {
-		backgroundColor: colors.lightBG,
-		marginHorizontal: 10,
-		padding: 10,
-		borderWidth: 1,
-		borderColor: colors.primary + "22",
-		borderRadius: 10,
-		marginBottom: 10,
-		marginTop: 5
-	},
-	chip: {
-		// borderWidth: 1,
-		// borderColor: colors.primary,
-		alignSelf: "flex-start",
-		borderRadius: 30,
-		marginLeft: 15
-		// paddingHorizontal: 10,
-		// paddingVertical: 2,
-		// backgroundColor: colors.primary
-
-	},
-	profile_container: {
-		// backgroundColor: "#F3DD69",
-		// marginHorizontal: 10,
-
-		backgroundColor: colors.primaryLight,
-		padding: 10,
-		// marginHorizontal: 10,
-
-		borderRadius: 10,
-		borderWidth: 1,
-		borderColor: colors.primary + "22",
-		marginTop: 10,
-		// marginTop: 15
-		// marginTop: 5
-	},
-})
-
-const referene = [
-	{
-		referene: "Liam Carter",
-		date: "May 29",
-		status: "pending",
-		time: "09:30 PM",
-		phone: "+44 12 2324 6723",
-		locationsArr: [
-			{ type: "pickup", address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan", },
-			{ type: "pickup", address: "Scheme 2 Farid Town, Sahiwal, Pakistan" },
-			{ type: "drop", address: "M3MQ+PFR, Naiki Midhali Road, Sahiwal, Pakistan" }
-		],
-		person: 2,
-		locations: 2,
-		bag: 1,
-		price: 80,
-	},
-	{
-		referene: "Rosario Warren",
-		date: "Jul 05",
-		time: "01:30 PM",
-		phone: "+44 10 0294 2048",
-		locationsArr: [
-			{ type: "pickup", address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan", },
-			{ type: "drop", address: "M3MQ+PFR, Naiki Midhali Road, Sahiwal, Pakistan" }
-		],
-		person: 1,
-		status: "assigned",
-		locations: 5,
-		bag: 1,
-		price: 150,
-		driver: {
-			id: 3,
-			name: "Michael Johnson",
-			profile: "https://img.freepik.com/free-photo/front-view-business-male-with-laptop_23-2148479543.jpg?uid=R199324511&ga=GA1.1.1320713312.1746686271&semt=ais_items_boosted&w=740",
-			car: "Ford Mustang",
-			carType: "7 Seater",
-			number: "+44 7500 112233",
-			earned: 20,
-			date: "May 29, 09:30PM",
-			jobs: 1,
-			stutus: "On Job",
-			stutusColor: "#A8D14B",
-		},
-	},
-
-	{
-		referene: "Shelly Hernandez",
-		date: "Apr 30",
-		time: "11:30 AM",
-		phone: "+44 23 2238 1039",
-		status: "live",
-		locationsArr: [
-			{ type: "pickup", address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan", },
-			{ type: "drop", address: "M3MQ+PFR, Naiki Midhali Road, Sahiwal, Pakistan" }
-		],
-		driver: {
-			id: 4,
-			name: "David Goggin",
-			profile: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQGHWlh8ku0QRuIe5x3lhBknlQg4six1_9W_A&s",
-			car: "Chevrolet Silverado",
-			number: "+44 7500 445566",
-			carType: "7 Seater",
-			earned: 250,
-			date: "May 29, 09:30PM",
-			jobs: 10,
-			stutus: "Finished",
-			stutusColor: "#3B864B",
-		},
-		person: 5,
-		locations: 2,
-		bag: 2,
-		price: 250,
-		estimated: 120
-	},
-
-	{
-		referene: "Rigoberto Ortega",
-		date: "Jun 31",
-		time: "11:30 AM",
-		phone: "+44 23 2238 1039",
-		status: "completed",
-		locationsArr: [
-			{ type: "pickup", address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan", },
-			{ type: "drop", address: "M3MQ+PFR, Naiki Midhali Road, Sahiwal, Pakistan" }
-		],
-		driver: {
-			id: 5,
-			name: "David Brown",
-			profile: "https://img.freepik.com/free-photo/business-man-by-skyscraper_1303-13655.jpg?uid=R199324511&ga=GA1.1.1320713312.1746686271&semt=ais_items_boosted&w=740",
-			car: "BMW 3 Series",
-			number: "+44 7600 778899",
-			carType: "Saloon",
-			earned: 300,
-			date: "May 29, 09:30PM",
-			jobs: 2,
-			stutus: "Pending",
-			stutusColor: "#EBBD46",
-
-		},
-		person: 5,
-		locations: 2,
-		bag: 2,
-		price: 250,
-		estimated: 120
-	},
-
-
-	{
-		referene: "Gerard Fischer",
-		date: "Sep 31",
-		time: "01:30 AM",
-		phone: "+44 23 2238 1039",
-		status: "cancelled",
-		locationsArr: [
-			{ type: "pickup", address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan", },
-			{ type: "drop", address: "M3MQ+PFR, Naiki Midhali Road, Sahiwal, Pakistan" }
-		],
-
-		person: 5,
-		locations: 2,
-		bag: 2,
-		price: 250,
-		estimated: 120
-	}
-
-]
-
-let statusColors = {
-	"cancelled": {
-		bg: "#DE4841",
-		text: "#FFFFFF"
-	},
-	"pending": {
-		bg: "#EBBD46",
-		text: "#000000"
-	},
-	"live": {
-		// bg: "#EBBD46",
-		bg: "#A8D14B",
-		text: "#000000"
-	},
-	"completed": {
-		bg: "#3B864B",
-		text: "#FFFFFF"
-	},
-	"assigned": {
-		bg: "#428EDA",
-		text: "#FFFFFF"
-	}
-}

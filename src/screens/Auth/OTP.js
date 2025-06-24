@@ -1,20 +1,46 @@
+
 import { View, StyleSheet, TouchableOpacity, Platform } from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
 import RootView from '../../components/RootView'
-import MyHeader from '../../components/MyHeader'
 import { Flex } from '../../UIComponents/FlexViews'
-import { Formik } from 'formik'
+import { Formik, useFormik } from 'formik'
 import MyKeyboardAvoidingView from '../../components/MyKeyboardAvoidingView'
 import { routes } from '../../navigations/routes'
 import OTPInputView from '@twotalltotems/react-native-otp-input';
-import { colors, fonts } from '../../utils'
+import { colors, fonts, icons } from '../../utils'
 import { Heading, Regular } from '../../components/Typography'
-import { MyButton } from '../../components/Buttons'
+import { IconButton, MyButton } from '../../components/Buttons'
+import { CODE_VERIFY, EMAIL_VERIFY } from '../../DAL'
+import { object, string } from "yup"
 
+const scheme = object().shape({
+	code: string().required("Please Enter the OTP")
+})
 
 const OTP = ({ navigation, route }) => {
+	const { email } = route.params;
 	const interval = useRef();
 	const [countDown, setCountDown] = useState(30);
+	const [loading, setLoading] = useState(false);
+
+	const { handleSubmit, setFieldValue, setFieldError, errors } = useFormik({
+		initialValues: { code: "" },
+		validationSchema: scheme,
+		onSubmit: async ({ code }) => {
+			if (code.length != 6) return setFieldError("code", "Please Enter all 6 digit of otp")
+			setLoading(true)
+			const res = await CODE_VERIFY({ data: { verification_code: code, email } })
+			if (!!res && res.code == 200) {
+				setLoading(false)
+				navigation.navigate(routes.resetPassword, { email })
+			}
+			else {
+				setLoading(false);
+				setFieldError("code", "Please enter the correct otp digits");
+			}
+		}
+	})
+
 
 
 	useEffect(() => {
@@ -34,30 +60,39 @@ const OTP = ({ navigation, route }) => {
 	const topView = () => {
 		return (
 			<View>
-				<View style={{ alignItems: 'center', paddingTop: "25%" }}>
+				<View style={{ alignItems: 'center', paddingTop: "15%" }}>
 					<Heading fontSize={25} >
-						Reseting your password
+						Verify Your Email
 					</Heading>
-					<Regular color={colors.icon} fontFamily='m' >
-						Please enter your email. So we could verify it.
+					<Regular color={colors.icon} fontFamily='m' alignItems="center">
+						Please Enter  6 digit code we sent to
+					</Regular>
+					<Regular color={colors.icon} alignItems="center" underlined>
+						{email}
 					</Regular>
 				</View>
 			</View>
 		)
 	}
 
-	const onSubmit = () => {
-		navigation.navigate(routes.resetPassword)
-	}
 
 	const counter = () => {
+		const handlePress = async () => {
+			setLoading(true)
+			setFieldError("code", "")
+			const res = await EMAIL_VERIFY({ data: { email } })
+			if (!!res && res.code == 200) {
+				setLoading(false)
+				setCountDown(30)
+			}
+		}
 
 		return (
 			<View style={{ marginTop: 40 }}>
 				<View style={{ alignItems: "center" }}>
 					<Regular color={colors.icon} fontFamily="b">{"Don't receive email?"}</Regular>
 					<TouchableOpacity
-						onPress={() => setCountDown(30)}
+						onPress={handlePress}
 						disabled={countDown != 0}
 						hitSlop={{ left: 10, bottom: 10, top: 10, right: 10 }}
 						style={[__styles.forgotPasswordView, { marginTop: 5 }]} >
@@ -75,61 +110,57 @@ const OTP = ({ navigation, route }) => {
 
 	const formsView = () => {
 		return (
-			<Formik
-				initialValues={{ code: "" }}
-				onSubmit={onSubmit}
-			>
-				{({ handleChange, values, handleBlur, handleSubmit, errors, touched, isValidating }) => {
-					return (
-						<View style={{ marginTop: 20 }}>
-							<View style={{}}>
-								<OTPInputView
-									style={{
-										width: '100%',
-										height: 50,
-										justifyContent: 'center',
-										alignSelf: 'center',
+			<View style={{ marginTop: 20 }}>
+				<View style={{}}>
+					<OTPInputView
+						style={{
+							width: '100%',
+							height: 50,
+							justifyContent: 'center',
+							alignSelf: 'center',
 
-									}}
-									pinCount={6}
-									placeholderCharacter=""
-									placeholderTextColor="#BABABA"
-									selectionColor="#353636"
-									// autoFocusOnLoad={true}
-									// code={""}
-									codeInputFieldStyle={{
-										height: 50,
-										width: 50,
-										borderRadius: 7,
-										backgroundColor: colors.lightBG,
-										borderWidth: Platform.OS == "android" ? 0.2 : 0.2,
-										borderColor: colors.primary + "99",
-										// borderColor: Platform.OS == "ios" ? colors.white + "22" : colors.white + "44",
-										color: colors.icon,
-										fontSize: 18,
-										// fontFamily: fonts.bold
-									}}
-									// keyboardAppearance="dark"
-									onCodeFilled={(code) => {
-										console.log("")
-									}}
-								/>
+						}}
+						pinCount={6}
+						placeholderCharacter=""
+						placeholderTextColor="#BABABA"
+						selectionColor="#353636"
+						// autoFocusOnLoad={true}
+						// code={""}
+						codeInputFieldStyle={{
+							height: 50,
+							width: 50,
+							borderRadius: 7,
+							backgroundColor: colors.lightBG,
+							borderWidth: Platform.OS == "android" ? 0.2 : 0.2,
+							borderColor: colors.primary + "99",
+							// borderColor: Platform.OS == "ios" ? colors.white + "22" : colors.white + "44",
+							color: colors.icon,
+							fontSize: 18,
+							// fontFamily: fonts.bold
+						}}
+						// keyboardAppearance="dark"
+						onCodeChanged={(code) => {
+							setFieldValue("code", code)
+						}}
+					/>
 
-							</View>
+				</View>
+
+				<Regular align='center' color={colors.tomato} style={{ marginTop: 0 }}>
+					{!!errors.code && errors.code}
+				</Regular>
 
 
+				<MyButton
+					loading={loading}
+					handlePress={handleSubmit}
+					title="Verify Code"
+					style={{ marginTop: 20, }}
+					fontType="bold"
+					radius={10}
+				/>
 
-							<MyButton
-								handlePress={handleSubmit}
-								title="Verify Code"
-								style={{ marginTop: 20, }}
-								fontType="bold"
-								radius={10} />
-
-						</View>
-					)
-				}}
-			</Formik>
+			</View>
 		)
 	}
 
@@ -137,10 +168,15 @@ const OTP = ({ navigation, route }) => {
 
 
 	return (
-		<RootView style={{}}>
+		<RootView >
 			<Flex flex={1} >
 				<MyKeyboardAvoidingView>
 					<Flex  >
+						<IconButton
+							style={{ marginTop: 15 }}
+							icon={icons.back}
+							handlePress={() => navigation.goBack()}
+						/>
 						{topView()}
 						{formsView()}
 						{counter()}
@@ -196,3 +232,4 @@ const __styles = StyleSheet.create({
 		width: 40
 	}
 })
+

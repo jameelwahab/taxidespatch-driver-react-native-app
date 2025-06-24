@@ -9,11 +9,13 @@ import isObject from "../functions/isObject"
 import ImageZoomer from "./ImageZoomer"
 
 const imageSize = (Dimensions.get("window").width - 70) / 5;
+
 const ImageUploader = ({
 	style = undefined,
 	label = "Upload Image",
 	multiple = false,
-	defaultImg = undefined
+	defaultImg = undefined,
+	onImgAdd = () => { },
 }) => {
 	const [img, setImg] = useState(null)
 	const [showCameraModel, setShowCameraModel] = useState(false)
@@ -103,8 +105,10 @@ const ImageUploader = ({
 				onImagePicked={(res) => {
 					if (multiple) {
 						setImg((old) => !!old ? [...old, ...res] : res)
+						onImgAdd(res)
 					} else {
 						setImg(res)
+						onImgAdd(res)
 					}
 				}}
 			/>
@@ -114,14 +118,6 @@ const ImageUploader = ({
 				list={selectImg.img}
 				index={selectImg?.index}
 			/>
-			{/* <ImageView
-				images={selectImg.img}
-				imageIndex={selectImg.index}
-				visible={selectImg.isVisible}
-				onRequestClose={() => setSelectImg({ isVisible: false, index: 0, img: [{ uri: "" }] })}
-
-			/> */}
-
 		</View>
 	)
 }

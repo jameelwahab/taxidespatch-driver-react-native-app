@@ -1,17 +1,24 @@
 
-import { View, Text, TouchableOpacity, Pressable, TouchableNativeFeedback } from 'react-native'
-import React from 'react'
+import { View, Text, TouchableOpacity, Pressable, TouchableNativeFeedback, Image } from 'react-native'
+import React, { useEffect, useState } from 'react'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Dashboard from '../../screens/Dashboard';
-import { colors, fonts, icons } from '../../utils';
+import { IMG_URL, colors, fonts, icons } from '../../utils';
 import { routes } from '../routes';
-import { Description } from '../../components/Typography';
+import { Description, Regular } from '../../components/Typography';
 import Accounts from '../../screens/Account';
 import JobList from '../../screens/Jobs/JobList';
+import { storage } from '../../functions/mmkv';
 
-const BottomTabs = () => {
+const BottomTabs = ({ navigation, route }) => {
 
 	const Tab = createBottomTabNavigator();
+	const [user, setUser] = useState({})
+
+
+	useEffect(() => {
+		setUser(JSON.parse(storage.getString("user")))
+	}, [route])
 
 
 	return (
@@ -57,9 +64,12 @@ const BottomTabs = () => {
 				options={{
 					title: "Account",
 					tabBarIcon: ({ focused }) => <View>
-						<View style={{ height: 30, width: 30, borderRadius: 15, overflow: "hidden" }}>
-							{icons.profile(30)}
-						</View>
+						{user.logo == "" ?
+							<View style={{ height: 30, width: 30, borderRadius: 15, overflow: "hidden", backgroundColor: colors.white + '90', alignItems: 'center', justifyContent: 'center' }}>
+								<Regular>R</Regular>
+							</View> :
+							<Image source={{ uri: IMG_URL + user.image }} style={{ height: 30, width: 30, borderRadius: 100 }} />
+						}
 						<View style={{
 							position: "absolute",
 							bottom: 0,

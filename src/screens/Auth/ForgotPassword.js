@@ -1,49 +1,82 @@
 import { View, StyleSheet, TouchableOpacity } from "react-native"
 import RootView from "../../components/RootView"
-import { Description, Heading, Regular } from "../../components/Typography"
-import { Formik } from "formik"
+import { Heading, Regular } from "../../components/Typography"
+import { useFormik } from "formik"
 import MyInputs from "../../components/MyInputs"
 import { colors, icons } from "../../utils"
-import { MyButton } from "../../components/Buttons"
-import { Row } from "../../UIComponents/FlexViews"
-import { routes } from "../../navigations/routes"
+import { IconButton, MyButton } from "../../components/Buttons"
 import MyKeyboardAvoidingView from "../../components/MyKeyboardAvoidingView"
+import { object, string } from "yup"
+import { EMAIL_VERIFY } from "../../DAL"
+import { routes } from "../../navigations/routes"
+import { useState } from "react"
+
+const scheme = object().shape({
+	email: string().email("Email address isn't correct").required("Please enter your email address"),
+})
+
 
 const ForgotPass = ({ navigation }) => {
+	const [loading, setLoading] = useState(false)
+
+	const { values, handleChange, handleSubmit, errors, touched, setFieldError } = useFormik({
+		initialValues: { email: "" },
+		validationSchema: scheme,
+		onSubmit: async ({ email }) => {
+			setLoading(true)
+			const res = await EMAIL_VERIFY({ data: { email } })
+			if (!!res && res.code == 200) {
+				setLoading(false)
+				navigation.navigate(routes.OTP, { email })
+			}
+			else {
+				setFieldError("email", "Please enter the registered email address")
+				setLoading(false)
+			}
+		}
+	})
+
 	return (
 		<RootView >
 			<MyKeyboardAvoidingView>
 				<View style={__styles.container}>
 
-					<View style={{ alignItems: 'center', paddingTop: "25%" }}>
+					<IconButton
+						style={{ marginTop: 15 }}
+						icon={icons.back}
+						handlePress={() => navigation.goBack()}
+					/>
+
+					<View style={{ alignItems: 'center', paddingTop: "15%" }}>
 						<Heading fontSize={25} >
 							Reseting your password
 						</Heading>
 						<Regular color={colors.icon} fontFamily='m' >
 							Please enter your email. So we could verify it.
 						</Regular>
+
 					</View>
 
-					<Formik
-						initialValues={{ email: "", password: "" }}
-						onSubmit={() => navigation.navigate(routes.OTP)}
-					>
-						{({ values, handleChange, handleSubmit, handleBlur }) =>
-							<View style={{ marginTop: 10 }}>
-								<MyInputs
-									label="Email"
-									value={values.email}
-									handleChange={handleChange('email')}
-									placeholder="Johnsmith@gmail.com"
-									style={{ width: "100%" }}
-									autoFocus={true}
-								/>
+					<View style={{ marginTop: 10 }}>
+						<MyInputs
+							label="Email"
+							value={values.email}
+							handleChange={handleChange('email')}
+							placeholder="Johnsmith@gmail.com"
+							style={{ width: "100%" }}
+							autoFocus={true}
+						/>
 
-								<MyButton
-									handlePress={handleSubmit}
-									title="Verify" style={{ marginTop: 30, }} letterSpacing={3} />
-							</View>}
-					</Formik>
+						{(!!errors.email && touched.email) &&
+							<Regular color={colors.tomato}>
+								{errors.email}
+							</Regular>
+						}
+						<MyButton
+							loading={loading}
+							handlePress={handleSubmit}
+							title="Verify" style={{ marginTop: 30, }} letterSpacing={3} />
+					</View>
 				</View >
 			</MyKeyboardAvoidingView>
 		</RootView >

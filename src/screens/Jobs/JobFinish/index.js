@@ -6,25 +6,126 @@ import SwipeButton from 'rn-swipe-button';
 import { colors, fonts, icons } from "../../../utils";
 import { useFormik } from "formik";
 import MyInputs from "../../../components/MyInputs";
-import { Description, Title } from "../../../components/Typography";
+import { Description, Regular, Title } from "../../../components/Typography";
 import ImageUploader from "../../../components/ImageUploader";
 import MyKeyboardAvoidingView from "../../../components/MyKeyboardAvoidingView";
+import { object, string } from "yup"
+import { useCallback, useEffect, useState } from "react";
+import MyLoader from "../../../components/MyLoading";
+import { showErrorToast, showSuccessToast } from "../../../functions/showToast";
+import { UPLOAD_MULTIPLE_IMAGE } from "../../../DAL/upload";
+import { COMPLETE_JOBS } from "../../../DAL";
 
-const JobFinish = ({ navigation }) => {
-	const { handleChange, values } = useFormik({
-		initialValues: { summary: "", notes: "" }
+const scheme = object().shape({
+	summary: string(),
+	notes: string()
+})
+
+const JobFinish = ({ navigation, route }) => {
+	const { id } = route.params;
+	const [loading, setLoading] = useState(false);
+	const [finishSwipeAnimDuration, setFinishSwipeAnimDuration] = useState(400)
+
+
+
+	let forceResetLastButton = null;
+	let forceCompleteCallback = null;
+
+	const { handleChange, values, handleSubmit, setFieldValue, errors, touched } = useFormik({
+		initialValues: { summary: "", notes: "", imgs: undefined, images: [] },
+		validationSchema: scheme,
+		onSubmit: async (val) => {
+			if (val.summary == "") {
+				showErrorToast({ body: "Pleas add summary of your journey", title: "Summary is required" })
+				forceResetButtonCallback()
+				return
+			}
+			setLoading(true)
+
+			try {
+
+				const img_res = val.imgs != undefined ? await uploadImg() : undefined
+
+				if (val.imgs != undefined && img_res == undefined) {
+					setLoading(false)
+					forceResetLastButton()
+					return
+				}
+
+				setFieldValue('images', img_res)
+
+				const res = await COMPLETE_JOBS({
+					navigation,
+					data: {
+						job_id: id,
+						job_status: "completed",
+						summary: val.summary,
+						images: img_res,
+						note: val.notes
+					}
+				})
+				if (!!res && res.code == 200) {
+					setLoading(false)
+					showSuccessToast("Job Completed Successfully")
+					navigation.reset({
+						index: 0,
+						routes: [{
+							name: routes.bottomTab
+						}]
+					})
+
+					forceResetButtonCallback()
+				}
+			}
+			catch (e) {
+				console.log(e)
+				forceResetButtonCallback()
+				setLoading(false)
+			}
+		}
 	})
 
-	const handleFinnish = () => navigation.navigate(routes.bottomTab);
+	async function uploadImg() {
+		const file = new FormData()
+		let images = values.imgs[0];
+		for (let i = 0; i < images.length; i++) {
+			file.append("file", images[i])
+		}
+
+		return UPLOAD_MULTIPLE_IMAGE({ file })
+			.then(res => res.path).catch(_ => undefined)
+	}
+
+	const forceCompleteButtonCallback = useCallback(() => {
+		setFinishSwipeAnimDuration(0)
+		forceCompleteCallback()
+	}, [])
+
+	const forceResetButtonCallback = useCallback(() => {
+		forceResetLastButton()
+		setInterval(() => setFinishSwipeAnimDuration(400), 1000)
+	}, [])
+
+
 
 	const swiperBtn = () => {
+
 		return (
-			<View style={{ marginTop: 180 }}>
+			<View style={{ marginTop: 150 }}>
 				<SwipeButton
+					forceReset={(reset) => {
+						forceResetLastButton = reset
+					}}
+					forceCompleteSwipe={(forceComplete) => {
+						forceCompleteCallback = forceComplete
+					}}
+
 					railBackgroundColor={colors.secondary}
-					shouldResetAfterSuccess={true}
+					finishRemainingSwipeAnimationDuration={finishSwipeAnimDuration}
+
+					shouldResetAfterSuccess={false}
 					disableActiveOpacity={true}
-					onSwipeSuccess={handleFinnish}
+					onSwipeSuccess={handleSubmit}
 					railStyles={{
 						backgroundColor: colors.secondary,
 						borderWidth: 0,
@@ -68,8 +169,17 @@ const JobFinish = ({ navigation }) => {
 					placeholder="Please enter the summary"
 					handleChange={handleChange("summary")}
 				/>
+				{(!!errors.summary && touched.summary) &&
+					<Regular color={colors.tomato}>
+						{errors.summary}
+					</Regular>
+				}
 
-				<ImageUploader label="Attach Images" multiple style={{ marginVertical: 10 }} />
+				<ImageUploader
+					label="Attach Images"
+					multiple style={{ marginVertical: 10 }}
+					onImgAdd={(res) => setFieldValue("imgs", values.imgs != undefined ? [...values.imgs, res] : [res])}
+				/>
 
 				<MyInputs
 					label="Notes"
@@ -96,6 +206,8 @@ const JobFinish = ({ navigation }) => {
 				{forms()}
 				{swiperBtn()}
 			</MyKeyboardAvoidingView>
+
+			<MyLoader enable={loading} />
 		</RootView>
 	)
 }

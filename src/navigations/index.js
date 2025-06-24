@@ -1,7 +1,7 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack"
 import { routes } from "./routes"
 import BottomTabs from "./BottomTabs"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { hideSplash } from "react-native-splash-view"
 import Login from "../screens/Auth"
 import ForgotPass from "../screens/Auth/ForgotPassword"
@@ -16,11 +16,13 @@ import JobFinish from "../screens/Jobs/JobFinish"
 import JobList from "../screens/Jobs/JobList"
 import Earnings from "../screens/Account/Earnings"
 import EarningFilter from "../screens/Account/EarningFilter"
+import InitScreen from "../screens/Init"
+import { storage } from "../functions/mmkv"
 
 const Stack = createNativeStackNavigator()
 
 const AppStack = () => {
-
+	let initial = !!storage.getString("token") ? routes.bottomTab : routes.login
 
 	useEffect(() => {
 		hideSplash()
@@ -30,6 +32,7 @@ const AppStack = () => {
 	return (
 		<Stack.Navigator
 			screenOptions={{ headerShown: false }}
+			initialRouteName={initial}
 		>
 			<Stack.Screen name={routes.login} component={Login} />
 			<Stack.Screen name={routes.forgotPass} component={ForgotPass} />

@@ -1,26 +1,67 @@
 import RootView from '../../../components/RootView'
 import MyHeader from '../../../components/MyHeader'
-import OptionModal from '../../../components/OpenModal'
 import { StyleSheet, View, Animated, Pressable, ScrollView, Linking, ImageBackground, Image, useAnimatedValue, TouchableOpacity, Alert } from 'react-native'
 import SwipeButton from 'rn-swipe-button';
 import { colors, fonts, icons } from '../../../utils'
 import { Description, Regular, Title } from '../../../components/Typography';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Divider from '../../../UIComponents/Divider';
 import { Flex, Row } from '../../../UIComponents/FlexViews';
 import { routes } from '../../../navigations/routes';
 import CircaleIconView from '../../../components/CircleIconView';
+import MyLoader from '../../../components/MyLoading';
+import { JOBS_STATUS } from '../../../DAL';
+import { showErrorToast } from '../../../functions/showToast';
+import Geolocation from 'react-native-geolocation-service';
+import distanceCalculate from '../../../functions/distanceCalculate';
 
 const JobStart = ({ navigation, route }) => {
-	const { item } = route.params;
+
+	const { id } = route.params;
+	const [job_routes, setJobRoutes] = useState(route.params.job_routes)
+
 	const [currPoint, setCurrPoint] = useState(0)
-	const [currInd, setCurrInd] = useState((list.length - 1) - currPoint);
 	const opacityEffect = useAnimatedValue(1);
-	const ref_options = useRef(null);
+	const [loading, setLoading] = useState(false);
+
+	const [swiperEnable, setSwiperEnable] = useState(false);
+	const [distance, setDistance] = useState(undefined);
+
+	// let watahcId = null
+
+	function carLocation() {
+
+		Geolocation.watchPosition((postion) => {
+			let d = distanceCalculate(postion.coords.latitude, postion.coords.longitude, 30.663804261954354, 73.09584405951745)
+			setDistance(d)
+		},
+			(error) => console.log(error.code, error.message),
+			{ accuracy: true, enableHighAccuracy: true, interval: 500 }
+		)
+
+
+	}
+	useEffect(() => {
+		carLocation()
+		for (let i = 0; i < job_routes.length; i++) {
+			if (job_routes[i].route_status == "picked" || job_routes[i].route_status == "dropped") {
+				navigation.navigate(routes.jobFinish)
+				break
+			}
+			else if (i == job_routes.length - 1) {
+				setCurrPoint(currPoint)
+				break
+			}
+		}
+	}, [])
+
+	// useEffect(() => {
+	// 	console.log(job_routes[currPoint])
+	// }, [currPoint])
 
 	const openMap = () => {
-		let lat = 30.663292;
-		let lng = 73.0959501;
+		let lat = job_routes[currPoint].location.lat;
+		let lng = job_routes[currPoint].location.lng;
 		let label = "en";
 		const scheme = Platform.select({
 			ios: `maps://?q=${label}&ll=${lat},${lng}`,
@@ -35,10 +76,48 @@ const JobStart = ({ navigation, route }) => {
 
 	}
 
+	async function handleSwipe() {
+		setLoading(true)
+		try {
+			const res = await JOBS_STATUS({
+				navigation,
+				data: {
+					job_id: id,
+					job_route_id: job_routes[currPoint]._id,
+					route_status: routeDiff(),
+				}
+			})
+			if (!!res && res.code == 200) {
+				setLoading(false)
+				setJobRoutes(res.job.job_routes)
+				if (currPoint == job_routes.length - 1 && res.job.job_routes[currPoint].route_status == "dropped") navigation.navigate(routes.jobFinish, { id })
+				else {
+					if (res.job.job_routes[currPoint].route_status == "picked" || res.job.job_routes[currPoint].route_status == "dropped")
+						setCurrPoint(currPoint + 1)
+				}
+			}
+			else {
+				setLoading(false)
+				showErrorToast({ body: "Something went wrong please try again", title: "Errors" })
+			}
+		}
+
+		catch (e) {
+			setLoading(false)
+			showErrorToast({ body: "Something went wrong please contact support", title: "Errors" })
+		}
+
+	}
+
+	function routeDiff() {
+		if (job_routes[currPoint].route_status == undefined || job_routes[currPoint].route_status == "pending") return "heading_toward"
+		else if (job_routes[currPoint].route_status == "heading_toward") return "reached"
+		else if (job_routes[currPoint].route_status == "reached") return job_routes[currPoint].purpose == "pickup" ? "picked" : "dropped"
+		else if (job_routes[currPoint].route_status == "picked") return "heading_toward"
+	}
+
 	useEffect(() => {
-		setTimeout(() => {
-			setCurrInd((list.length - 1) - currPoint)
-		}, 300)
+
 		Animated.sequence([
 			Animated.timing(opacityEffect, {
 				toValue: 0,
@@ -52,37 +131,6 @@ const JobStart = ({ navigation, route }) => {
 			}),
 		]).start()
 	}, [currPoint])
-
-	const onSelect = ({ key }) => {
-		if (key == "detail") {
-			ref_options.current.closeModal();
-			navigation.navigate(routes.jobsDetail, { item, type: "upcoming" })
-		}
-		else if (key == "prev") {
-			ref_options.current.closeModal();
-			if (currPoint != 0) {
-				setTimeout(() => {
-					setCurrPoint(currPoint - 1)
-				}, 300)
-			}
-		}
-		else if (key == "cancel") {
-			ref_options.current.closeModal()
-			Alert.alert('Job Cancellation', 'Are you sure, you want to cancel this job', [
-				{
-					text: 'Yes',
-					onPress: () => navigation.goBack(),
-				},
-				{
-					text: 'No',
-					onPress: () => null,
-					style: 'cancel',
-				},
-			]);
-		}
-
-		return null;
-	}
 
 	const topView = () => {
 		return (
@@ -114,20 +162,17 @@ const JobStart = ({ navigation, route }) => {
 		return (
 			<View style={{ marginTop: "auto" }}>
 				<SwipeButton
-					railBackgroundColor={list[currInd].type == "normal" ? colors.secondary :
-						list[currInd].type == "pickup" ? colors.pickerPointer :
-							list[currInd].type == "drop" ? colors.dropPointer2 : colors.secondary
+					railBackgroundColor={routeDiff() == "reached" || routeDiff() == "picked" ? colors.pickerPointer :
+						routeDiff() == "dropped" ? colors.dropPointer2 :
+							colors.primary
 					}
 					shouldResetAfterSuccess={true}
 					disableActiveOpacity={true}
-					onSwipeSuccess={() => {
-						if (currPoint == list.length - 1) navigation.navigate(routes.jobFinish)
-						else setCurrPoint(currPoint + 1)
-					}}
+					onSwipeSuccess={handleSwipe}
 					railStyles={{
-						backgroundColor: list[currInd].type == "normal" ? colors.secondary :
-							list[currInd].type == "pickup" ? colors.pickerPointer :
-								list[currInd].type == "drop" ? colors.dropPointer2 : colors.secondary,
+						backgroundColor: routeDiff() == "reached" || routeDiff() == "picked" ? colors.pickerPointer :
+							routeDiff() == "dropped" ? colors.dropPointer2 :
+								colors.primary,
 						borderWidth: 0,
 					}}
 					thumbIconBackgroundColor={colors.lightBG}
@@ -148,11 +193,12 @@ const JobStart = ({ navigation, route }) => {
 						includeFontPadding: false,
 						fontFamily: fonts.bold
 					}}
-					title={
-						list[currInd].type == "heading" ? "Heading toward point  " + list[currInd].point
-							: list[currInd].type == 'pickup' ? "Arrived at pickup  " + list[currInd].point
-								: list[currInd].type == 'start' ? "Heading to dropoff  " + list[currInd].point
-									: "Drop off " + list[currInd].point}
+					title={routeDiff() == "picked" ? "Picked the Passenger"
+						: routeDiff() == "reached" ? `Reached at ${job_routes[currPoint].purpose}`
+							: routeDiff() == "heading_toward" ? `Heading toward the ${job_routes[currPoint].purpose}` :
+								routeDiff() == "dropped" ? "Dropped the Passenger" :
+									""
+					}
 				/>
 			</View>
 		)
@@ -160,12 +206,11 @@ const JobStart = ({ navigation, route }) => {
 	}
 
 	const jobsDetails = () => {
-		const index = currInd;
 		return (
 			<View>
 				<Animated.View style={{ opacity: opacityEffect }}>
-					<Title fontFamily="b">{list[index].title}</Title>
-					<Regular fontFamily="m">{list[index].address}</Regular>
+					<Title fontFamily="b">{job_routes[currPoint].purpose == "pickup" ? "Picking up Passengers" : "Dropping off Passengers"}</Title>
+					<Regular fontFamily="m">{job_routes[currPoint]?.location?.address}</Regular>
 				</Animated.View>
 
 				<Divider height={1} mb={15} mt={10} />
@@ -184,7 +229,7 @@ const JobStart = ({ navigation, route }) => {
 									<Regular style={{ marginLeft: 5 }}>Adult</Regular>
 								</Row>
 								<Animated.View style={{ opacity: opacityEffect }}>
-									<Title fontSize={15} fontFamily='S' >{list[index].passengers.adult}</Title>
+									<Title fontSize={15} fontFamily='S' >{job_routes[currPoint].number_of_adults}</Title>
 								</Animated.View>
 							</Row>
 
@@ -197,7 +242,7 @@ const JobStart = ({ navigation, route }) => {
 									<Regular style={{ marginLeft: 5 }}>Kids</Regular>
 								</Row>
 								<Animated.View style={{ opacity: opacityEffect }}>
-									<Title fontSize={15} fontFamily='S' >{list[index].passengers.kids}</Title>
+									<Title fontSize={15} fontFamily='S' >{job_routes[currPoint].number_of_children}</Title>
 								</Animated.View>
 							</Row>
 						</Flex>
@@ -214,7 +259,7 @@ const JobStart = ({ navigation, route }) => {
 									<Regular style={{ marginLeft: 5 }}>Bags</Regular>
 								</Row>
 								<Animated.View style={{ opacity: opacityEffect }}>
-									<Title fontSize={15} fontFamily='S' >{list[index].luggage.bags}</Title>
+									<Title fontSize={15} fontFamily='S' >{job_routes[currPoint].number_of_handbags}</Title>
 								</Animated.View>
 							</Row>
 							<Row alignItems="center" justifyContent="space-between">
@@ -226,7 +271,7 @@ const JobStart = ({ navigation, route }) => {
 									<Regular style={{ marginLeft: 5 }}>Heavy Bags</Regular>
 								</Row>
 								<Animated.View style={{ opacity: opacityEffect }}>
-									<Title fontSize={15} fontFamily='S' >{list[index].luggage.heavBags}</Title>
+									<Title fontSize={15} fontFamily='S' >{job_routes[currPoint].number_of_big_bags}</Title>
 								</Animated.View>
 							</Row>
 						</Flex>
@@ -241,7 +286,7 @@ const JobStart = ({ navigation, route }) => {
 					<Title>Notes</Title>
 					<Animated.View style={{ opacity: opacityEffect }}>
 						<Description >
-							Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam eu semper libero, vel varius eros. Curabitur eleifend vulputate interdum. Integer accumsan odio in metus porta, eget pretium quam blandit. Donec dapibus a dolor id tristique. Fusce iaculis orci nec nibh porttitor aliquam. Sed eros dolor, ullamcorper et orci a, placerat eleifend felis. Curabitur at viverra dui. Vivamus aliquam ornare nisi, sed elementum dui cursus vitae. Duis sit amet ultricies enim. Nulla faucibus sollicitudin quam, a facilisis ligula posuere a. Donec semper eros sit amet purus aliquam dignissim. Integer at sem metus. Aliquam sit amet augue faucibus, scelerisque lectus volutpat, condimentum turpis.
+							{job_routes[currPoint].note}
 						</Description>
 					</Animated.View>
 				</Animated.View>
@@ -275,10 +320,8 @@ const JobStart = ({ navigation, route }) => {
 			{topView()}
 			{bottoView()}
 
-			<OptionModal
-				onSelect={onSelect}
-				ref={ref_options}
-			/>
+			<MyLoader enable={loading} />
+
 
 		</RootView>
 	)
@@ -296,83 +339,5 @@ const __styles = StyleSheet.create({
 		maxHeight: 430,
 	}
 })
-
-
-const optionList = [
-	{
-		key: "detail",
-		title: "Details",
-		icon: icons.details,
-	},
-	{
-		key: "prev",
-		title: "Previous Point",
-		icon: icons.doubleleft,
-	},
-	{
-		key: "cancel",
-		title: "Cancel Job",
-		icon: icons.cross,
-	}
-]
-
-const list = [
-	{
-		title: "Dropping off Pessengers",
-		type: "drop",
-		point: 2,
-		address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan",
-		passengers: { adult: 3, kids: 3 },
-		luggage: { bags: 2, heavBags: 2 },
-	},
-	{
-		title: "Dropping off Pessengers",
-		type: "heading",
-		point: 2,
-		address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan",
-		passengers: { adult: 3, kids: 3 },
-		luggage: { bags: 2, heavBags: 2 },
-	},
-	{
-		title: "Dropping off Pessengers",
-		type: "drop",
-		point: 1,
-		address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan",
-		passengers: { adult: 2, kids: 2 },
-		luggage: { bags: 5, heavBags: 5 },
-	},
-	{
-		title: "Startings Journary toward drop offs",
-		type: "start",
-		point: 1,
-		address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan",
-		passengers: { adult: 2, kids: 2 },
-		luggage: { bags: 5, heavBags: 5 },
-	},
-	{
-		title: "Picking up Pessengers",
-		type: "pickup",
-		point: 2,
-		address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan",
-		passengers: { adult: 2, kids: 2 },
-		luggage: { bags: 5, heavBags: 5 },
-	},
-	{
-		title: "Picking up Pessengers",
-		type: "heading",
-		point: 2,
-		address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan",
-		passengers: { adult: 2, kids: 2 },
-		luggage: { bags: 5, heavBags: 5 },
-	},
-	{
-		title: "Picking up Pessengers",
-		type: "pickup",
-		point: 1,
-		address: "Saeed Center 1st Floor office no 2, Sahiwal, 57000, Pakistan",
-		passengers: { adult: 3, kids: 3 },
-		luggage: { bags: 2, heavBags: 2 },
-	},
-];
 
 export default JobStart

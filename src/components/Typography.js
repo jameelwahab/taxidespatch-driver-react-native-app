@@ -48,8 +48,7 @@ const Regular = ({
 	return (
 		<Text style={[{ letterSpacing: 0.3, fontSize, fontFamily: type[fontFamily], color, textAlign: align }, underlined ? __styles.underline : underlined, style]}
 			{...props}
-		>{children}</Text>
-	)
+		>{children}</Text>)
 }
 
 
