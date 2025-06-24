@@ -20,6 +20,8 @@ import { routes } from "../../../navigations/routes"
 import { object, string, ref, date } from "yup"
 import { useDispatch, useSelector } from "react-redux"
 import { selectUser, setUser } from "../../../redux/reducers/userSlices"
+import PhoneInput from "../../../components/PhoneInput"
+import getPhoneNumberAnditsCounrtyCode from "../../../functions/getPhoneNumberAnditsCounrtyCode"
 
 const scheme = object().shape({
 	first_name: string().required("Please enter your first name"),
@@ -58,7 +60,7 @@ const EditProfile = ({ navigation }) => {
 						first_name: val.first_name,
 						last_name: val.last_name,
 						gender: val.gender.toLowerCase(),
-						contact_number: val.contact_number,
+						contact_number: val.countryCode + val.contact_number,
 						date_of_birth: val.date_of_birth,
 						address: val.address
 					}
@@ -84,7 +86,14 @@ const EditProfile = ({ navigation }) => {
 
 	useEffect(() => {
 		for (const [key, value] of Object.entries(user)) {
-			setFieldValue(key, value)
+			if (key == 'contact_number') {
+				let { phone, country } = getPhoneNumberAnditsCounrtyCode(value);
+				setFieldValue('contact_number', phone);
+				setFieldValue('countryCode', country?.dial_code);
+			} else {
+				setFieldValue(key, value);
+			}
+
 		}
 	}, [])
 
@@ -167,12 +176,17 @@ const EditProfile = ({ navigation }) => {
 						{errors.date_of_birth}
 					</Regular>
 				}
-				<MyInputs
+
+				<PhoneInput
 					label="Contact Number"
-					placeholder="0101000661"
+					placeholder="Your number"
 					isNumber={true}
 					value={values.contact_number}
 					handleChange={handleChange('contact_number')}
+					onCountryChange={handleChange('countryCode')}
+					defaultCountryCode={values.countryCode}
+					showError={touched.contact_number && errors.contact_number}
+					errorMessage={errors.contact_number}
 				/>
 
 				{(!!errors.contact_number && touched.contact_number) &&
