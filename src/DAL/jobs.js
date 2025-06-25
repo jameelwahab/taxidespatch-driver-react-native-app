@@ -22,5 +22,10 @@ export const COMPLETE_JOBS = ({ data, navigation }) => invokeApi({
 	postData: data,
 })
 
+export const JOB_DETAILS = ({ jobId, navigation }) => invokeApi({
+	path: `api/jobs/detail_job/${jobId}`,
+	method: "GET",
+	navigation,
+})
 
 

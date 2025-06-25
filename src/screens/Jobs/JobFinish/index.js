@@ -16,6 +16,7 @@ import { showErrorToast, showSuccessToast } from "../../../functions/showToast";
 import { UPLOAD_MULTIPLE_IMAGE } from "../../../DAL/upload";
 import { COMPLETE_JOBS } from "../../../DAL";
 import useBackHandler from "../../../functions/useBackHandler";
+import { stopBackgroundLocationTracking } from "../../../functions/watchPosition";
 
 const scheme = object().shape({
 	summary: string(),
@@ -23,7 +24,7 @@ const scheme = object().shape({
 })
 
 const JobFinish = ({ navigation, route }) => {
-	const { id, from } = route.params;
+	const { jobId } = route.params;
 	const [loading, setLoading] = useState(false);
 	const [finishSwipeAnimDuration, setFinishSwipeAnimDuration] = useState(400)
 
@@ -31,17 +32,7 @@ const JobFinish = ({ navigation, route }) => {
 	let forceCompleteCallback = null;
 
 
-	const haneBackPress = () => {
-		if (from == "dashboard") {
-			navigation.navigate(routes.bottomTab, { route: routes.dashboardTab })
-		}
-		else if (from == "jobs") {
-			navigation.navigate(routes.bottomTab, { route: routes.jobs })
-		}
-		return true
-	}
 
-	useBackHandler(haneBackPress)
 
 	const { handleChange, values, handleSubmit, setFieldValue, errors, touched } = useFormik({
 		initialValues: { summary: "", notes: "", imgs: undefined, images: [] },
@@ -65,7 +56,7 @@ const JobFinish = ({ navigation, route }) => {
 				const res = await COMPLETE_JOBS({
 					navigation,
 					data: {
-						job_id: id,
+						job_id: jobId,
 						job_status: "completed",
 						summary: val.summary,
 						images: img_res,
@@ -73,6 +64,7 @@ const JobFinish = ({ navigation, route }) => {
 					}
 				})
 				if (!!res && res.code == 200) {
+					stopBackgroundLocationTracking()
 					setLoading(false)
 					showSuccessToast("Job Completed Successfully")
 					navigation.reset({

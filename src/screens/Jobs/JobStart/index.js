@@ -23,97 +23,105 @@ import {Flex, Row} from '../../../UIComponents/FlexViews';
 import {routes} from '../../../navigations/routes';
 import CircaleIconView from '../../../components/CircleIconView';
 import MyLoader from '../../../components/MyLoading';
-import {JOBS_STATUS} from '../../../DAL';
+import {JOB_DETAILS, JOBS_STATUS} from '../../../DAL';
 import {showErrorToast} from '../../../functions/showToast';
 // import Geolocation from 'react-native-geolocation-service';
 import distanceCalculate from '../../../functions/distanceCalculate';
 import useBackHandler from '../../../functions/useBackHandler';
 import checkLocation from '../../../functions/checkLocation';
-import MapView, {Marker} from 'react-native-maps';
+import MapView, {Circle, Marker} from 'react-native-maps';
 import MapViewDirections from 'react-native-maps-directions';
+import Geolocation from '@react-native-community/geolocation';
+import {useSelector} from 'react-redux';
+import {selectCurrLocation} from '../../../redux/reducers/locationSlice';
+import {startBackgroundLocationTracking} from '../../../functions/watchPosition';
+import {isObject} from 'formik';
+import isArray from '../../../functions/isArray';
+
+let forceResetLastButton = null;
+let forceCompleteCallback = null;
 
 const JobStart = ({navigation, route}) => {
   const mapRef = useRef(null);
-  const {id, from} = route.params;
-  const [job_routes, setJobRoutes] = useState(route.params.job_routes);
+  const {jobId} = route.params;
+  const {currLocation} = useSelector(selectCurrLocation);
+  const [job_routes, setJobRoutes] = useState([]);
 
   const [currPoint, setCurrPoint] = useState(0);
   const opacityEffect = useAnimatedValue(1);
   const [loading, setLoading] = useState(false);
-
+  const [item, setItem] = useState(null);
   const [finishSwipeAnimDuration, setFinishSwipeAnimDuration] = useState(400);
-
-  let forceResetLastButton = null;
-  let forceCompleteCallback = null;
-
-  const [distance, setDistance] = useState(undefined);
-
+  const [loader, setLoader] = useState(false);
   const forceCompleteButtonCallback = useCallback(() => {
     setFinishSwipeAnimDuration(0);
     forceCompleteCallback();
   }, []);
 
-  useEffect(() => {
-    console.log(job_routes[currPoint].location, 'currPoint');
-    if (mapRef.current) {
-      mapRef.current?.animateToRegion(
-        {
-          latitude: job_routes[currPoint].location.lat,
-          longitude: job_routes[currPoint].location.lng,
-        },
-        1000,
-      );
+  const getJobDetails = async () => {
+    setLoader(true);
+    const res = await JOB_DETAILS({jobId, navigation});
+    if (res.code == 200) {
+      setItem(res?.job);
+      setJobRoutes(res?.job?.job_routes);
+      setLoader(false);
+      someCheck();
+      if (
+        isArray(res?.job?.job_routes) &&
+        res?.job?.job_routes[res?.job?.job_routes.length - 1].route_status == 'dropped'
+      ) {
+          navigation.replace(routes.jobFinish, {jobId});
+      }
+  
+      for (let i = res?.job?.job_routes.length - 1; i >= 0; i--) {
+        if (
+          res?.job?.job_routes[i].route_status == 'dropped' ||
+          res?.job?.job_routes[i].route_status == 'picked'
+        ) {
+          setCurrPoint(++i);
+          break;
+        }
+      }
+    } else {
+      setLoader(false);
     }
-  }, [currPoint]);
+  };
+
+  useEffect(() => {
+    getJobDetails();
+  }, []);
+
+  const isReached = () => {
+    if (!isObject(currLocation)) return false;
+    let distance = distanceCalculate(
+      currLocation?.latitude,
+      currLocation?.longitude,
+      job_routes[currPoint].location.lat,
+      job_routes[currPoint].location.lng,
+    );
+    console.log(distance,'distance')
+    if (distance < 200) {
+      return true;
+    }
+    return true;
+  };
+
+  useEffect(() => {
+    startBackgroundLocationTracking(jobId);
+  }, []);
 
   const forceResetButtonCallback = useCallback(() => {
-    forceResetLastButton();
+    forceResetLastButton?.();
     setInterval(() => setFinishSwipeAnimDuration(400), 1000);
   }, []);
 
-  function carLocation() {
-    // Geolocation.watchPosition((postion) => {
-    // 	let d = distanceCalculate(postion.coords.latitude, postion.coords.longitude,
-    // 		job_routes[currPoint].location.lat, job_routes[currPoint].location.lng)
-    // 	setDistance(d)
-    // },
-    // 	(error) => console.log(error.code, error.message),
-    // 	{ accuracy: true, enableHighAccuracy: true, interval: 500 }
-    // )
-  }
+
 
   async function someCheck() {
     const res = await checkLocation();
     if (res == false) forceResetButtonCallback();
   }
 
-  useEffect(() => {
-    someCheck();
-    carLocation();
-    if (job_routes[job_routes.length - 1].route_status == 'dropped')
-      navigation.navigate(routes.jobFinish, {id, from});
-
-    for (let i = job_routes.length - 1; i < 0; i--) {
-      if (
-        job_routes[i].route_status == 'dropped' ||
-        job_routes[i].route_status == 'picked'
-      ) {
-        setCurrPoint(i + 1);
-        break;
-      }
-    }
-  }, []);
-
-  const haneBackPress = () => {
-    if (from == 'dashboard') {
-      navigation.navigate(routes.bottomTab, {route: routes.dashboardTab});
-    } else if (from == 'jobs') {
-      navigation.navigate(routes.bottomTab, {route: routes.jobs});
-    }
-    return true;
-  };
-
-  useBackHandler(haneBackPress);
 
   const openMap = () => {
     let lat = job_routes[currPoint].location.lat;
@@ -145,7 +153,7 @@ const JobStart = ({navigation, route}) => {
       const res = await JOBS_STATUS({
         navigation,
         data: {
-          job_id: id,
+          job_id: jobId,
           job_route_id: job_routes[currPoint]._id,
           route_status: routeDiff(),
         },
@@ -157,7 +165,7 @@ const JobStart = ({navigation, route}) => {
           currPoint == job_routes.length - 1 &&
           res.job.job_routes[currPoint].route_status == 'dropped'
         )
-          navigation.navigate(routes.jobFinish, {id, from});
+          navigation.replace(routes.jobFinish, {jobId});
         else {
           if (
             res.job.job_routes[currPoint].route_status == 'picked' ||
@@ -173,6 +181,7 @@ const JobStart = ({navigation, route}) => {
         });
       }
     } catch (e) {
+      console.log(e, 'error');
       setLoading(false);
       showErrorToast({
         body: 'Something went wrong please contact support',
@@ -213,13 +222,13 @@ const JobStart = ({navigation, route}) => {
   }, [currPoint]);
 
   const topView = () => {
-    console.log(job_routes, currPoint, job_routes[0].location, 'job_routes');
     return (
       <Pressable onPress={() => openMap()} style={{flex: 1}}>
         <Animated.View
           pointerEvents="none"
           style={{marginHorizontal: -10, flex: 1}}>
           <MapView
+            showsUserLocation={true}
             customMapStyle={[
               {
                 featureType: 'poi',
@@ -240,6 +249,16 @@ const JobStart = ({navigation, route}) => {
                 longitude: job_routes[currPoint]?.location?.lng,
               }}
             />
+
+            {/* <Circle
+              center={{
+                latitude: job_routes[currPoint]?.location?.lat,
+                longitude: job_routes[currPoint]?.location?.lng,
+              }}
+              radius={500} // radius in meters
+              strokeColor="rgba(0, 0, 255, 0.25)"
+              fillColor="rgba(0, 0, 255, 0.07)"
+            /> */}
           </MapView>
         </Animated.View>
       </Pressable>
@@ -276,6 +295,7 @@ const JobStart = ({navigation, route}) => {
                 : colors.primary,
             borderWidth: 0,
           }}
+          disabled={routeDiff() == 'reached' && !isReached() ? true : false}
           thumbIconBackgroundColor={colors.lightBG}
           height={50}
           containerStyles={{
@@ -297,7 +317,9 @@ const JobStart = ({navigation, route}) => {
           title={
             routeDiff() == 'picked'
               ? 'Picked the Passenger'
-              : routeDiff() == 'reached'
+              : routeDiff() == 'reached' && !isReached()
+              ? `Please reach at the ${job_routes[currPoint].purpose} Location`
+              : routeDiff() == 'reached' && isReached()
               ? `Reached at ${job_routes[currPoint].purpose}`
               : routeDiff() == 'heading_toward'
               ? `Heading toward the ${job_routes[currPoint].purpose}`
@@ -424,27 +446,28 @@ const JobStart = ({navigation, route}) => {
   return (
     <RootView>
       <MyHeader
-        handleBackPress={() => {
-          if (from == 'dashboard') {
-            navigation.navigate(routes.bottomTab, {route: routes.dashboardTab});
-          } else if (from == 'jobs') {
-            navigation.navigate(routes.bottomTab, {route: routes.jobs});
-          }
-        }}
         rightView={() => (
           <TouchableOpacity
             onPress={() =>
-              navigation.navigate(routes.jobsDetail, {item, type: 'upcoming'})
+              navigation.navigate(routes.jobsDetail, {
+                // item: job_routes[currPoint],
+                type: 'upcoming',
+              })
             }>
             {icons.details(colors.white)}
           </TouchableOpacity>
         )}
-        title="Start Job"
+        // title="Start Job"
       />
-      {topView()}
-      {bottoView()}
-
-      <MyLoader enable={loading} />
+      <View style={{flex: 1}}>
+        {isObject(item) && (
+          <>
+            {topView()}
+            {bottoView()}
+          </>
+        )}
+        <MyLoader enable={loading} />
+      </View>
     </RootView>
   );
 };

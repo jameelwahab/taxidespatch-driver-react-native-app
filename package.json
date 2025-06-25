@@ -26,6 +26,7 @@
     "react": "19.0.0",
     "react-native": "0.79.2",
     "react-native-android-location-enabler": "^2.0.1",
+    "react-native-background-actions": "4.0.1",
     "react-native-calendars": "^1.1312.1",
     "react-native-fast-image": "8.6.3",
     "react-native-geolocation-service": "^5.3.1",
@@ -44,6 +45,8 @@
     "react-native-webview": "^13.15.0",
     "react-redux": "^9.2.0",
     "rn-swipe-button": "^3.0.1",
+    "socket.io": "4.8.1",
+    "socket.io-client": "4.8.1",
     "yup": "^1.6.1"
   },
   "devDependencies": {
