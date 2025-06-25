@@ -87,7 +87,7 @@ const JobDetail = ({navigation, route}) => {
   }, []);
 
   const forceResetButtonCallback = useCallback(() => {
-    forceResetLastButton();
+    forceResetLastButton?.();
     setInterval(() => setFinishSwipeAnimDuration(400), 1000);
   }, []);
 
