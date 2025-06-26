@@ -98,7 +98,7 @@ const OTP = ({ navigation, route }) => {
 						style={[__styles.forgotPasswordView, { marginTop: 5 }]} >
 						{countDown != 0 ?
 							<Regular color={colors.black} fontFamily="b" style={{ letterSpacing: 0.5 }}> {"Resend Code in " + countDown + "s"} </Regular> :
-							<Regular color={colors.black} fontFamily="b" style={{ letterSpacing: 0.5 }}> {"Resend Code"} </Regular>
+							<Regular color={colors.secondary} fontFamily="b" style={{ letterSpacing: 0.5 }}> {"Resend Code"} </Regular>
 						}
 					</TouchableOpacity>
 				</View>
