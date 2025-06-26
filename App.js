@@ -7,8 +7,9 @@ import {Provider} from 'react-redux';
 import {store} from './src/redux';
 import {stopBackgroundLocationTracking} from './src/functions/watchPosition';
 import {useEffect} from 'react';
-import { KeyboardProvider } from "react-native-keyboard-controller";
-
+import {KeyboardProvider} from 'react-native-keyboard-controller';
+import dayjs from 'dayjs';
+import customParseFormat from "dayjs/plugin/customParseFormat";
 
 const toastConfig = {
   success: props => (
@@ -30,8 +31,8 @@ const toastConfig = {
 };
 
 const App = () => {
-  
   useEffect(() => {
+    dayjs.extend(customParseFormat);
     return () => {
       stopBackgroundLocationTracking();
     };

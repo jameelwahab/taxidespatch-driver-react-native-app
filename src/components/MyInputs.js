@@ -2,7 +2,7 @@ import { View, StyleSheet, TextInput, TouchableOpacity, Pressable, Platform } fr
 import React, { useState } from 'react'
 import { colors, fonts, icons } from '../utils'
 import { Flex } from '../UIComponents/FlexViews'
-import { Regular } from './Typography'
+import { Description, Regular } from './Typography'
 
 const MyInputs = ({
 	rightIcon,

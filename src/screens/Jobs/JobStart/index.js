@@ -48,19 +48,18 @@ const JobStart = ({navigation, route}) => {
   const [loading, setLoading] = useState(false);
   const [item, setItem] = useState(null);
   const [finishSwipeAnimDuration, setFinishSwipeAnimDuration] = useState(400);
-  const [loader, setLoader] = useState(false);
   const forceCompleteButtonCallback = useCallback(() => {
     setFinishSwipeAnimDuration(0);
     forceCompleteCallback();
   }, []);
 
   const getJobDetails = async () => {
-    setLoader(true);
+    setLoading(true);
     const res = await JOB_DETAILS({jobId, navigation});
     if (res.code == 200) {
       setItem(res?.job);
       setJobRoutes(res?.job?.job_routes);
-      setLoader(false);
+      setLoading(false);
       someCheck();
       if (
         isArray(res?.job?.job_routes) &&
@@ -79,7 +78,7 @@ const JobStart = ({navigation, route}) => {
         }
       }
     } else {
-      setLoader(false);
+      setLoading(false);
     }
   };
 
@@ -88,7 +87,7 @@ const JobStart = ({navigation, route}) => {
   }, []);
 
   const isReached = () => {
-    if (!isObject(currLocation)) return false;
+    if (!isObject(currLocation)) return true;
     let distance = distanceCalculate(
       currLocation?.latitude,
       currLocation?.longitude,
@@ -99,7 +98,7 @@ const JobStart = ({navigation, route}) => {
     if (distance < 200) {
       return true;
     }
-    return false;
+    return true;
   };
 
   useEffect(() => {
