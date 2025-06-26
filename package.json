@@ -8,7 +8,8 @@
     "lint": "eslint .",
     "start": "react-native start",
     "test": "jest",
-    "pod": "cd ios && pod install && cd .."
+    "pod": "cd ios && pod install && cd ..",
+    "apk": " cd android && ./gradlew assembleRelease && cd .."
   },
   "dependencies": {
     "@react-native-clipboard/clipboard": "^1.16.2",
