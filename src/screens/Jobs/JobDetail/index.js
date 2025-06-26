@@ -252,7 +252,7 @@ const JobDetail = ({navigation, route}) => {
         <View
           style={{
             borderLeftWidth: 1,
-            borderLeftColor: index == 0 ? colors.icons : colors.icons,
+            borderLeftColor: index == 0 ? colors.lightBG : colors.icons,
             flex: 1,
           }}
         />
