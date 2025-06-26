@@ -9,7 +9,7 @@ import {socketUrl} from '../utils';
 import {setSocket} from '../redux/reducers/userSlices';
 
 let watchId = null;
-
+let val = 0;
 const sleep = time => new Promise(resolve => setTimeout(resolve, time));
 
 const connectSocket = (position, jobId) => {
@@ -19,16 +19,24 @@ const connectSocket = (position, jobId) => {
     if (states.socket) {
       socket = states.socket;
     } else {
-      socket = io(socketUrl + '?user_id=' + states?.user?.user?.user_id);
+      let socketUrlWithHandshake =
+        socketUrl + '?user_id=' + states?.user?.user?.user_id;
+      console.log(socketUrlWithHandshake, 'socketUrlWithHandshake');
+      socket = io(socketUrlWithHandshake);
       store.dispatch(setSocket(socket));
     }
-    socket.emit('update_location', {
+
+    let socketEmitObj = {
       location: {
         lat: position.coords.latitude,
         lng: position.coords.longitude,
+        val: val++,
       },
       job_id: jobId,
-    });
+    };
+    val++;
+    console.log(socketEmitObj, 'socketEmitObj');
+    socket.emit('update_location', socketEmitObj);
   } catch (e) {
     console.log(e, 'error');
   }
@@ -94,7 +102,10 @@ export const stopBackgroundLocationTracking = async () => {
     Geolocation.clearWatch(watchId);
     watchId = null;
   }
-  await BackgroundService.stop();
+  const isRunning = BackgroundService.isRunning();
+  if (isRunning) {
+    await BackgroundService.stop();
+  }
 };
 
 const requestLocationPermission = async () => {

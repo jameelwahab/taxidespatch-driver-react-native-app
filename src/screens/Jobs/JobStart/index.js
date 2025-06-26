@@ -25,13 +25,9 @@ import CircaleIconView from '../../../components/CircleIconView';
 import MyLoader from '../../../components/MyLoading';
 import {JOB_DETAILS, JOBS_STATUS} from '../../../DAL';
 import {showErrorToast} from '../../../functions/showToast';
-// import Geolocation from 'react-native-geolocation-service';
 import distanceCalculate from '../../../functions/distanceCalculate';
-import useBackHandler from '../../../functions/useBackHandler';
 import checkLocation from '../../../functions/checkLocation';
-import MapView, {Circle, Marker} from 'react-native-maps';
-import MapViewDirections from 'react-native-maps-directions';
-import Geolocation from '@react-native-community/geolocation';
+import MapView, {Marker} from 'react-native-maps';    
 import {useSelector} from 'react-redux';
 import {selectCurrLocation} from '../../../redux/reducers/locationSlice';
 import {startBackgroundLocationTracking} from '../../../functions/watchPosition';
@@ -99,11 +95,11 @@ const JobStart = ({navigation, route}) => {
       job_routes[currPoint].location.lat,
       job_routes[currPoint].location.lng,
     );
-    console.log(distance,'distance')
+    // console.log(distance,'distance')
     if (distance < 200) {
       return true;
     }
-    return true;
+    return false;
   };
 
   useEffect(() => {

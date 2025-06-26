@@ -1,257 +1,249 @@
-import { View, Text, StyleSheet, Pressable, Image, SafeAreaView, PermissionsAndroid, Platform } from 'react-native'
-import React from 'react'
-import Modal from 'react-native-modal'
-import ImageCropPicker from 'react-native-image-crop-picker'
-import DocumentPicker, { types } from '@react-native-documents/picker'
-import showToast from '../functions/showToast'
-import { fonts, colors, icons } from '../utils';
-import { Regular, Title } from './Typography'
-
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  Image,
+  SafeAreaView,
+  PermissionsAndroid,
+  Platform,
+} from 'react-native';
+import React from 'react';
+import Modal from 'react-native-modal';
+import ImageCropPicker from 'react-native-image-crop-picker';
+import DocumentPicker, {types} from '@react-native-documents/picker';
+import showToast from '../functions/showToast';
+import {fonts, colors, icons} from '../utils';
+import {Regular, Title} from './Typography';
 
 const ImageSelector = ({
-	isVisible = false,
-	onImagePicked,
-	closeModal,
-	mediaType = "photo",
-	cropping = false,
-	removeImage = false,
-	multiple = false,
-	enableDocument = false
+  isVisible = false,
+  onImagePicked,
+  closeModal,
+  mediaType = 'photo',
+  cropping = false,
+  removeImage = false,
+  multiple = false,
+  enableDocument = false,
 }) => {
+  const openCamera = async () => {
+    console.log('openCamera');
+    // closeModal()
+    let granted;
+    if (Platform.OS == 'android') {
+      granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.CAMERA,
+        {
+          title: 'App Camera Permission',
+          message: 'App needs access to your camera ',
+          buttonNeutral: 'Ask Me Later',
+          buttonNegative: 'Cancel',
+          buttonPositive: 'OK',
+        },
+      );
+    } else {
+      granted = true;
+    }
+    console.log('granted');
+    if (granted) {
+      setTimeout(() => {
+        ImageCropPicker.openCamera({
+          width: 600,
+          height: 600,
+          cropping: cropping,
+          mediaType: mediaType,
+          cropperStatusBarColor: colors.background,
+          cropperToolbarColor: colors.background,
+        })
+          .then(image => {
+            onImagePicked(
+              multiple
+                ? [makeImageObject(image)]
+                : makeImageObject(image),
+            );
+            setTimeout(() => closeModal(), 500);
+          })
+          .catch(e => {
+            console.log(e);
+            closeModal();
+            if (e?.code == 'E_NO_CAMERA_PERMISSION') {
+              showToast({body: e.message, title: 'Permission not granted'});
+            }
+          });
+      }, 500);
+    } else {
+      closeModal();
+    }
+  };
 
-	const openCamera = async () => {
-		console.log('openCamera')
-		// closeModal()
-		let granted;
-		if (Platform.OS == 'android') {
-			granted = await PermissionsAndroid.request(
-				PermissionsAndroid.PERMISSIONS.CAMERA,
-				{
-					title: 'App Camera Permission',
-					message: 'App needs access to your camera ',
-					buttonNeutral: 'Ask Me Later',
-					buttonNegative: 'Cancel',
-					buttonPositive: 'OK',
-				},
-			);
-		} else {
-			granted = true;
-		}
-		console.log("granted")
-		if (granted) {
-			setTimeout(() => {
-				ImageCropPicker.openCamera({
-					width: 600,
-					height: 600,
-					cropping: cropping,
-					mediaType: mediaType,
-					cropperStatusBarColor: colors.background,
-					cropperToolbarColor: colors.background,
+  const openGallery = () => {
+    ImageCropPicker.openPicker({
+      width: 600,
+      height: 600,
+      cropping: cropping,
+      mediaType: mediaType,
+      cropperStatusBarColor: colors.background,
+      cropperToolbarColor: colors.background,
+      multiple: multiple,
+      maxFiles: 20,
+    })
+      .then(image => {
+        if (!multiple) {
+          onImagePicked(makeImageObject(image));
+        } else {
+          let images = image.map(x => {
+            return makeImageObject(x);
+          });
+          onImagePicked(images);
+        }
+        setTimeout(() => closeModal(), 500);
+      })
+      .catch(e => {
+        closeModal();
+        if (e.code == 'E_NO_LIBRARY_PERMISSION') {
+          showToast({
+            body: 'Please allow permssion in settings first',
+            title: 'Permission denied',
+          });
+        }
+      });
+  };
 
-				})
-					.then(image => {
-						onImagePicked(multiple ? [image] : makeImageObject(image));
-						setTimeout(() =>
-							closeModal(), 500)
-					})
-					.catch(e => {
-						console.log(e)
-						closeModal()
-						if (e?.code == 'E_NO_CAMERA_PERMISSION') {
-							showToast({ body: e.message, title: 'Permission not granted' });
-						}
-					});
-			}, 500);
-		} else {
-			closeModal()
-		}
-	}
+  const openDocument = async () => {
+    try {
+      let res = await DocumentPicker.pick({
+        allowMultiSelection: multiple,
+        type: [
+          types.csv,
+          types.doc,
+          types.docx,
+          types.xls,
+          types.xlsx,
+          types.images,
+          types.pdf,
+        ],
+      });
+      if (multiple) {
+        onImagePicked(res);
+      } else {
+        onImagePicked(res[0]);
+      }
+    } catch (e) {}
+    setTimeout(() => closeModal(), 500);
+  };
 
-	const openGallery = () => {
+  const makeImageObject = image => {
+    let obj = {
+      uri:
+        Platform.OS == 'ios' && !!image?.sourceURL
+          ? image.sourceURL
+          : image.path,
+      name: !!image.filename
+        ? image.filename
+        : Platform.OS == 'ios' && !!image?.sourceURL
+        ? image.sourceURL.split('/').pop()
+        : image.path.split('/').pop(),
+      type: image.mime,
+      height: image.height,
+      width: image.width,
+    };
+    return obj;
+  };
+  return (
+    <Modal
+      isVisible={isVisible}
+      onBackButtonPress={closeModal}
+      onBackdropPress={isVisible ? closeModal : undefined}
+      useNativeDriverForBackdrop={true}
+      // useNativeDriver={true}
+      hideModalContentWhileAnimating={true}
+      statusBarTranslucent={true}
+      style={{margin: 0}}
+      backdropTransitionOutTiming={0}
+      animationInTiming={300}
+      animationOutTiming={300}>
+      <SafeAreaView style={__modalStyle.root}>
+        <View style={__modalStyle.innerView}>
+          <View style={{flexDirection: 'row', alignItems: 'center'}}>
+            <View style={{flex: 1}}>
+              <Title fontSize={18}>Select Image</Title>
+            </View>
+            <Pressable onPress={closeModal} style={{alignItems: 'center'}}>
+              <View style={__modalStyle.iconView}>{icons.cross()}</View>
+            </Pressable>
+          </View>
+          <View
+            style={{marginTop: 25, flexDirection: 'row', alignItems: 'center'}}>
+            <Pressable onPress={openCamera} style={{alignItems: 'center'}}>
+              <View style={__modalStyle.bigIconView}>{icons.camera()}</View>
+              <Regular type="M">Camera</Regular>
+            </Pressable>
 
-		ImageCropPicker.openPicker({
-			width: 600,
-			height: 600,
-			cropping: cropping,
-			mediaType: mediaType,
-			cropperStatusBarColor: colors.background,
-			cropperToolbarColor: colors.background,
-			multiple: multiple,
-			maxFiles: 20
-		})
-			.then(image => {
-				if (!multiple) {
-					onImagePicked(makeImageObject(image));
-				} else {
-					let images = image.map((x) => {
-						return makeImageObject(x);
-					});
-					onImagePicked(images)
-				}
-				setTimeout(() =>
-					closeModal(),
-					500)
-			})
-			.catch(e => {
-				closeModal()
-				if (e.code == 'E_NO_LIBRARY_PERMISSION') {
-					showToast({
-						body: 'Please allow permssion in settings first',
-						title: 'Permission denied'
-					}
-					);
-				}
-			});
+            <Pressable
+              onPress={openGallery}
+              style={{alignItems: 'center', marginLeft: 30}}>
+              <View style={__modalStyle.bigIconView}>{icons.images()}</View>
+              <Regular type="M">Gallery</Regular>
+            </Pressable>
+            {enableDocument && (
+              <Pressable
+                onPress={openDocument}
+                style={{alignItems: 'center', marginLeft: 30}}>
+                <View style={__modalStyle.bigIconView}>{icons.document()}</View>
+                <Regular type="M">Files</Regular>
+              </Pressable>
+            )}
+            {!!removeImage && (
+              <Pressable
+                onPress={() => onImagePicked(null)}
+                style={{alignItems: 'center', marginLeft: 30}}>
+                <View style={__modalStyle.bigIconView}>
+                  {icons.trashFilled(colors.primary, 20)}
+                </View>
+                <Regular type="M">Remove</Regular>
+              </Pressable>
+            )}
+          </View>
+        </View>
+      </SafeAreaView>
+    </Modal>
+  );
+};
 
-	}
-
-
-
-	const openDocument = async () => {
-		try {
-			let res = await DocumentPicker.pick({
-				allowMultiSelection: multiple,
-				type: [types.csv, types.doc, types.docx, types.xls, types.xlsx, types.images, types.pdf],
-			});
-			if (multiple) {
-				onImagePicked(res)
-			} else {
-				onImagePicked(res[0])
-			}
-		} catch (e) {
-
-		}
-		setTimeout(() =>
-			closeModal(),
-			500)
-	}
-
-	const makeImageObject = (image) => {
-		let obj = {
-			uri:
-				Platform.OS == "ios" && !!image?.sourceURL ?
-					image.sourceURL :
-					image.path,
-			name: !!image.filename ?
-				image.filename :
-				Platform.OS == "ios" && !!image?.sourceURL ?
-					image.sourceURL.split("/").pop() :
-					image.path.split("/").pop(),
-			type: image.mime,
-			height: image.height,
-			width: image.width,
-		}
-		return obj
-	}
-	return (
-		<Modal
-			isVisible={isVisible}
-			onBackButtonPress={closeModal}
-			onBackdropPress={isVisible ? closeModal : undefined}
-			useNativeDriverForBackdrop={true}
-			// useNativeDriver={true}
-			hideModalContentWhileAnimating={true}
-			statusBarTranslucent={true}
-			style={{ margin: 0 }}
-			backdropTransitionOutTiming={0}
-			animationInTiming={300}
-			animationOutTiming={300}
-		>
-			<SafeAreaView style={__modalStyle.root}>
-				<View style={__modalStyle.innerView}>
-					<View style={{ flexDirection: 'row', alignItems: 'center' }}>
-						<View style={{ flex: 1 }}>
-							<Title fontSize={18}  >Select Image</Title>
-						</View>
-						<Pressable
-							onPress={closeModal}
-							style={{ alignItems: 'center' }}>
-							<View
-								style={__modalStyle.iconView}>
-								{icons.cross()}
-							</View>
-						</Pressable>
-					</View>
-					<View
-						style={{ marginTop: 25, flexDirection: 'row', alignItems: 'center' }}>
-						<Pressable onPress={openCamera} style={{ alignItems: 'center' }}>
-							<View style={__modalStyle.bigIconView}>
-								{icons.camera()}
-							</View>
-							<Regular type='M' >Camera</Regular>
-						</Pressable>
-
-						<Pressable
-							onPress={openGallery}
-							style={{ alignItems: 'center', marginLeft: 30 }}>
-							<View style={__modalStyle.bigIconView}>
-								{icons.images()}
-							</View>
-							<Regular type='M'>Gallery</Regular>
-						</Pressable>
-						{enableDocument &&
-							<Pressable
-								onPress={openDocument}
-								style={{ alignItems: 'center', marginLeft: 30 }}>
-								<View style={__modalStyle.bigIconView}>
-									{icons.document()}
-								</View>
-								<Regular type='M'>Files</Regular>
-							</Pressable>}
-						{!!removeImage && (
-							<Pressable
-								onPress={() =>
-									onImagePicked(null)
-								}
-								style={{ alignItems: 'center', marginLeft: 30 }}>
-								<View style={__modalStyle.bigIconView}>
-									{icons.trashFilled(colors.primary, 20)}
-								</View>
-								<Regular type='M'>Remove</Regular>
-							</Pressable>
-						)}
-					</View>
-				</View>
-			</SafeAreaView>
-		</Modal >
-	)
-}
-
-export default ImageSelector
-
+export default ImageSelector;
 
 const __modalStyle = StyleSheet.create({
-	root: {
-		backgroundColor: colors.white,
-		marginTop: "auto",
-		borderTopLeftRadius: 15,
-		borderTopRightRadius: 15,
-	},
-	innerView: {
-		paddingTop: 15,
-		paddingBottom: 10,
-		paddingHorizontal: 15
-	},
-	iconView: {
-		// backgroundColor:  colors.secondary2,
-		height: 30,
-		width: 30,
-		alignItems: 'center',
-		justifyContent: 'center',
-		borderRadius: 25,
-	},
-	bigIconView: {
-		backgroundColor: colors.lightBG,
-		height: 50,
-		width: 50,
-		alignItems: 'center',
-		justifyContent: 'center',
-		borderRadius: 30,
-		marginBottom: 5,
-	},
-	icon: {
-		height: 20,
-		width: 20,
-		tintColor: colors.icon
-	}
-})
+  root: {
+    backgroundColor: colors.white,
+    marginTop: 'auto',
+    borderTopLeftRadius: 15,
+    borderTopRightRadius: 15,
+  },
+  innerView: {
+    paddingTop: 15,
+    paddingBottom: 10,
+    paddingHorizontal: 15,
+  },
+  iconView: {
+    // backgroundColor:  colors.secondary2,
+    height: 30,
+    width: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 25,
+  },
+  bigIconView: {
+    backgroundColor: colors.lightBG,
+    height: 50,
+    width: 50,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 30,
+    marginBottom: 5,
+  },
+  icon: {
+    height: 20,
+    width: 20,
+    tintColor: colors.icon,
+  },
+});
