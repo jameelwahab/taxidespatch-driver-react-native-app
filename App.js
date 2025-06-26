@@ -30,6 +30,7 @@ const toastConfig = {
 };
 
 const App = () => {
+  
   useEffect(() => {
     return () => {
       stopBackgroundLocationTracking();

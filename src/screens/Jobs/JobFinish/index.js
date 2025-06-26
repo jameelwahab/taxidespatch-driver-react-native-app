@@ -175,7 +175,7 @@ const JobFinish = ({navigation, route}) => {
         />
 
         <MyInputs
-          label="Note"
+          label="Remarks"
           value={values.notes}
           placeholder="Please write down about your experience"
           handleChange={handleChange('notes')}
