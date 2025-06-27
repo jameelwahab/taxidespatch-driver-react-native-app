@@ -188,7 +188,7 @@ const JobList = ({ navigation }) => {
 						showsVerticalScrollIndicator={false}
 						onEndReached={loadMore}
 						ListFooterComponent={<FooterLoader isVisible={loading.pagination} />}
-						ListEmptyComponent={!loading && <EmptyView />}
+						ListEmptyComponent={!loading.overall && <EmptyView />}
 						contentContainerStyle={{ paddingHorizontal: 10, paddingBottom: 50 }}
 					/>
 
