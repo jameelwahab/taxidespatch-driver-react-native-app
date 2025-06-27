@@ -16,8 +16,9 @@ const connectSocket = (position, jobId) => {
 	try {
 		let states = store.getState();
 		let socket = null;
-		if (states.socket) {
-			socket = states.socket;
+		console.log(states?.user?.socket,"socket in bg actions")
+		if (!!states?.user?.socket) {
+			socket = states?.user?.socket;
 		} else {
 			let socketUrlWithHandshake =
 				socketUrl + '?user_id=' + states?.user?.user?.user_id;
