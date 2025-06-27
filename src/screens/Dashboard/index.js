@@ -7,13 +7,14 @@ import { Row } from "../../UIComponents/FlexViews"
 import { colors, icons } from "../../utils"
 import CircaleIconView from "../../components/CircleIconView"
 import JobView from "../../MajorComponents/JobView"
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import EmptyView from "../../components/MyEmptyView"
 import numFormatter from "../../functions/clipCount"
 import { DASHBOARD_DATA, DRIVER_DETAIL } from "../../DAL"
 import MyLoader from "../../components/MyLoading"
 import { useDispatch } from "react-redux"
 import { setUser } from "../../redux/reducers/userSlices"
+import { useFocusEffect } from "@react-navigation/native"
 
 const Dashboard = ({ navigation }) => {
 	const [earning, setEarning] = useState(0)
@@ -56,11 +57,13 @@ const Dashboard = ({ navigation }) => {
 		dispatch(setUser({ user: res.driver }))
 	}
 
-	useEffect(() => {
-		setLoading(true)
-		getList()
-		getUser()
-	}, [])
+	useFocusEffect(
+		useCallback(() => {
+			setLoading(true)
+			getList()
+			getUser()
+		}, []),
+	);
 
 
 	const statsView = () => {
