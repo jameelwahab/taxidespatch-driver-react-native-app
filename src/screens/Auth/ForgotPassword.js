@@ -24,13 +24,17 @@ const ForgotPass = ({ navigation }) => {
 		validationSchema: scheme,
 		onSubmit: async ({ email }) => {
 			setLoading(true)
-			const res = await EMAIL_VERIFY({ data: { email } })
-			if (!!res && res.code == 200) {
-				setLoading(false)
-				navigation.navigate(routes.OTP, { email })
+			try {
+				const res = await EMAIL_VERIFY({ data: { email } })
+				if (!!res && res.code == 200) {
+					setLoading(false)
+					navigation.navigate(routes.OTP, { email })
+				}
 			}
-			else {
+			catch (e) {
 				setFieldError("email", "Please enter the registered email address")
+			}
+			finally {
 				setLoading(false)
 			}
 		}

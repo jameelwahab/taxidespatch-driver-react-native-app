@@ -30,11 +30,20 @@ const ResetPass = ({ navigation, route }) => {
 		validationSchema: schema,
 		onSubmit: async (val) => {
 			setLoading(true)
-			const res = await CHANGE_PASSWORD({ data: { ...val, email } })
-			if (!!res && res.code == 200) {
-				navigation.navigate(routes.login)
+			try {
+				const res = await CHANGE_PASSWORD({ data: { ...val, email } })
+				if (!!res && res.code == 200) {
+					navigation.navigate(routes.login)
+				}
+			}
+			catch (e) {
+				console.log(e, "reset password")
+			}
+			finally {
 				setLoading(false)
 			}
+
+
 		}
 	})
 

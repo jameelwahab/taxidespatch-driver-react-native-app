@@ -12,6 +12,7 @@ import { Heading, Regular } from '../../components/Typography'
 import { IconButton, MyButton } from '../../components/Buttons'
 import { CODE_VERIFY, EMAIL_VERIFY } from '../../DAL'
 import { object, string } from "yup"
+import { showErrorToast } from '../../functions/showToast'
 
 const scheme = object().shape({
 	code: string().required("Please Enter the OTP")
@@ -29,14 +30,18 @@ const OTP = ({ navigation, route }) => {
 		onSubmit: async ({ code }) => {
 			if (code.length != 6) return setFieldError("code", "Please Enter all 6 digit of otp")
 			setLoading(true)
-			const res = await CODE_VERIFY({ data: { verification_code: code, email } })
-			if (!!res && res.code == 200) {
-				setLoading(false)
-				navigation.navigate(routes.resetPassword, { email })
+			try {
+				const res = await CODE_VERIFY({ data: { verification_code: code, email } })
+				if (!!res && res.code == 200) {
+					setLoading(false)
+					navigation.navigate(routes.resetPassword, { email })
+				}
 			}
-			else {
-				setLoading(false);
+			catch (e) {
 				setFieldError("code", "Please enter the correct otp digits");
+			}
+			finally {
+				setLoading(false);
 			}
 		}
 	})
@@ -80,11 +85,22 @@ const OTP = ({ navigation, route }) => {
 		const handlePress = async () => {
 			setLoading(true)
 			setFieldError("code", "")
-			const res = await EMAIL_VERIFY({ data: { email } })
-			if (!!res && res.code == 200) {
-				setLoading(false)
-				setCountDown(30)
+
+			try {
+				const res = await EMAIL_VERIFY({ data: { email } })
+				if (!!res && res.code == 200) {
+					setLoading(false)
+					setCountDown(30)
+				}
 			}
+			catch (e) {
+				console.log(e, 'reset otp')
+				showErrorToast({ body: "OTP can't be sent, please try again" })
+			}
+			finally {
+				setLoading(false)
+			}
+
 		}
 
 		return (
