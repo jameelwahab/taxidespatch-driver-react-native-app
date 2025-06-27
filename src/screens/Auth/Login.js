@@ -29,17 +29,23 @@ const Login = ({ navigation }) => {
 		validationSchema: schemeLogin,
 		onSubmit: async (val) => {
 			setLoading(true)
-			const res = await LOGIN({ data: { email: val.email, password: val.password } });
-			if (!!res && res?.code == 200) {
-				setLoading(false)
-				storage.set("token", res.token)
-				// storage.set("user", JSON.stringify(res.user))
-				dispatch(setUserAndToken({ user: res.user, token: res.token }))
-				navigation.navigate(routes.bottomTab)
+			try {
+				const res = await LOGIN({ data: { email: val.email, password: val.password } });
+				if (!!res && res?.code == 200) {
+					setLoading(false)
+					storage.set("token", res.token)
+					dispatch(setUserAndToken({ user: res.user, token: res.token }))
+					navigation.navigate(routes.bottomTab)
+				}
 			}
-			else {
+			catch (e) {
+				console.log(e, "login")
+			}
+			finally {
 				setLoading(false)
 			}
+
+
 		}
 	})
 

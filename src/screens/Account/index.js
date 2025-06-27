@@ -1,5 +1,5 @@
 import { View, TouchableOpacity, Image } from 'react-native'
-import React from 'react'
+import React, { useState } from 'react'
 import RootView from '../../components/RootView'
 import { IMG_URL, colors, icons } from '../../utils'
 import { Heading, Regular, Title } from '../../components/Typography'
@@ -10,15 +10,18 @@ import { storage } from '../../functions/mmkv'
 import { LOGOUT } from '../../DAL'
 import { useSelector } from 'react-redux'
 import { selectUser } from '../../redux/reducers/userSlices'
+import MyLoader from '../../components/MyLoading'
+import FastImage from 'react-native-fast-image'
 
 const Accounts = ({ navigation }) => {
 	const { user } = useSelector(selectUser);
+	const [loading, setLoading] = useState(false);
 
 	const headerView = () => {
 		return (
 			<View style={{ alignItems: "center", justifyContent: "center", marginTop: 15, zIndex: 1 }}>
 				{user.logo != "" ?
-					<Image source={{ uri: IMG_URL + user.image }} style={{ height: 90, width: 90, borderRadius: 100 }} />
+					<FastImage source={{ uri: IMG_URL + user.image }} style={{ height: 90, width: 90, borderRadius: 100 }} />
 					:
 					<View style={{ height: 90, width: 90, borderRadius: 100, backgroundColor: colors.secondary + '50', alignItems: 'center', justifyContent: 'center' }}>
 						<Title fontSize={30}>{user.first_name[0] + user.last_name[0]}</Title>
@@ -61,11 +64,18 @@ const Accounts = ({ navigation }) => {
 		{
 			title: "Logout",
 			icon: icons.logout,
-			action: () =>
+			action: () => {
+				setLoading(true)
 				LOGOUT({}).then(_ => {
+					setLoading(false)
 					storage.getAllKeys().map(el => storage.delete(el))
-					navigation.popTo(routes.login)
+					navigation.reset({
+						index: 0,
+						routes: [{ name: routes.login }],
+					});
+
 				})
+			}
 		}
 	]
 
@@ -109,6 +119,7 @@ const Accounts = ({ navigation }) => {
 			</View>
 			{headerView()}
 			{optionsView()}
+			<MyLoader enable={loading} />
 		</RootView>
 	)
 }

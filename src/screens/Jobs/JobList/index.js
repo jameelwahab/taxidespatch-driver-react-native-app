@@ -11,12 +11,19 @@ import { JOBS_LIST } from '../../../DAL'
 import MyLoader from '../../../components/MyLoading'
 import EmptyView from '../../../components/MyEmptyView'
 import { storage } from '../../../functions/mmkv'
+import FooterLoader from '../../../components/FooterLoader'
 
 const JobList = ({ navigation }) => {
 	const [selectedTab, setSelectedTab] = useState(0)
 	const [list, setlist] = useState([]);
 	const [refreshing, setRefreshing] = useState(false)
-	const [loading, setLoading] = useState(false)
+	const pagination = useRef({ page: 0, canLoadMore: false })
+	const [loading, setLoading] = useState({
+		overall: false,
+		refreshing: false,
+		pagination: false
+	})
+
 	const tabs = [
 		{
 			key: "all",
@@ -44,42 +51,62 @@ const JobList = ({ navigation }) => {
 	const tab_ref = useRef(null)
 
 	const getList = async () => {
+
 		if (list.length == 0)
-			setLoading(true)
-		const res = await JOBS_LIST({
-			data: {
-				search: "",
+			setLoading({ ...loading, overall: true })
+
+		try {
+			const res = await JOBS_LIST({
+				page: pagination.current.page,
+				data: {
+					search: "",
+					job_status: selectedTab == 0 ? undefined : tabs[selectedTab].key,
+				}
+			})
+
+			if (!!res && res.code == 200) {
+				setlist(pagination.current.page == 0 ? res.jobs : [...list, ...res.jobs])
+
+				let length = pagination.current.page == 0 ?
+					res.jobs.length : (list.length + res.jobs.length);
+
+				if (length < res?.count) {
+					pagination.current.page++;
+					pagination.current.canLoadMore = true;
+				} else {
+					pagination.current.canLoadMore = false;
+				}
+
 			}
-		})
 
-		if (!!res && res.code == 200) {
-			setlist(res.jobs)
-			setRefreshing(false)
-			setLoading(false)
-			// storage.set("job_list", JSON.stringify(res.jobs))
-		} else {
-
-			setRefreshing(false)
-			setLoading(false)
 		}
+		catch (e) {
+			console.log(e)
+		}
+		finally {
+			setLoading({ overall: false, refreshing: false, pagination: false })
+		}
+
 
 
 	}
 
 	useEffect(() => {
 		getList();
-	}, [])
+	}, [selectedTab])
+
+	useEffect(() => console.log(list), [])
 
 	const onRefresh = () => {
-		setRefreshing(true)
+		pagination.current.page = 0;
+		pagination.current.canLoadMore = false;
+
+		setLoading({ ...loading, refreshing: true })
 		getList()
 		return null
 	}
 
-	function filterList() {
-		if (selectedTab == 0) return list;
-		return list.filter(el => el.job_status.toLowerCase() == tabs[selectedTab].key)
-	}
+
 
 
 
@@ -109,6 +136,9 @@ const JobList = ({ navigation }) => {
 								animated: true,
 								viewPosition: 0.5
 							})
+							pagination.current.page = 0;
+							pagination.current.canLoadMore = false;
+							setlist([])
 							setSelectedTab(index)
 						}}
 						style={{
@@ -131,6 +161,14 @@ const JobList = ({ navigation }) => {
 		)
 	}
 
+	async function loadMore() {
+		if (pagination.current.canLoadMore && pagination.current.page != 0) {
+			pagination.current.canLoadMore = false;
+			setLoading({ ...loading, pagination: true })
+			getList()
+		}
+	}
+
 	return (
 		<RootView isInBottomTab paddingHorizontal={0} >
 			<MyHeader showDrawer hideBackButton title='Jobs' />
@@ -138,9 +176,9 @@ const JobList = ({ navigation }) => {
 			<Flex flex={1}>
 				<Flex flex={1}>
 					<FlatList
-						data={filterList()}
+						data={list}
 						refreshControl={<MyRefreshingControl
-							refreshing={refreshing}
+							refreshing={loading.refreshing}
 							onRefresh={onRefresh}
 						/>
 						}
@@ -148,14 +186,16 @@ const JobList = ({ navigation }) => {
 							<JobView item={item} index={index} from="jobs" />
 						}
 						showsVerticalScrollIndicator={false}
-						ListEmptyComponent={!loading && <EmptyView />}
+						onEndReached={loadMore}
+						ListFooterComponent={<FooterLoader isVisible={loading.pagination} />}
+						ListEmptyComponent={!loading.overall && <EmptyView />}
 						contentContainerStyle={{ paddingHorizontal: 10, paddingBottom: 50 }}
 					/>
 
 				</Flex>
 			</Flex>
 
-			<MyLoader enable={loading && !refreshing} />
+			<MyLoader enable={loading.overall && !loading.refreshing} />
 		</RootView>
 	)
 }

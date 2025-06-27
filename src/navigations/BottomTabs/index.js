@@ -10,6 +10,7 @@ import Accounts from '../../screens/Account';
 import JobList from '../../screens/Jobs/JobList';
 import { useSelector } from 'react-redux';
 import { selectUser } from '../../redux/reducers/userSlices';
+import FastImage from 'react-native-fast-image';
 
 const BottomTabs = ({ navigation, route }) => {
 
@@ -64,7 +65,7 @@ const BottomTabs = ({ navigation, route }) => {
 							<View style={{ height: 30, width: 30, borderRadius: 15, overflow: "hidden", backgroundColor: colors.white + '90', alignItems: 'center', justifyContent: 'center' }}>
 								<Regular>R</Regular>
 							</View> :
-							<Image source={{ uri: IMG_URL + user?.image }} style={{ height: 30, width: 30, borderRadius: 100 }} />
+							<FastImage source={{ uri: IMG_URL + user?.image }} style={{ height: 30, width: 30, borderRadius: 100 }} />
 						}
 						<View style={{
 							position: "absolute",

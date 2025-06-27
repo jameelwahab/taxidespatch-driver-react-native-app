@@ -1,7 +1,7 @@
 import invokeApi from "../functions/invokeApi";
 
-export const JOBS_LIST = ({ data, navigation }) => invokeApi({
-	path: "api/driver/list_driver_jobs",
+export const JOBS_LIST = ({ data, navigation, page = undefined, limit = 10 }) => invokeApi({
+	path: `api/driver/list_driver_jobs?page=${page}&limit=${limit}`,
 	method: "POST",
 	navigation,
 	postData: { ...data },

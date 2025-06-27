@@ -1,4 +1,4 @@
-import { Text, View, TouchableOpacity, Pressable, useAnimatedValue, Animated, Easing } from "react-native"
+import { Text, View, TouchableOpacity, Pressable, useAnimatedValue, Animated, Easing, ActivityIndicator } from "react-native"
 import { colors, icons } from "../utils"
 import { Regular, Title } from "./Typography"
 import { Row } from "../UIComponents/FlexViews"
@@ -58,9 +58,9 @@ export const MyButton = ({
 			}, style]}
 		>
 			{loading ?
-				<Animated.View style={{ transform: [{ rotate: spin }] }}>
-					{icons.loading(colors.white)}
-				</Animated.View>
+
+				<ActivityIndicator color={colors.white} />
+
 				: !!customView ? customView() :
 					<Title fontSize={fontSize} type={fontType} color={colors.white} style={{
 						letterSpacing

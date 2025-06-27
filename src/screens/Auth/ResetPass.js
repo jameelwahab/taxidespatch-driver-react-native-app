@@ -7,7 +7,7 @@ import { colors, icons } from "../../utils"
 import { IconButton, MyButton } from "../../components/Buttons"
 import MyKeyboardAvoidingView from "../../components/MyKeyboardAvoidingView"
 import { object, string, ref } from "yup"
-import { CHANGE_PASSWORD } from "../../DAL"
+import { CHANGE_PASSWORD, RESET_PASSWORD } from "../../DAL"
 import { routes } from "../../navigations/routes"
 import { useState } from "react"
 
@@ -30,11 +30,20 @@ const ResetPass = ({ navigation, route }) => {
 		validationSchema: schema,
 		onSubmit: async (val) => {
 			setLoading(true)
-			const res = await CHANGE_PASSWORD({ data: { ...val, email } })
-			if (!!res && res.code == 200) {
-				navigation.navigate(routes.login)
+			try {
+				const res = await RESET_PASSWORD({ data: { ...val, email } })
+				if (!!res && res.code == 200) {
+					navigation.navigate(routes.login)
+				}
+			}
+			catch (e) {
+				console.log(e, "reset password")
+			}
+			finally {
 				setLoading(false)
 			}
+
+
 		}
 	})
 

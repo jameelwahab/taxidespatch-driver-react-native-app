@@ -1,26 +1,30 @@
 import MyHeader from '../../../components/MyHeader';
 import RootView from '../../../components/RootView'
 import MyRefreshingControl from '../../../components/MyRefreshingControl'
-import { FlatList, ScrollView, StyleSheet, View } from "react-native"
+import { FlatList, View } from "react-native"
 import { Heading, Regular, Title } from '../../../components/Typography';
 import { colors, icons } from '../../../utils';
 import { Row } from '../../../UIComponents/FlexViews';
 import CircaleIconView from '../../../components/CircleIconView';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import JobView from '../../../MajorComponents/JobView';
 import MyChip from '../../../components/MyChip';
 import { routes } from '../../../navigations/routes';
 import dayjs from "dayjs"
-import { storage } from '../../../functions/mmkv';
 import numFormatter from '../../../functions/clipCount';
 import { EARNING_DETAILS } from '../../../DAL';
 import MyLoader from '../../../components/MyLoading';
+import FooterLoader from '../../../components/FooterLoader';
 
 
 const Earnings = ({ navigation, route }) => {
 	const [list, setList] = useState([])
-	const [loading, setLoading] = useState(false)
-	const [refreshing, setRefreshing] = useState(false)
+	const [loading, setLoading] = useState({
+		overall: false,
+		refreshing: false,
+		pagination: false
+	})
+	const pagination = useRef({ page: 0, canLoadMore: false })
 
 	const [user, setUser] = useState({})
 
@@ -29,40 +33,72 @@ const Earnings = ({ navigation, route }) => {
 		endDate: ""
 	})
 
+	async function loadMore() {
+		if (pagination.current.canLoadMore && pagination.current.page != 0) {
+			pagination.current.canLoadMore = false;
+			setLoading({ ...loading, pagination: true })
+			getEarningDetails()
+		}
+	}
+
 	function filterList() {
 		return list.filter(el => el.job_status == 'completed')
 	}
 
 	async function getEarningDetails() {
-		let data = {}
-		if (!!filters.startDate) {
-			data = {
-				start_date: dayjs(filters.startDate).format("YYYY-MM-DD"),
-				end_date: dayjs(filters.endDate).format("YYYY-MM-DD")
+		try {
+			let data = {}
+			if (!!filters.startDate) {
+				data = {
+					start_date: dayjs(filters.startDate).format("YYYY-MM-DD"),
+					end_date: dayjs(filters.endDate).format("YYYY-MM-DD")
+				}
+
 			}
-
-		}
-
-		const res = await EARNING_DETAILS({
-			navigation,
-			data
-		})
-
-		if (!!res && res.code == 200) {
-			console.log(res.dashboard)
-			setList(res.dashboard.completed_jobs)
-			setUser({
-				total_earning: res.dashboard.total_earning,
-				job_count: res.dashboard.completed_jobs_count
+			const res = await EARNING_DETAILS({
+				navigation,
+				data,
+				page: pagination.current.page
 			})
+
+			if (!!res && res.code == 200) {
+				setUser({
+					total_earning: res.dashboard.total_earning,
+					job_count: res.dashboard.completed_jobs_count
+				})
+
+				setList(pagination.current.page == 0 ?
+					res.dashboard.completed_jobs
+					: [...list, ...res.dashboard.completed_jobs]
+				)
+
+				let length = pagination.current.page == 0 ?
+					res.dashboard.completed_jobs.length : (list.length + res.dashboard.completed_jobs.length);
+
+
+				if (length < res.dashboard.completed_jobs_count) {
+					pagination.current.page++;
+					console.log(pagination.current.page)
+					pagination.current.canLoadMore = true;
+				} else {
+					pagination.current.canLoadMore = false;
+				}
+
+			}
+		}
+		catch (e) {
+			console.log(e)
+		}
+		finally {
+			setLoading({ overall: false, refreshing: false, pagination: false })
 		}
 
-		setLoading(false)
-		setRefreshing(false)
 	}
 
 	useEffect(() => {
-		setLoading(true)
+		pagination.current.page = 0;
+		pagination.current.canLoadMore = false;
+		setLoading({ ...loading, overall: true })
 		getEarningDetails()
 	}, [filters])
 
@@ -76,7 +112,9 @@ const Earnings = ({ navigation, route }) => {
 
 
 	const onRefresh = () => {
-		setRefreshing(true)
+		pagination.current.page = 0;
+		pagination.current.canLoadMore = false;
+		setLoading({ ...loading, refreshing: true })
 		getEarningDetails()
 		return null
 	}
@@ -165,8 +203,10 @@ const Earnings = ({ navigation, route }) => {
 			<FlatList
 				data={[1]}
 				showsVerticalScrollIndicator={false}
+				ListFooterComponent={<FooterLoader isVisible={loading?.pagination} />}
+				onEndReached={loadMore}
 				refreshControl={<MyRefreshingControl
-					refreshing={refreshing}
+					refreshing={loading.refreshing}
 					onRefresh={onRefresh}
 				/>
 				}
@@ -180,7 +220,7 @@ const Earnings = ({ navigation, route }) => {
 				}
 			/>
 
-			<MyLoader enable={loading} />
+			<MyLoader enable={loading.overall && !loading.refreshing} />
 		</RootView>
 	)
 }
