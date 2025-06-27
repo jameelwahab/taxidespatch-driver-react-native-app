@@ -3,7 +3,7 @@ import { routes } from "./routes"
 import BottomTabs from "./BottomTabs"
 import { useEffect, useState } from "react"
 import { hideSplash } from "react-native-splash-view"
-import Login from "../screens/Auth"
+import Login from "../screens/Auth/Login"
 import ForgotPass from "../screens/Auth/ForgotPassword"
 import OTP from "../screens/Auth/OTP"
 import ResetPass from "../screens/Auth/ResetPass"
@@ -48,8 +48,12 @@ const AppStack = () => {
 			<Stack.Screen name={routes.earnings} component={Earnings} />
 			<Stack.Screen name={routes.earningFilter} component={EarningFilter} />
 
-			<Stack.Screen name={routes.jobsDetail} component={JobDetail} />
-			<Stack.Screen name={routes.jobStart} component={JobStart} />
+			<Stack.Screen name={routes.jobsDetail} component={JobDetail}
+				options={{gestureEnabled: false}}
+			/>
+			<Stack.Screen name={routes.jobStart} component={JobStart} 
+			options={{gestureEnabled: false}}
+			/>
 			<Stack.Screen name={routes.jobFinish} component={JobFinish} />
 
 		</Stack.Navigator>

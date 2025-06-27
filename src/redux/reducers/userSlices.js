@@ -3,6 +3,7 @@ import { createSlice } from "@reduxjs/toolkit";
 const initialState = {
 	user: null,
 	token: "",
+	socket: null,
 };
 
 const userSlice = createSlice({
@@ -16,6 +17,9 @@ const userSlice = createSlice({
 			state.user = action.payload.user;
 			state.token = action.payload.token;
 		},
+		setSocket: (state, action) => {
+			state.socket = action.payload;
+		},
 		setToken: (state, action) => {
 			state.token = action.payload.token;
 		},
@@ -25,11 +29,12 @@ const userSlice = createSlice({
 		clearUserAndToken: (state) => {
 			state = {
 				user: null,
-				token: ""
+				token: "",
+				socket: null,
 			};
 		},
 	}
 })
-export const { clearUser, setUserAndToken, setUser, setToken, clearUserAndToken } = userSlice.actions;
+export const { clearUser, setUserAndToken, setUser,setSocket, setToken, clearUserAndToken } = userSlice.actions;
 export const selectUser = (state) => state.user;
 export default userSlice.reducer;

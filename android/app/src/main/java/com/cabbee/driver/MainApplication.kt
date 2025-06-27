@@ -1,4 +1,4 @@
-package com.driver_app
+package com.cabbee.driver
 
 import android.app.Application
 import com.facebook.react.PackageList

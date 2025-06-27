@@ -22,10 +22,20 @@ import { useDispatch, useSelector } from "react-redux"
 import { selectUser, setUser } from "../../../redux/reducers/userSlices"
 import PhoneInput from "../../../components/PhoneInput"
 import getPhoneNumberAnditsCounrtyCode from "../../../functions/getPhoneNumberAnditsCounrtyCode"
+import validatePhoneNumber from "../../../functions/validatePhoneNumber"
 
 const scheme = object().shape({
 	first_name: string().required("Please enter your first name"),
-	contact_number: string().required("Please enter your contact number"),
+	last_name: string().required("Please enter your last name"),
+	gender: string().required("Please select your gender"),
+	contact_number: string().test(
+		'is-valid-phone-number',
+		'Please enter a valid phone number',
+		(value, param) => {
+			if (!value) return false;
+			return validatePhoneNumber(value, param?.parent?.countryCode);
+		},
+	),
 	date_of_birth: date().required("Please add your date of birth"),
 	address: string().required("Please enter your address")
 
@@ -41,12 +51,13 @@ const EditProfile = ({ navigation }) => {
 	const { values, handleChange, setFieldValue, handleSubmit, errors, touched } = useFormik({
 		initialValues: {
 			image: undefined,
-			first_name: "John",
-			last_name: "Smith",
+			first_name: "",
+			last_name: "",
 			gender: "",
-			contact_number: "+44 238923411",
-			date_of_birth: "10/10/10",
-			address: "Saeed center near jail road"
+			countryCode: "",
+			contact_number: "",
+			date_of_birth: "",
+			address: ""
 		},
 		validationSchema: scheme,
 		onSubmit: async (val) => {
@@ -61,7 +72,7 @@ const EditProfile = ({ navigation }) => {
 						last_name: val.last_name,
 						gender: val.gender.toLowerCase(),
 						contact_number: val.countryCode + val.contact_number,
-						date_of_birth: val.date_of_birth,
+						date_of_birth: dayjs(val.date_of_birth).format("YYYY-MM-DD"),
 						address: val.address
 					}
 				})
@@ -86,6 +97,7 @@ const EditProfile = ({ navigation }) => {
 
 	useEffect(() => {
 		for (const [key, value] of Object.entries(user)) {
+			console.log(value,'value')
 			if (key == 'contact_number') {
 				let { phone, country } = getPhoneNumberAnditsCounrtyCode(value);
 				setFieldValue('contact_number', phone);
@@ -137,18 +149,18 @@ const EditProfile = ({ navigation }) => {
 					value={values.first_name}
 					placeholder="John"
 					handleChange={handleChange('first_name')}
+					errorMessage={errors.first_name}
+					showError={touched.first_name && errors.first_name}
 				/>
-				{(!!errors.first_name && touched.first_name) &&
-					<Regular color={colors.tomato}>
-						{errors.first_name}
-					</Regular>
-				}
+			
 				<MyInputs
 					label="Last Name"
 					placeholder="smith"
 					value={values.last_name}
 					handleChange={handleChange('last_name')}
-				/>
+					errorMessage={errors.last_name}
+					showError={touched.last_name && errors.last_name}
+					/>
 
 				{formRatioBtn({
 					title: "Gender",
@@ -167,15 +179,13 @@ const EditProfile = ({ navigation }) => {
 					label="Date of Birth"
 					placeholder="10/10/2025"
 					value={dayjs(values.date_of_birth).format("MMM DD, YYYY")}
-					onPress={() => ref_calender.current.openModal(values.date_of_birth, "date_of_birth")}
+					onPress={() => ref_calender.current.openModal(dayjs(values.date_of_birth).format("DD-MM-YYYY"), "date_of_birth")}
 					rightIcon={() => icons.calendar()}
+					errorMessage={errors.date_of_birth}
+					showError={touched.date_of_birth && errors.date_of_birth}
 				/>
 
-				{(!!errors.date_of_birth && touched.date_of_birth) &&
-					<Regular color={colors.tomato}>
-						{errors.date_of_birth}
-					</Regular>
-				}
+
 
 				<PhoneInput
 					label="Contact Number"
@@ -189,23 +199,17 @@ const EditProfile = ({ navigation }) => {
 					errorMessage={errors.contact_number}
 				/>
 
-				{(!!errors.contact_number && touched.contact_number) &&
-					<Regular color={colors.tomato}>
-						{errors.contact_number}
-					</Regular>
-				}
+			
 				<MyInputs
 					label="Address"
 					placeholder="Some place only you know"
 					value={values.address}
 					handleChange={handleChange('address')}
+					errorMessage={errors.address}
+					showError={touched.address && errors.address}
 				/>
 
-				{(!!errors.address && touched.address) &&
-					<Regular color={colors.tomato}>
-						{errors.address}
-					</Regular>
-				}
+
 			</View>
 		)
 	}
