@@ -1,7 +1,7 @@
 import invokeApi from "../functions/invokeApi";
 
-export const EARNING_DETAILS = ({ navigation, data }) => invokeApi({
-	path: "api/init/driver_earnings",
+export const EARNING_DETAILS = ({ navigation, data, page = undefined, limit = 4 }) => invokeApi({
+	path: `api/init/driver_earnings?page=${page}&limit=${limit}`,
 	method: "POST",
 	navigation,
 	postData: data

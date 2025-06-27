@@ -1,5 +1,5 @@
 import { View, TouchableOpacity, Image } from 'react-native'
-import React from 'react'
+import React, { useState } from 'react'
 import RootView from '../../components/RootView'
 import { IMG_URL, colors, icons } from '../../utils'
 import { Heading, Regular, Title } from '../../components/Typography'
@@ -10,9 +10,11 @@ import { storage } from '../../functions/mmkv'
 import { LOGOUT } from '../../DAL'
 import { useSelector } from 'react-redux'
 import { selectUser } from '../../redux/reducers/userSlices'
+import MyLoader from '../../components/MyLoading'
 
 const Accounts = ({ navigation }) => {
 	const { user } = useSelector(selectUser);
+	const [loading, setLoading] = useState(false);
 
 	const headerView = () => {
 		return (
@@ -61,11 +63,18 @@ const Accounts = ({ navigation }) => {
 		{
 			title: "Logout",
 			icon: icons.logout,
-			action: () =>
+			action: () => {
+				setLoading(true)
 				LOGOUT({}).then(_ => {
+					setLoading(false)
 					storage.getAllKeys().map(el => storage.delete(el))
-					navigation.popTo(routes.login)
+					navigation.reset({
+						index: 0,
+						routes: [{ name: routes.login }],
+					});
+
 				})
+			}
 		}
 	]
 
@@ -109,6 +118,7 @@ const Accounts = ({ navigation }) => {
 			</View>
 			{headerView()}
 			{optionsView()}
+			<MyLoader enable={loading} />
 		</RootView>
 	)
 }
