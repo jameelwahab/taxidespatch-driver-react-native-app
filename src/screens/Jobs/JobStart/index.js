@@ -71,7 +71,8 @@ const JobStart = ({ navigation, route }) => {
 			for (let i = res?.job?.job_routes.length - 1; i >= 0; i--) {
 				if (
 					res?.job?.job_routes[i].route_status == 'dropped' ||
-					res?.job?.job_routes[i].route_status == 'picked'
+					res?.job?.job_routes[i].route_status == 'picked' ||
+					res?.job?.job_routes[i].location.lng == undefined
 				) {
 					setCurrPoint(++i);
 					break;
@@ -162,11 +163,13 @@ const JobStart = ({ navigation, route }) => {
 				)
 					navigation.replace(routes.jobFinish, { jobId });
 				else {
+
 					if (
 						res.job.job_routes[currPoint].route_status == 'picked' ||
 						res.job.job_routes[currPoint].route_status == 'dropped'
 					)
 						setCurrPoint(currPoint + 1);
+
 				}
 			} else {
 				setLoading(false);
@@ -447,6 +450,7 @@ const JobStart = ({ navigation, route }) => {
 							navigation.navigate(routes.jobsDetail, {
 								// item: job_routes[currPoint],
 								type: 'upcoming',
+								jobId,
 							})
 						}>
 						{icons.details(colors.white)}

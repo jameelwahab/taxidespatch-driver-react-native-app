@@ -23,6 +23,7 @@ import { selectUser, setUser } from "../../../redux/reducers/userSlices"
 import PhoneInput from "../../../components/PhoneInput"
 import getPhoneNumberAnditsCounrtyCode from "../../../functions/getPhoneNumberAnditsCounrtyCode"
 import validatePhoneNumber from "../../../functions/validatePhoneNumber"
+import FastImage from "react-native-fast-image"
 
 const scheme = object().shape({
 	first_name: string().required("Please enter your first name"),
@@ -97,7 +98,7 @@ const EditProfile = ({ navigation }) => {
 
 	useEffect(() => {
 		for (const [key, value] of Object.entries(user)) {
-			console.log(value,'value')
+			console.log(value, 'value')
 			if (key == 'contact_number') {
 				let { phone, country } = getPhoneNumberAnditsCounrtyCode(value);
 				setFieldValue('contact_number', phone);
@@ -121,7 +122,7 @@ const EditProfile = ({ navigation }) => {
 					{!!values.image ?
 						<Pressable
 						>
-							<Image source={{ uri: imgCheck() }} style={{ height: 80, width: 80, borderRadius: 100 }} />
+							<FastImage source={{ uri: imgCheck() }} style={{ height: 80, width: 80, borderRadius: 100 }} />
 						</Pressable>
 						:
 						<View style={{ height: 80, width: 80, borderRadius: 100, backgroundColor: colors.secondary + '50', alignItems: 'center', justifyContent: 'center' }}>
@@ -152,7 +153,7 @@ const EditProfile = ({ navigation }) => {
 					errorMessage={errors.first_name}
 					showError={touched.first_name && errors.first_name}
 				/>
-			
+
 				<MyInputs
 					label="Last Name"
 					placeholder="smith"
@@ -160,7 +161,7 @@ const EditProfile = ({ navigation }) => {
 					handleChange={handleChange('last_name')}
 					errorMessage={errors.last_name}
 					showError={touched.last_name && errors.last_name}
-					/>
+				/>
 
 				{formRatioBtn({
 					title: "Gender",
@@ -199,7 +200,7 @@ const EditProfile = ({ navigation }) => {
 					errorMessage={errors.contact_number}
 				/>
 
-			
+
 				<MyInputs
 					label="Address"
 					placeholder="Some place only you know"

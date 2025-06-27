@@ -11,6 +11,7 @@ import { LOGOUT } from '../../DAL'
 import { useSelector } from 'react-redux'
 import { selectUser } from '../../redux/reducers/userSlices'
 import MyLoader from '../../components/MyLoading'
+import FastImage from 'react-native-fast-image'
 
 const Accounts = ({ navigation }) => {
 	const { user } = useSelector(selectUser);
@@ -20,7 +21,7 @@ const Accounts = ({ navigation }) => {
 		return (
 			<View style={{ alignItems: "center", justifyContent: "center", marginTop: 15, zIndex: 1 }}>
 				{user.logo != "" ?
-					<Image source={{ uri: IMG_URL + user.image }} style={{ height: 90, width: 90, borderRadius: 100 }} />
+					<FastImage source={{ uri: IMG_URL + user.image }} style={{ height: 90, width: 90, borderRadius: 100 }} />
 					:
 					<View style={{ height: 90, width: 90, borderRadius: 100, backgroundColor: colors.secondary + '50', alignItems: 'center', justifyContent: 'center' }}>
 						<Title fontSize={30}>{user.first_name[0] + user.last_name[0]}</Title>

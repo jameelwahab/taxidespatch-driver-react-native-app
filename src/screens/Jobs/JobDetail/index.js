@@ -27,6 +27,7 @@ import { isObject } from 'formik';
 
 const JobDetail = ({ navigation, route }) => {
 	const { jobId } = route.params;
+	console.log(jobId)
 	const [item, setItem] = useState(null);
 	const fadeRepeat = useAnimatedValue(0);
 	const iconAnimate = useAnimatedValue(0);
