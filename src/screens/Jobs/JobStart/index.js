@@ -249,16 +249,6 @@ const JobStart = ({ navigation, route }) => {
 								longitude: job_routes[currPoint]?.location?.lng,
 							}}
 						/>
-
-						{/* <Circle
-              center={{
-                latitude: job_routes[currPoint]?.location?.lat,
-                longitude: job_routes[currPoint]?.location?.lng,
-              }}
-              radius={500} // radius in meters
-              strokeColor="rgba(0, 0, 255, 0.25)"
-              fillColor="rgba(0, 0, 255, 0.07)"
-            /> */}
 					</MapView>
 				</Animated.View>
 			</Pressable>
