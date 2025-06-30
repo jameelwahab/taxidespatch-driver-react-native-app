@@ -47,7 +47,9 @@ const JobStart = ({ navigation, route }) => {
 	const opacityEffect = useAnimatedValue(1);
 	const [loading, setLoading] = useState(false);
 	const [item, setItem] = useState(null);
+
 	const [finishSwipeAnimDuration, setFinishSwipeAnimDuration] = useState(400);
+
 	const forceCompleteButtonCallback = useCallback(() => {
 		setFinishSwipeAnimDuration(0);
 		forceCompleteCallback();
@@ -95,11 +97,11 @@ const JobStart = ({ navigation, route }) => {
 			job_routes[currPoint].location.lat,
 			job_routes[currPoint].location.lng,
 		);
-		// console.log(distance,'distance')
-		if (distance < 200) {
+		console.log(distance, 'distance')
+		if (distance < 20) {
 			return true;
 		}
-		return true;
+		return false;
 	};
 
 	useEffect(() => {
