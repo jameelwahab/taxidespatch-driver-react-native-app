@@ -44,7 +44,7 @@ const connectSocket = (position, jobId) => {
 };
 
 const backgroundLocationTask = async ({ interval, jobId }) => {
-	watchId = Geolocation.getCurrentPosition(
+	watchId = Geolocation.watchPosition(
 		position => {
 			connectSocket(position, jobId);
 			store.dispatch(
