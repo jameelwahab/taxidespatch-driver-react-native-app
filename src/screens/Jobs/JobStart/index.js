@@ -38,7 +38,6 @@ let forceResetLastButton = null;
 let forceCompleteCallback = null;
 
 const JobStart = ({ navigation, route }) => {
-	const mapRef = useRef(null);
 	const { jobId } = route.params;
 	const { currLocation } = useSelector(selectCurrLocation);
 	const [job_routes, setJobRoutes] = useState([]);
@@ -49,11 +48,6 @@ const JobStart = ({ navigation, route }) => {
 	const [item, setItem] = useState(null);
 
 	const [finishSwipeAnimDuration, setFinishSwipeAnimDuration] = useState(400);
-
-	const forceCompleteButtonCallback = useCallback(() => {
-		setFinishSwipeAnimDuration(0);
-		forceCompleteCallback();
-	}, []);
 
 	const getJobDetails = async () => {
 		setLoading(true);
@@ -69,7 +63,6 @@ const JobStart = ({ navigation, route }) => {
 			) {
 				navigation.replace(routes.jobFinish, { jobId });
 			}
-
 			for (let i = res?.job?.job_routes.length - 1; i >= 0; i--) {
 				if (
 					res?.job?.job_routes[i].route_status == 'dropped' ||
@@ -90,15 +83,14 @@ const JobStart = ({ navigation, route }) => {
 	}, []);
 
 	const isReached = () => {
-		if (!isObject(currLocation)) return true;
+		if (!isObject(currLocation)) return false;
 		let distance = distanceCalculate(
 			currLocation?.latitude,
 			currLocation?.longitude,
 			job_routes[currPoint].location.lat,
 			job_routes[currPoint].location.lng,
 		);
-		console.log(distance, 'distance')
-		if (distance < 20) {
+		if ((distance) < 100) {
 			return true;
 		}
 		return false;

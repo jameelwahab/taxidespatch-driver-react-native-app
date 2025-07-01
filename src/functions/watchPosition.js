@@ -16,7 +16,7 @@ const connectSocket = (position, jobId) => {
 	try {
 		let states = store.getState();
 		let socket = null;
-		console.log(states?.user?.socket,"socket in bg actions")
+		console.log(states?.user?.socket, "socket in bg actions")
 		if (!!states?.user?.socket) {
 			socket = states?.user?.socket;
 		} else {
