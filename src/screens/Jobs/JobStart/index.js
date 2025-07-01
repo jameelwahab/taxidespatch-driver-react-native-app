@@ -90,7 +90,9 @@ const JobStart = ({ navigation, route }) => {
 			job_routes[currPoint].location.lat,
 			job_routes[currPoint].location.lng,
 		);
-		if ((distance) < 100) {
+
+
+		if (distance < 10) {
 			return true;
 		}
 		return false;

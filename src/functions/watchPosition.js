@@ -44,7 +44,7 @@ const connectSocket = (position, jobId) => {
 };
 
 const backgroundLocationTask = async ({ interval, jobId }) => {
-	watchId = Geolocation.watchPosition(
+	watchId = Geolocation.getCurrentPosition(
 		position => {
 			connectSocket(position, jobId);
 			store.dispatch(
@@ -54,18 +54,15 @@ const backgroundLocationTask = async ({ interval, jobId }) => {
 				}),
 			);
 			console.log('[BG] Location:', position);
-			// 🔥 Dispatch to Redux
-			// store.dispatch(setCurrLocation({latitude, longitude}));
 		},
 		error => {
 			console.error('[BG] Location error:', error);
 		},
 		{
-			enableHighAccuracy: false,
+			enableHighAccuracy: true,
+			interval: 100,
 			distanceFilter: 1,
-			interval,
 			fastestInterval: interval,
-			useSignificantChanges: false,
 			showsBackgroundLocationIndicator: true,
 		},
 	);
@@ -79,6 +76,7 @@ const backgroundLocationTask = async ({ interval, jobId }) => {
 export const startBackgroundLocationTracking = async jobId => {
 	const hasPermission = await checkLocation();
 	if (!hasPermission) return;
+	console.log(hasPermission, "has permission")
 	const isRunning = BackgroundService.isRunning();
 	if (isRunning) {
 		console.log('[INFO] Background service already running.');
