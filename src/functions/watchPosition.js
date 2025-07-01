@@ -61,7 +61,7 @@ const backgroundLocationTask = async ({ interval, jobId }) => {
 			console.error('[BG] Location error:', error);
 		},
 		{
-			enableHighAccuracy: false,
+			enableHighAccuracy: true,
 			distanceFilter: 1,
 			interval,
 			fastestInterval: interval,
