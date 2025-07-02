@@ -83,6 +83,8 @@ const JobStart = ({ navigation, route }) => {
 	}, []);
 
 	const isReached = () => {
+
+		console.log(currLocation, "Position")
 		if (!isObject(currLocation)) return false;
 		let distance = distanceCalculate(
 			currLocation?.latitude,
@@ -91,8 +93,9 @@ const JobStart = ({ navigation, route }) => {
 			job_routes[currPoint].location.lng,
 		);
 
+		console.log(distance, "distance")
 
-		if (distance < 10) {
+		if (distance < 100) {
 			return true;
 		}
 		return false;
