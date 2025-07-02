@@ -83,7 +83,6 @@ const JobStart = ({ navigation, route }) => {
 	}, []);
 
 	const isReached = () => {
-
 		console.log(currLocation, "Position")
 		if (!isObject(currLocation)) return false;
 		let distance = distanceCalculate(

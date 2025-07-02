@@ -76,7 +76,6 @@ const backgroundLocationTask = async ({ interval, jobId }) => {
 export const startBackgroundLocationTracking = async jobId => {
 	const hasPermission = await checkLocation();
 	if (!hasPermission) return;
-	console.log(hasPermission, "has permission")
 	const isRunning = BackgroundService.isRunning();
 	if (isRunning) {
 		console.log('[INFO] Background service already running.');
