@@ -49,13 +49,7 @@ const ChangePass = ({ navigation }) => {
 				if (res?.code == 200) {
 					showSuccessToast('Password changed successfully');
 					setLoading(false);
-					storage.getAllKeys().map(el => storage.delete(el))
-
-					navigation.reset({
-						index: 0,
-						routes: [{ name: routes.login }],
-					});
-
+					navigation.goBack()
 				} else {
 					setLoading(false);
 				}

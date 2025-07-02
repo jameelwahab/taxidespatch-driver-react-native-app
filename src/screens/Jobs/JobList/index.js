@@ -1,5 +1,5 @@
 import { FlatList, Pressable } from 'react-native'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import RootView from '../../../components/RootView'
 import MyHeader from '../../../components/MyHeader'
 import MyRefreshingControl from '../../../components/MyRefreshingControl'
@@ -12,6 +12,7 @@ import MyLoader from '../../../components/MyLoading'
 import EmptyView from '../../../components/MyEmptyView'
 import { storage } from '../../../functions/mmkv'
 import FooterLoader from '../../../components/FooterLoader'
+import { useFocusEffect } from '@react-navigation/native'
 
 const JobList = ({ navigation }) => {
 	const [selectedTab, setSelectedTab] = useState(0)
@@ -95,7 +96,6 @@ const JobList = ({ navigation }) => {
 		getList();
 	}, [selectedTab])
 
-	useEffect(() => console.log(list), [])
 
 	const onRefresh = () => {
 		pagination.current.page = 0;

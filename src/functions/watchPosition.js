@@ -16,7 +16,7 @@ const connectSocket = (position, jobId) => {
 	try {
 		let states = store.getState();
 		let socket = null;
-		console.log(states?.user?.socket,"socket in bg actions")
+		console.log(states?.user?.socket, "socket in bg actions")
 		if (!!states?.user?.socket) {
 			socket = states?.user?.socket;
 		} else {
@@ -54,21 +54,19 @@ const backgroundLocationTask = async ({ interval, jobId }) => {
 				}),
 			);
 			console.log('[BG] Location:', position);
-			// 🔥 Dispatch to Redux
-			// store.dispatch(setCurrLocation({latitude, longitude}));
 		},
 		error => {
 			console.error('[BG] Location error:', error);
 		},
 		{
 			enableHighAccuracy: false,
-			distanceFilter: 1,
 			interval,
+			distanceFilter: 1,
 			fastestInterval: interval,
-			useSignificantChanges: false,
 			showsBackgroundLocationIndicator: true,
 		},
 	);
+
 
 	while (BackgroundService.isRunning()) {
 		await sleep(1000);

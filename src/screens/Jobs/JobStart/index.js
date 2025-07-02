@@ -38,7 +38,6 @@ let forceResetLastButton = null;
 let forceCompleteCallback = null;
 
 const JobStart = ({ navigation, route }) => {
-	const mapRef = useRef(null);
 	const { jobId } = route.params;
 	const { currLocation } = useSelector(selectCurrLocation);
 	const [job_routes, setJobRoutes] = useState([]);
@@ -47,11 +46,8 @@ const JobStart = ({ navigation, route }) => {
 	const opacityEffect = useAnimatedValue(1);
 	const [loading, setLoading] = useState(false);
 	const [item, setItem] = useState(null);
+
 	const [finishSwipeAnimDuration, setFinishSwipeAnimDuration] = useState(400);
-	const forceCompleteButtonCallback = useCallback(() => {
-		setFinishSwipeAnimDuration(0);
-		forceCompleteCallback();
-	}, []);
 
 	const getJobDetails = async () => {
 		setLoading(true);
@@ -67,7 +63,6 @@ const JobStart = ({ navigation, route }) => {
 			) {
 				navigation.replace(routes.jobFinish, { jobId });
 			}
-
 			for (let i = res?.job?.job_routes.length - 1; i >= 0; i--) {
 				if (
 					res?.job?.job_routes[i].route_status == 'dropped' ||
@@ -88,18 +83,21 @@ const JobStart = ({ navigation, route }) => {
 	}, []);
 
 	const isReached = () => {
-		if (!isObject(currLocation)) return true;
+		console.log(currLocation, "Position")
+		if (!isObject(currLocation)) return false;
 		let distance = distanceCalculate(
 			currLocation?.latitude,
 			currLocation?.longitude,
 			job_routes[currPoint].location.lat,
 			job_routes[currPoint].location.lng,
 		);
-		// console.log(distance,'distance')
-		if (distance < 200) {
+
+		console.log(distance, "distance")
+
+		if (distance < 100) {
 			return true;
 		}
-		return true;
+		return false;
 	};
 
 	useEffect(() => {
@@ -247,16 +245,6 @@ const JobStart = ({ navigation, route }) => {
 								longitude: job_routes[currPoint]?.location?.lng,
 							}}
 						/>
-
-						{/* <Circle
-              center={{
-                latitude: job_routes[currPoint]?.location?.lat,
-                longitude: job_routes[currPoint]?.location?.lng,
-              }}
-              radius={500} // radius in meters
-              strokeColor="rgba(0, 0, 255, 0.25)"
-              fillColor="rgba(0, 0, 255, 0.07)"
-            /> */}
 					</MapView>
 				</Animated.View>
 			</Pressable>
