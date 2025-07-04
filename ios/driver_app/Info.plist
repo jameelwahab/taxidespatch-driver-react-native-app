@@ -36,9 +36,9 @@
 		<true/>
 	</dict>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Location access is required for background tracking.</string>
+	<string>CabBee uses your location in the background to continuously track your availability for new ride requests, monitor your progress during a trip, and enhance your safety on the road. This helps us ensure efficient service and accurate earnings.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Location access is required.</string>
+	<string>CabBee uses your location in the background to continuously track your availability for new ride requests, monitor your progress during a trip, and enhance your safety on the road. This helps us ensure efficient service and accurate earnings.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Nunito-Bold.ttf</string>

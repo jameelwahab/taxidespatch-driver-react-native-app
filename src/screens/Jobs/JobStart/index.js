@@ -97,7 +97,7 @@ const JobStart = ({ navigation, route }) => {
 		if (distance < 100) {
 			return true;
 		}
-		return false;
+		return true;
 	};
 
 	useEffect(() => {
@@ -134,8 +134,9 @@ const JobStart = ({ navigation, route }) => {
 	};
 
 	async function handleSwipe() {
+		console.log("onSuccess")
 		const permission = await checkLocation();
-
+		console.log(permission,"onSuccess")
 		if (!permission) {
 			forceResetButtonCallback();
 			return;

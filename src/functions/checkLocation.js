@@ -6,6 +6,26 @@ import {
 import {showErrorToast} from './showToast';
 import Geolocation from '@react-native-community/geolocation';
 
+function checkLocationEnabled() {
+  return new Promise(resolve => {
+    Geolocation.getCurrentPosition(
+      position => {
+        // Success means location is enabled
+        resolve(true);
+      },
+      error => {
+        if (error.code === error.PERMISSION_DENIED) {
+          resolve(false);
+        } else {
+          // Other errors might still mean location is enabled
+          resolve(true);
+        }
+      },
+      {enableHighAccuracy: true, timeout: 2000, maximumAge: 0},
+    );
+  });
+}
+
 export default async function checkLocation() {
   try {
     if (Platform.OS === 'android') {
@@ -47,22 +67,32 @@ export default async function checkLocation() {
         return true;
       }
     } else {
-      return new Promise((resolve, reject) => {
-        Geolocation.requestAuthorization(
-          () => {
-            console.log('iOS Geolocation Authorization Status:', true);
-            resolve(true); // Resolve the promise with the status
-          },
-          error => {
-            console.error('iOS Geolocation Authorization Error:', error);
-            showErrorToast({
-              body: error?.message,
-              title: 'Location is not enabled',
-            });
-            reject(false); // Reject the promise with the error
-          },
-        );
-      });
+      let isiOSPermmissionEnabled = await checkLocationEnabled();
+      if (!isiOSPermmissionEnabled) {
+        return new Promise((resolve, reject) => {
+          console.log('ios 1.2');
+          console.log(Geolocation, 'Geolocation');
+          Geolocation.requestAuthorization(
+            () => {
+              console.log('ios 2');
+              console.log('iOS Geolocation Authorization Status:', true);
+              resolve(true); // Resolve the promise with the status
+            },
+            error => {
+              console.log('ios 3');
+              console.error('iOS Geolocation Authorization Error:', error);
+              showErrorToast({
+                body: error?.message,
+                title: 'Location is not enabled',
+              });
+              reject(false); // Reject the promise with the error
+            },
+          );
+          console.log('ios 4');
+        });
+      } else {
+        return true;
+      }
     }
   } catch (e) {
     console.log(e);
