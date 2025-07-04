@@ -75,8 +75,9 @@ const Login = ({ navigation }) => {
 						<MyInputs
 							label="Email"
 							value={values.email}
+							isEmail={true}
 							handleChange={handleChange('email')}
-							placeholder="Johnsmith@gmail.com"
+							placeholder="Enter your email"
 							style={{ width: "100%" }}
 						/>
 
@@ -89,7 +90,6 @@ const Login = ({ navigation }) => {
 
 						<MyInputs
 							label="Password"
-							placeholder="**********"
 							value={values?.password}
 							handleChange={handleChange("password")}
 							onBlur={handleBlur("password")}
