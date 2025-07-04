@@ -1,6 +1,6 @@
 import BackgroundService from 'react-native-background-actions';
 import Geolocation from '@react-native-community/geolocation';
-import {PermissionsAndroid, Platform, ToastAndroid} from 'react-native';
+import {Platform, ToastAndroid} from 'react-native';
 import {store} from '../redux';
 import {setCurrLocation} from '../redux/reducers/locationSlice';
 import checkLocation from './checkLocation';
@@ -47,10 +47,12 @@ const backgroundLocationTask = async ({interval, jobId}) => {
   watchId = Geolocation.watchPosition(
     position => {
       console.log(position, 'position in bg actions');
+      if(Platform.OS == 'android'){
       ToastAndroid.show(
         'lat:' + position.coords.latitude + ' lng:' + position.coords.longitude,
         ToastAndroid.SHORT,
       );
+    }
       connectSocket(position, jobId);
       store.dispatch(
         setCurrLocation({
@@ -71,11 +73,17 @@ const backgroundLocationTask = async ({interval, jobId}) => {
       // useSignificantChanges: false, // iOS only: disables less frequent tracking
       // showsBackgroundLocationIndicator: true, // iOS: show blue bar in background
 
-      enableHighAccuracy: false,
-      interval:1000,
-      distanceFilter: 1,
-      fastestInterval: 1000,
-      showsBackgroundLocationIndicator: true,
+      enableHighAccuracy: true,
+      distanceFilter: 1, // meters
+      interval: 3000,     // Android only: milliseconds
+      fastestInterval: 1000, // Android only: milliseconds
+      timeout: 15000,     // milliseconds
+      maximumAge: 10000,   // milliseconds
+      useSignificantChanges: false, // iOS only
+      showsBackgroundLocationIndicator: true, // iOS only
+      // Android specific options (consider carefully)
+      forceRequestLocation: true, // Android only
+      showLocationDialog: true,   // Android only
     },
   );
 
@@ -119,21 +127,4 @@ export const stopBackgroundLocationTracking = async () => {
   if (isRunning) {
     await BackgroundService.stop();
   }
-};
-
-const requestLocationPermission = async () => {
-  if (Platform.OS === 'android') {
-    const granted = await PermissionsAndroid.requestMultiple([
-      PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-      PermissionsAndroid.PERMISSIONS.ACCESS_BACKGROUND_LOCATION,
-    ]);
-
-    return (
-      granted['android.permission.ACCESS_FINE_LOCATION'] ===
-        PermissionsAndroid.RESULTS.GRANTED &&
-      granted['android.permission.ACCESS_BACKGROUND_LOCATION'] ===
-        PermissionsAndroid.RESULTS.GRANTED
-    );
-  }
-  return true;
 };

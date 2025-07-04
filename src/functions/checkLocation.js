@@ -4,6 +4,7 @@ import {
   promptForEnableLocationIfNeeded,
 } from 'react-native-android-location-enabler';
 import {showErrorToast} from './showToast';
+import Geolocation from '@react-native-community/geolocation';
 
 export default async function checkLocation() {
   try {
@@ -11,6 +12,10 @@ export default async function checkLocation() {
       const granted = await PermissionsAndroid.request(
         PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
       );
+      // const granted = await PermissionsAndroid.requestMultiple([
+      //   PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+      //   PermissionsAndroid.PERMISSIONS.ACCESS_BACKGROUND_LOCATION,
+      // ]);
       if (granted == PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN) {
         Alert.alert(
           'Allow Location Permission',
@@ -41,9 +46,26 @@ export default async function checkLocation() {
         }
         return true;
       }
+    } else {
+      return new Promise((resolve, reject) => {
+        Geolocation.requestAuthorization(
+          () => {
+            console.log('iOS Geolocation Authorization Status:', true);
+            resolve(true); // Resolve the promise with the status
+          },
+          error => {
+            console.error('iOS Geolocation Authorization Error:', error);
+            showErrorToast({
+              body: error?.message,
+              title: 'Location is not enabled',
+            });
+            reject(false); // Reject the promise with the error
+          },
+        );
+      });
     }
   } catch (e) {
-	console.log(e)
+    console.log(e);
     showErrorToast({
       body: 'Allow location permission from the app settings',
       title: 'Location is not enabled',
