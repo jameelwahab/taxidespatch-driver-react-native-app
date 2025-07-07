@@ -94,10 +94,10 @@ const JobStart = ({ navigation, route }) => {
 
 		console.log(distance, "distance")
 
-		if (distance < 100) {
+		if (distance < 150) {
 			return true;
 		}
-		return true;
+		return false;
 	};
 
 	const showdistance= ()=>{

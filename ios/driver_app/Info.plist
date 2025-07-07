@@ -39,12 +39,8 @@
 	<string>CabBee uses your location in the background to continuously track your availability for new ride requests, monitor your progress during a trip, and enhance your safety on the road. This helps us ensure efficient service and accurate earnings.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>CabBee uses your location in the background to continuously track your availability for new ride requests, monitor your progress during a trip, and enhance your safety on the road. This helps us ensure efficient service and accurate earnings.</string>
-  <key>NSMotionUsageDescription</key>
-  <string>Cabbee uses motion data to improve location accuracy and detect driving behavior.</string>
-  <key>BGTaskSchedulerPermittedIdentifiers</key>
-  <array>
-      <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
-  </array>
+	<key>NSMotionUsageDescription</key>
+	<string>Cabbee uses motion data to improve location accuracy and detect driving behavior.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Nunito-Bold.ttf</string>
@@ -80,6 +76,7 @@
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>
+		<string>processing</string>
 	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>

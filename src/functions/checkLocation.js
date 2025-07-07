@@ -68,7 +68,7 @@ export default async function checkLocation() {
       }
     } else {
 
-      const status = await Geolocation.requestAuthorization('whenInUse');
+      const status = await Geolocation.requestAuthorization("always");
       switch (status) {
         case 'granted':
           return true;
