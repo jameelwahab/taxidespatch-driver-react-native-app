@@ -9,7 +9,7 @@ import { socketUrl } from '../utils';
 import { setSocket } from '../redux/reducers/userSlices';
 
 let watchId = null;
-let val = 0;
+// let val = 0;
 const sleep = time => new Promise(resolve => setTimeout(resolve, time));
 
 const connectSocket = (position, jobId) => {
@@ -28,7 +28,7 @@ const connectSocket = (position, jobId) => {
       location: {
         lat: position.coords.latitude,
         lng: position.coords.longitude,
-        val: val++,
+        // val: val++,
       },
       job_id: jobId,
     };
@@ -66,14 +66,14 @@ const backgroundLocationTask = async ({ interval, jobId }) => {
     },
     {
       enableHighAccuracy: true,
-      distanceFilter: 1,
-      interval: 3000,
-      fastestInterval: 1000,
-      timeout: 15000,
-      maximumAge: 10000,
+      distanceFilter: 15,
+      interval: 5000,
+      fastestInterval: 2000,
+      timeout: 20000,
+      maximumAge: 5000,
       forceRequestLocation: true,
       showLocationDialog: true,
-showsBackgroundLocationIndicator:true
+      showsBackgroundLocationIndicator:true
     },
   );
 
@@ -97,8 +97,8 @@ export const startBackgroundLocationTracking = async jobId => {
 
   await BackgroundService.start(backgroundLocationTask, {
     taskName: 'LocationTracking',
-    taskTitle: 'Tracking your location',
-    taskDesc: 'Running in background',
+    taskTitle: 'Driver Mode Active',
+    taskDesc: 'Tracking your location',
     taskIcon: {
       name: 'ic_launcher',
       type: 'mipmap',

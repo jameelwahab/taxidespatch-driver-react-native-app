@@ -2,7 +2,7 @@ import { Description, Heading, Title } from "../../components/Typography"
 import RootView from "../../components/RootView"
 import MyHeader from "../../components/MyHeader"
 import MyRefreshingControl from "../../components/MyRefreshingControl"
-import { FlatList, View } from "react-native"
+import { FlatList, PermissionsAndroid, Platform, View } from "react-native"
 import { Row } from "../../UIComponents/FlexViews"
 import { colors, icons } from "../../utils"
 import CircaleIconView from "../../components/CircleIconView"
@@ -64,6 +64,23 @@ const Dashboard = ({ navigation }) => {
 			getUser()
 		}, []),
 	);
+
+	useEffect(()=>{
+		(async()=>{
+			if (Platform.OS == "android" && Platform.Version >= 33) {
+      try {
+        const granted = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+        if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+
+        } else {
+
+        }
+      } catch (err) {
+        console.warn(err);
+      }
+    }
+		})()
+	},[])
 
 
 	const statsView = () => {

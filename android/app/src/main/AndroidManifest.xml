@@ -10,6 +10,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+ <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+
       <!-- <uses-permission android:name="android.permission.ACCESS_MOCK_LOCATION" /> -->
 
     <application
@@ -35,9 +37,13 @@
         </intent-filter>
       </activity>
       <meta-data android:name="com.google.android.geo.API_KEY" android:value="AIzaSyCJG3tp-0y5oyqQfbarGQlW1GCVW6nM3Sw"/>
-       <service 
+        <service
+        android:name="com.asterinet.react.bgactions.RNBackgroundActionsTask"
+        android:enabled="true"
+        android:foregroundServiceType="dataSync" /> 
+       <!-- <service 
           android:name="com.asterinet.react.bgactions.RNBackgroundActionsTask"
           android:foregroundServiceType="dataSync"
-        />
+        /> -->
     </application>
 </manifest>
