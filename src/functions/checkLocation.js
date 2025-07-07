@@ -1,10 +1,12 @@
-import {Alert, Linking, PermissionsAndroid, Platform} from 'react-native';
+import { Alert, Linking, PermissionsAndroid, Platform } from 'react-native';
 import {
   isLocationEnabled,
   promptForEnableLocationIfNeeded,
 } from 'react-native-android-location-enabler';
-import {showErrorToast} from './showToast';
-import Geolocation from '@react-native-community/geolocation';
+import { showErrorToast } from './showToast';
+import Geolocation from 'react-native-geolocation-service';
+import debounce from './debounce';
+
 
 function checkLocationEnabled() {
   return new Promise(resolve => {
@@ -21,7 +23,7 @@ function checkLocationEnabled() {
           resolve(true);
         }
       },
-      {enableHighAccuracy: true, timeout: 2000, maximumAge: 0},
+      { enableHighAccuracy: true, timeout: 2000, maximumAge: 0 },
     );
   });
 }
@@ -29,13 +31,11 @@ function checkLocationEnabled() {
 export default async function checkLocation() {
   try {
     if (Platform.OS === 'android') {
+
       const granted = await PermissionsAndroid.request(
         PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
       );
-      // const granted = await PermissionsAndroid.requestMultiple([
-      //   PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-      //   PermissionsAndroid.PERMISSIONS.ACCESS_BACKGROUND_LOCATION,
-      // ]);
+
       if (granted == PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN) {
         Alert.alert(
           'Allow Location Permission',
@@ -67,31 +67,44 @@ export default async function checkLocation() {
         return true;
       }
     } else {
-      let isiOSPermmissionEnabled = await checkLocationEnabled();
-      if (!isiOSPermmissionEnabled) {
-        return new Promise((resolve, reject) => {
-          console.log('ios 1.2');
-          console.log(Geolocation, 'Geolocation');
-          Geolocation.requestAuthorization(
-            () => {
-              console.log('ios 2');
-              console.log('iOS Geolocation Authorization Status:', true);
-              resolve(true); // Resolve the promise with the status
-            },
-            error => {
-              console.log('ios 3');
-              console.error('iOS Geolocation Authorization Error:', error);
-              showErrorToast({
-                body: error?.message,
-                title: 'Location is not enabled',
-              });
-              reject(false); // Reject the promise with the error
-            },
-          );
-          console.log('ios 4');
-        });
-      } else {
-        return true;
+
+      const status = await Geolocation.requestAuthorization('whenInUse');
+      switch (status) {
+        case 'granted':
+          return true;
+
+        case 'denied':
+          debounce(() => {
+            Alert.alert(
+              'Permission Denied',
+              'Location permission is denied. Open settings to allow access?',
+              [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                  text: 'Open Settings',
+                  onPress: () => Linking.openURL('app-settings:')
+                }
+              ]
+            );
+          }, 500)
+          return false;
+
+        case 'disabled':
+          showErrorToast({
+            body: 'Location services are disabled. Please enable them in settings.',
+            title: 'Location Disabled',
+          });
+          return false;
+
+        case 'restricted':
+          showErrorToast({
+            body: 'Location permission is restricted and cannot be granted.',
+            title: 'Permission Restricted',
+          });
+          return false;
+
+        default:
+          return false;
       }
     }
   } catch (e) {

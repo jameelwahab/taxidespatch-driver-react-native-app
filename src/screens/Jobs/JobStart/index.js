@@ -100,6 +100,18 @@ const JobStart = ({ navigation, route }) => {
 		return true;
 	};
 
+	const showdistance= ()=>{
+		if (!isObject(currLocation)) return "";
+			let distance = distanceCalculate(
+			currLocation?.latitude,
+			currLocation?.longitude,
+			job_routes[currPoint].location.lat,
+			job_routes[currPoint].location.lng,
+		);
+
+		return `distance to location: ${distance}`
+
+	}
 	useEffect(() => {
 		startBackgroundLocationTracking(jobId);
 	}, []);
@@ -322,6 +334,7 @@ const JobStart = ({ navigation, route }) => {
 	const jobsDetails = () => {
 		return (
 			<View>
+				<Regular>{showdistance()}</Regular>
 				<Animated.View style={{ opacity: opacityEffect }}>
 					<Title fontFamily="b">
 						{job_routes[currPoint].purpose == 'pickup'
