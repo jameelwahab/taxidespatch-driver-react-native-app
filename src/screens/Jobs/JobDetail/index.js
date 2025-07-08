@@ -110,12 +110,14 @@ const JobDetail = ({ navigation, route }) => {
 				job_status: 'live',
 			},
 		});
+		console.log(res,"res")
 		if (!!res && res.code == 200) {
 			setReset(true);
 			navigation.replace(routes.jobStart, { jobId: item._id });
 			setTimeout(() => forceResetButtonCallback(), 500);
 		} else {
-			showErrorToast({ body: 'Error', title: 'Please contact support' });
+			setReset(true);
+			showErrorToast({ body: res?.message, title: 'Error' });
 		}
 	}
 

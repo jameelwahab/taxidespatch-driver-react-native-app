@@ -35,12 +35,16 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>$(PRODUCT_NAME) would like access to your photo gallery to upload photos and set profile picture</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Cabi uses your location in the background to continuously track your availability for new ride requests, monitor your progress during a trip, and enhance your safety on the road. This helps us ensure efficient service and accurate earnings.</string>
+	<string>$(PRODUCT_NAME) uses your location in the background to continuously track your availability for new ride requests, monitor your progress during a trip, and enhance your safety on the road. This helps us ensure efficient service and accurate earnings.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Cabi uses your location in the background to continuously track your availability for new ride requests, monitor your progress during a trip, and enhance your safety on the road. This helps us ensure efficient service and accurate earnings.</string>
+	<string>$(PRODUCT_NAME) uses your location in the background to continuously track your availability for new ride requests, monitor your progress during a trip, and enhance your safety on the road. This helps us ensure efficient service and accurate earnings.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>Cabi uses motion data to improve location accuracy and detect driving behavior.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>$(PRODUCT_NAME) would like access to your photo gallery to upload photos and set profile picture</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Nunito-Bold.ttf</string>
