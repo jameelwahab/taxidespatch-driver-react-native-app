@@ -53,7 +53,11 @@ const Login = ({ navigation }) => {
 		const token = storage.getString("token")
 		if (!!token && token != "") {
 			dispatch(setToken({ token }))
-			navigation.navigate(routes.bottomTab)
+			navigation.reset({
+				index: 0,
+				routes: [{ name: routes.bottomTab }],
+			})
+			// navigation.navigate(routes.bottomTab)
 		}
 	}, [])
 

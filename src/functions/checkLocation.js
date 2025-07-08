@@ -64,6 +64,12 @@ export default async function checkLocation() {
           const res = await promptForEnableLocationIfNeeded();
           return !!res;
         }
+        // else{
+//   let is=         await PermissionsAndroid.request(
+// PermissionsAndroid.PERMISSIONS.ACCESS_BACKGROUND_LOCATION,
+// );
+//         }
+        // console.log(is,"issis")
         return true;
       }
     } else {
