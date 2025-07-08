@@ -9,8 +9,9 @@
     "start": "react-native start",
     "test": "jest",
     "pod": "cd ios && pod install --repo-update && cd ..",
+    "abb": " cd android && ./gradlew bundleRelease && cd ..",
     "apk": " cd android && ./gradlew assembleRelease && cd ..",
-    "uni": "adb uninstall com.cabbee.driver"
+    "uni": "adb uninstall com.cabi.driver"
   },
   "dependencies": {
     "@react-native-clipboard/clipboard": "^1.16.2",

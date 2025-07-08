@@ -2,24 +2,18 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CLIENT_ID</key>
-	<string>536830940704-6l060b9l9nvpm4jjvn2qa5o5hp83eu69.apps.googleusercontent.com</string>
-	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.536830940704-6l060b9l9nvpm4jjvn2qa5o5hp83eu69</string>
-	<key>ANDROID_CLIENT_ID</key>
-	<string>536830940704-6kvk3s31cfme424u01r7qdt1fen9rvtf.apps.googleusercontent.com</string>
 	<key>API_KEY</key>
-	<string>AIzaSyCYLSA8DiAchmv6k2stbosC_Iam3Detvao</string>
+	<string>AIzaSyBkJqaA7JgRjnMdWdBJgslF2JolU106324</string>
 	<key>GCM_SENDER_ID</key>
-	<string>536830940704</string>
+	<string>458821968182</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>org.reactjs.native.example.driver-app</string>
+	<string>com.cabi.driver</string>
 	<key>PROJECT_ID</key>
-	<string>metalogixraza</string>
+	<string>cabi-663c8</string>
 	<key>STORAGE_BUCKET</key>
-	<string>metalogixraza.firebasestorage.app</string>
+	<string>cabi-663c8.firebasestorage.app</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -31,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:536830940704:ios:6ae1b85485fcd45cbe8e45</string>
+	<string>1:458821968182:ios:2e07a0daad6386c48f9397</string>
 </dict>
 </plist>

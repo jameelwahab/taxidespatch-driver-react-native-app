@@ -6,6 +6,7 @@ import {
 import { showErrorToast } from './showToast';
 import Geolocation from 'react-native-geolocation-service';
 import debounce from './debounce';
+import { showAlertAsync } from './showAsyncAlert';
 
 
 function checkLocationEnabled() {
@@ -64,13 +65,37 @@ export default async function checkLocation() {
           const res = await promptForEnableLocationIfNeeded();
           return !!res;
         }
-        // else{
-//   let is=         await PermissionsAndroid.request(
-// PermissionsAndroid.PERMISSIONS.ACCESS_BACKGROUND_LOCATION,
-// );
-//         }
-        // console.log(is,"issis")
-        return true;
+        else {
+          if (Platform.Version >= 29) {
+
+            const backgroundRequestResult = await PermissionsAndroid.request(
+              PermissionsAndroid.PERMISSIONS.ACCESS_BACKGROUND_LOCATION,
+              {
+                title: 'Always On Location for Cabi',
+                message: 'Select "Allow all the time" to enable location updates in the background',
+                buttonNeutral: 'Not Now',
+                buttonNegative: 'No Thanks',
+                buttonPositive: 'Grant Access',
+              }
+            );
+            console.log(backgroundRequestResult, "backgroundRequestResult")
+
+            if (backgroundRequestResult == PermissionsAndroid.RESULTS.GRANTED) {
+              return true;
+            } else {
+              Alert.alert(
+                'Location Permission Required',
+                'Select "Allow all the time" to enable location updates in the background',
+                [{
+                  text: 'Open Settings',
+                  onPress: () => Linking.openSettings(),
+                }])
+              return false
+            }
+          } else {
+            return true;
+          }
+        }
       }
     } else {
 

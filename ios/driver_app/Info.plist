@@ -9,7 +9,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>CabBee Driver</string>
+	<string>Cabi Driver</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -36,11 +36,11 @@
 		<true/>
 	</dict>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>CabBee uses your location in the background to continuously track your availability for new ride requests, monitor your progress during a trip, and enhance your safety on the road. This helps us ensure efficient service and accurate earnings.</string>
+	<string>Cabi uses your location in the background to continuously track your availability for new ride requests, monitor your progress during a trip, and enhance your safety on the road. This helps us ensure efficient service and accurate earnings.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>CabBee uses your location in the background to continuously track your availability for new ride requests, monitor your progress during a trip, and enhance your safety on the road. This helps us ensure efficient service and accurate earnings.</string>
+	<string>Cabi uses your location in the background to continuously track your availability for new ride requests, monitor your progress during a trip, and enhance your safety on the road. This helps us ensure efficient service and accurate earnings.</string>
 	<key>NSMotionUsageDescription</key>
-	<string>Cabbee uses motion data to improve location accuracy and detect driving behavior.</string>
+	<string>Cabi uses motion data to improve location accuracy and detect driving behavior.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Nunito-Bold.ttf</string>

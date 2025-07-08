@@ -1,69 +1,45 @@
 {
   "project_info": {
-    "project_number": "536830940704",
-    "project_id": "metalogixraza",
-    "storage_bucket": "metalogixraza.firebasestorage.app"
+    "project_number": "458821968182",
+    "project_id": "cabi-663c8",
+    "storage_bucket": "cabi-663c8.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:536830940704:android:6674757078c9b873be8e45",
+        "mobilesdk_app_id": "1:458821968182:android:34d287a12d92a5be8f9397",
         "android_client_info": {
-          "package_name": "com.cabbee.app"
+          "package_name": "com.cabi.app"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCQWNkoBkKa0JiyBCdfQqQ9pym3o4qczj8"
+          "current_key": "AIzaSyDh1Mo9DMKnMbLQDxrG1te-npP4K4ywcEY"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "536830940704-k8tj3b7gkdhrvhoa24dj5bklip1oo0re.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "536830940704-ek7mjnvoihoo94kaj8ojoc7f8oag99fa.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "org.reactjs.native.example.AuthApp"
-              }
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     },
     {
       "client_info": {
-        "mobilesdk_app_id": "1:536830940704:android:d8dd8b6c4c2e66c0be8e45",
+        "mobilesdk_app_id": "1:458821968182:android:39b5a8d0bb4d1eb08f9397",
         "android_client_info": {
-          "package_name": "com.cabbee.driver"
+          "package_name": "com.cabi.driver"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCQWNkoBkKa0JiyBCdfQqQ9pym3o4qczj8"
+          "current_key": "AIzaSyDh1Mo9DMKnMbLQDxrG1te-npP4K4ywcEY"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "536830940704-k8tj3b7gkdhrvhoa24dj5bklip1oo0re.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "536830940704-ek7mjnvoihoo94kaj8ojoc7f8oag99fa.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "org.reactjs.native.example.AuthApp"
-              }
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }

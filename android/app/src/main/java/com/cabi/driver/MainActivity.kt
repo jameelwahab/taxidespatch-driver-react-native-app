@@ -1,4 +1,4 @@
-package com.cabbee.driver
+package com.cabi.driver
 
 import android.os.Bundle;
 import com.facebook.react.ReactActivity

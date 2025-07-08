@@ -47,12 +47,12 @@ const backgroundLocationTask = async ({ interval, jobId }) => {
     position => {
       console.log(position, '[BG] position');
 
-      if (Platform.OS === 'android') {
-        ToastAndroid.show(
-          `lat: ${position.coords.latitude}, lng: ${position.coords.longitude}`,
-          ToastAndroid.SHORT
-        );
-      }
+      // if (Platform.OS === 'android') {
+      //   ToastAndroid.show(
+      //     `lat: ${position.coords.latitude}, lng: ${position.coords.longitude}`,
+      //     ToastAndroid.SHORT
+      //   );
+      // }
 
       connectSocket(position, jobId);
 
