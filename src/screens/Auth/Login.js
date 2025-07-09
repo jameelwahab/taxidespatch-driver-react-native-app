@@ -1,6 +1,6 @@
-import { View, StyleSheet, TouchableOpacity } from "react-native"
+import { View, StyleSheet, TouchableOpacity, Image } from "react-native"
 import RootView from "../../components/RootView"
-import { Heading, Regular } from "../../components/Typography"
+import { Heading, Regular, Title } from "../../components/Typography"
 import { Formik, useFormik } from "formik"
 import MyInputs from "../../components/MyInputs"
 import { colors } from "../../utils"
@@ -12,8 +12,9 @@ import { object, string } from "yup"
 import { useEffect, useState } from "react"
 import { LOGIN } from "../../DAL"
 import { storage } from "../../functions/mmkv"
-import { useDispatch } from "react-redux"
+import { useDispatch, useSelector } from "react-redux"
 import { setToken, setUserAndToken } from "../../redux/reducers/userSlices"
+import { selectSettings } from "../../redux/reducers/settingSlice"
 
 let schemeLogin = object().shape({
 	email: string().email("Please type the correct email").required("Please enter your email"),
@@ -21,6 +22,8 @@ let schemeLogin = object().shape({
 })
 
 const Login = ({ navigation }) => {
+	const { privacyURL, termsURL } = useSelector(selectSettings);
+	console.log( privacyURL, termsURL )
 	const [loading, setLoading] = useState(false)
 	const dispatch = useDispatch()
 
@@ -63,13 +66,16 @@ const Login = ({ navigation }) => {
 
 
 	return (
-		<RootView >
+		<RootView backgroundColor={colors.lightBG} statusColor={colors.lightBG} barStyle="dark-content" >
 			<MyKeyboardAvoidingView>
 				<View style={__styles.container}>
 
-					<View style={{ alignItems: 'center', paddingTop: "25%" }}>
-						<Heading fontSize={25} >
-							Welcome To Driver App
+					<View style={{ alignItems: 'center', paddingTop: "10%" }}>
+						<Image source={require("../../assets/icons/drivericon.png")}
+							style={{ width: 100, height: 100, resizeMode: "contain" }}
+						/>
+						<Title color={colors.primary} >Welcome to</Title>
+						<Heading fontSize={25} >Cabi Driver
 						</Heading>
 					</View>
 
@@ -117,6 +123,23 @@ const Login = ({ navigation }) => {
 							loading={loading}
 							handlePress={handleSubmit}
 							title="LOGIN" style={{ marginTop: 30, }} letterSpacing={3} />
+
+
+						<View style={{ marginTop: "10%", alignItems: 'center', }}>
+							<Regular>By logging in, you will agree to our</Regular>
+							<Row marginTop={5} alignItems="baseline">
+
+								<TouchableOpacity onPress={() => navigation.navigate(routes.webView, { url: termsURL, title: "Term of Use" })}>
+									<Heading color={colors.secondary} underlined>Terms of use</Heading>
+								</TouchableOpacity>
+
+								<Regular>{" & "}</Regular>
+
+								<TouchableOpacity onPress={() => navigation.navigate(routes.webView, { url: privacyURL, title: "Privacy Policy" })}>
+									<Heading color={colors.secondary} underlined>Privacy Policy</Heading>
+								</TouchableOpacity>
+							</Row>
+						</View>
 					</View>
 				</View >
 			</MyKeyboardAvoidingView>

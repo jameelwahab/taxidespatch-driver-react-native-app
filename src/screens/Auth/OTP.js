@@ -192,7 +192,7 @@ const OTP = ({ navigation, route }) => {
 
 
 	return (
-		<RootView >
+		<RootView  backgroundColor={colors.lightBG} statusColor={colors.lightBG} barStyle="dark-content" >
 			<Flex flex={1} >
 				<MyKeyboardAvoidingView>
 					<Flex  >

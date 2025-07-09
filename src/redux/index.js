@@ -1,6 +1,7 @@
-import {configureStore} from '@reduxjs/toolkit';
+import { configureStore } from '@reduxjs/toolkit';
 import userReducer from './reducers/userSlices';
 import locationReducer from './reducers/locationSlice';
+import settingReducer from './reducers/settingSlice';
 
 export const store = configureStore({
   middleware: getDefaultMiddleware =>
@@ -10,5 +11,6 @@ export const store = configureStore({
   reducer: {
     user: userReducer,
     location: locationReducer,
+    settings: settingReducer
   },
 });

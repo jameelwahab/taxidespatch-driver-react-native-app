@@ -5,17 +5,21 @@ import { View } from "react-native"
 import { colors } from "../../../utils/colors.js";
 
 const WebViewScreen = ({ navigation, route }) => {
-	const { title, data } = route.params
+	const title = route.params?.title || "Web View Screen";
+	const data = route.params?.data || "";
+	const url = route.params?.url || "";
 
 	return (
-		<RootView barStyle="dark-content">
-			<MyHeader
-				title={title || "Web View Screen"}
-			/>
+		<RootView paddingHorizontal={0}>
+			<View paddingHorizontal={10}>
+				<MyHeader
+					title={title || "Web View Screen"}
+				/>
+			</View>
 			<View style={{ flex: 1 }}>
 				<WebView
 					style={{ flex: 1, backgroundColor: colors.lightBG }}
-					source={{ html: data }}
+					source={{ uri: url }}
 				/>
 			</View>
 		</RootView>

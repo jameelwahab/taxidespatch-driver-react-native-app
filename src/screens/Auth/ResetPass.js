@@ -48,7 +48,7 @@ const ResetPass = ({ navigation, route }) => {
 	})
 
 	return (
-		<RootView >
+		<RootView  backgroundColor={colors.lightBG} statusColor={colors.lightBG} barStyle="dark-content" >
 			<MyKeyboardAvoidingView>
 				<View style={__styles.container}>
 					<IconButton

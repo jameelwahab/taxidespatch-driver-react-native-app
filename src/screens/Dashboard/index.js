@@ -15,6 +15,7 @@ import MyLoader from "../../components/MyLoading"
 import { useDispatch } from "react-redux"
 import { setUser } from "../../redux/reducers/userSlices"
 import { useFocusEffect } from "@react-navigation/native"
+import { setSettings } from "../../redux/reducers/settingSlice"
 
 const Dashboard = ({ navigation }) => {
 	const [earning, setEarning] = useState(0)
@@ -42,6 +43,12 @@ const Dashboard = ({ navigation }) => {
 				setTotalJobs(res.dashboard.completed_jobs_count)
 				setTodayList(res.dashboard.todays_jobs)
 				setUpComeList(res.dashboard.upcoming_jobs)
+					dispatch(
+				setSettings({
+					privacyURL: res?.dashboard?.privacy_policy,
+					termsURL: res?.dashboard?.privacy_policy,
+				}),
+			);
 			}
 			setLoading(false)
 			setRefreshing(false)
@@ -54,7 +61,9 @@ const Dashboard = ({ navigation }) => {
 
 	async function getUser() {
 		const res = await DRIVER_DETAIL({ navigation })
-		dispatch(setUser({ user: res.driver }))
+		if (res?.code == 200) {
+			dispatch(setUser({ user: res.driver }))
+		}
 	}
 
 	useFocusEffect(
@@ -65,22 +74,22 @@ const Dashboard = ({ navigation }) => {
 		}, []),
 	);
 
-	useEffect(()=>{
-		(async()=>{
+	useEffect(() => {
+		(async () => {
 			if (Platform.OS == "android" && Platform.Version >= 33) {
-      try {
-        const granted = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
-        if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+				try {
+					const granted = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+					if (granted === PermissionsAndroid.RESULTS.GRANTED) {
 
-        } else {
+					} else {
 
-        }
-      } catch (err) {
-        console.warn(err);
-      }
-    }
+					}
+				} catch (err) {
+					console.warn(err);
+				}
+			}
 		})()
-	},[])
+	}, [])
 
 
 	const statsView = () => {

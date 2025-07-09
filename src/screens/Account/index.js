@@ -12,116 +12,123 @@ import { useSelector } from 'react-redux'
 import { selectUser } from '../../redux/reducers/userSlices'
 import MyLoader from '../../components/MyLoading'
 import FastImage from 'react-native-fast-image'
+import MyImage from '../../components/MyImage'
+import { selectSettings } from '../../redux/reducers/settingSlice'
 
 const Accounts = ({ navigation }) => {
-	const { user } = useSelector(selectUser);
-	const [loading, setLoading] = useState(false);
+  const { user } = useSelector(selectUser);
+  const { privacyURL, termsURL } = useSelector(selectSettings)
+  const [loading, setLoading] = useState(false);
 
-	const headerView = () => {
-		return (
-			<View style={{ alignItems: "center", justifyContent: "center", marginTop: 15, zIndex: 1 }}>
-				{user.logo != "" ?
-					<FastImage source={{ uri: IMG_URL + user.image }} style={{ height: 90, width: 90, borderRadius: 100 }} />
-					:
-					<View style={{ height: 90, width: 90, borderRadius: 100, backgroundColor: colors.secondary + '50', alignItems: 'center', justifyContent: 'center' }}>
-						<Title fontSize={30}>{user.first_name[0] + user.last_name[0]}</Title>
-					</View>
+  const headerView = () => {
+    return (
+      <View style={{ alignItems: "center", justifyContent: "center", marginTop: 15, zIndex: 1 }}>
 
-				}
-				<Heading style={{ marginTop: 5 }}>{user.first_name + " " + user.last_name}</Heading>
-				<Regular>{user.email}</Regular>
-			</View>
-		)
-	}
+        {user.logo != "" ?
+          <MyImage
+            source={{ uri: IMG_URL + user.image }}
+            style={{ height: 90, width: 90, }}
+            imageStyle={{ borderRadius: 45 }} />
+          :
+          <View style={{ height: 90, width: 90, borderRadius: 45, backgroundColor: colors.secondary + '50', alignItems: 'center', justifyContent: 'center' }}>
+            <Title fontSize={30}>{user.first_name[0] + user.last_name[0]}</Title>
+          </View>
 
-	const options = [
-		{
-			title: "Edit Profile",
-			icon: icons.person,
-			action: () => navigation.navigate(routes.editProfile),
-		},
-		{
-			title: "Change Password",
-			icon: icons.lock2,
-			action: () => navigation.navigate(routes.changePass),
-		},
-		{
-			title: "Earnings",
-			icon: icons.cash,
-			action: () => navigation.navigate(routes.earnings),
-		},
-		{
-			title: "Term of Use",
-			icon: icons.shield,
-			action: () => navigation.navigate(routes.webView, { data: terms, title: "Term of Use" }),
-		},
-		{
-			title: "Privacy Policy",
-			icon: icons.privacy,
-			html: privacy,
-			action: () => navigation.navigate(routes.webView, { data: privacy, title: "Privacy Policy" }),
-		},
-		{
-			title: "Logout",
-			icon: icons.logout,
-			action: () => {
-				setLoading(true)
-				LOGOUT({}).then(_ => {
-					setLoading(false)
-					storage.getAllKeys().map(el => storage.delete(el))
-					navigation.reset({
-						index: 0,
-						routes: [{ name: routes.login }],
-					});
+        }
+        <Heading style={{ marginTop: 5 }}>{user.first_name + " " + user.last_name}</Heading>
+        <Regular>{user.email}</Regular>
+      </View>
+    )
+  }
 
-				})
-			}
-		}
-	]
+  const options = [
+    {
+      title: "Edit Profile",
+      icon: icons.person,
+      action: () => navigation.navigate(routes.editProfile),
+    },
+    {
+      title: "Change Password",
+      icon: icons.lock2,
+      action: () => navigation.navigate(routes.changePass),
+    },
+    {
+      title: "Earnings",
+      icon: icons.cash,
+      action: () => navigation.navigate(routes.earnings),
+    },
+    {
+      title: "Term of Use",
+      icon: icons.shield,
+      action: () => navigation.navigate(routes.webView, {url: termsURL, title: "Term of Use" }),
+    },
+    {
+      title: "Privacy Policy",
+      icon: icons.privacy,
+      html: privacy,
+      action: () => navigation.navigate(routes.webView, { url: privacyURL, title: "Privacy Policy" }),
+    },
+    {
+      title: "Logout",
+      icon: icons.logout,
+      action: () => {
+        setLoading(true)
+        LOGOUT({}).then(_ => {
+          setLoading(false)
+          storage.getAllKeys().map(el => storage.delete(el))
+          navigation.reset({
+            index: 0,
+            routes: [{ name: routes.login }],
+          });
+
+        })
+      }
+    }
+  ]
 
 
-	const optionsView = () => {
-		return (
-			<View style={{ marginTop: 40, paddingHorizontal: 10, backgroundColor: colors.white, borderRadius: 10, paddingVertical: 5 }}>
-				{options.map((el, index) =>
-					<TouchableOpacity
-						onPress={el.action}
-						style={[{
-							paddingVertical: 10, paddingHorizontal: 10, borderRadius: 10,
-						}]}
-						key={index}
-					>
-						<Row alignItems="center" justifyContent={"space-between"}>
-							<Row alignItems="center">
-								{el.icon(index != 2 ? (index != options.length - 1 ? colors.primary : colors.danger) : undefined)}
-								<Regular
-									fontFamily="B"
-									color={index != options.length - 1 ? undefined : colors.danger}
-									style={{ marginLeft: !el.isSepical ? 10 : 0 }}>{el.title}</Regular>
-							</Row>
-							{icons.right(index != options.length - 1 ? colors.icon : colors.danger)}
-						</Row>
-					</TouchableOpacity>
-				)}
-			</View>
-		)
-	}
+  const optionsView = () => {
+    return (
+      <View style={{ marginTop: 40, paddingHorizontal: 10, backgroundColor: colors.white, borderRadius: 10, paddingVertical: 5 }}>
+        {options.map((el, index) =>
+          <TouchableOpacity
+            onPress={el.action}
+            style={[{
+              paddingVertical: 10, paddingHorizontal: 10, borderRadius: 10,
+            }]}
+            key={index}
+          >
+            <Row alignItems="center" justifyContent={"space-between"}>
+              <Row alignItems="center">
+                {el.icon(index != 2 ? (index != options.length - 1 ? colors.primary : colors.danger) : undefined)}
+                <Regular
+                  fontFamily="B"
+                  color={index != options.length - 1 ? undefined : colors.danger}
+                  style={{ marginLeft: !el.isSepical ? 10 : 0 }}>{el.title}</Regular>
+              </Row>
+              {icons.right(index != options.length - 1 ? colors.icon : colors.danger)}
+            </Row>
+          </TouchableOpacity>
+        )}
+      </View>
+    )
+  }
 
-	return (
-		<RootView
-			isInBottomTab
-		>
-			<View style={{ marginHorizontal: -10 }}>
-				<MyHeader
-					title="Accounts"
-					hideBackButton
-				/>
-			</View>
-			{headerView()}
-			{optionsView()}
-			<MyLoader enable={loading} />
-		</RootView>
-	)
+  return (
+    <RootView
+      isInBottomTab
+    >
+      <View style={{ marginHorizontal: -10 }}>
+        <MyHeader
+          title="Accounts"
+          hideBackButton
+        />
+      </View>
+      {headerView()}
+      {optionsView()}
+      <MyLoader enable={loading} />
+    </RootView>
+  )
 }
 
 let privacy = `<body style="font-family: Arial, sans-serif; line-height: 1.6; padding: 10px;">

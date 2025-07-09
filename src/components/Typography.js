@@ -13,7 +13,7 @@ const Heading = ({
 	underlined = false,
 	...props }) => {
 	return (
-		<Text style={[{ letterSpacing: 0.3, fontSize, fontFamily: type[fontFamily], color }, style]}
+		<Text style={[{ letterSpacing: 0.3, fontSize, fontFamily: type[fontFamily], color }, underlined ? __styles.undelinedNormal : null ,style]}
 			{...props}
 		>{children}</Text>
 	)
@@ -126,5 +126,8 @@ const __styles = StyleSheet.create({
 		textDecorationLine: "underline",
 		// fontFamily: fonts.italic
 		fontStyle: "italic"
+	},
+	undelinedNormal: {
+		textDecorationLine: "underline",
 	}
 })

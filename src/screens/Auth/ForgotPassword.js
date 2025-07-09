@@ -41,7 +41,7 @@ const ForgotPass = ({ navigation }) => {
 	})
 
 	return (
-		<RootView >
+		<RootView backgroundColor={colors.lightBG} statusColor={colors.lightBG} barStyle="dark-content"  >
 			<MyKeyboardAvoidingView>
 				<View style={__styles.container}>
 

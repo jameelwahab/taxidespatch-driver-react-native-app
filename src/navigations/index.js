@@ -18,13 +18,31 @@ import Earnings from "../screens/Account/Earnings"
 import EarningFilter from "../screens/Account/EarningFilter"
 import InitScreen from "../screens/Init"
 import { storage } from "../functions/mmkv"
+import { setSettings } from "../redux/reducers/settingSlice"
+import { useDispatch } from "react-redux"
+import { INIT_WITHOUT_TOKEN } from "../DAL"
 
 const Stack = createNativeStackNavigator()
 
 const AppStack = () => {
+	const dispatch = useDispatch()
 	let initial = !!storage.getString("token") ? routes.bottomTab : routes.login
 
+	const init = async () => {
+		try {
+			let res = await INIT_WITHOUT_TOKEN();
+			if (res.code == 200) {
+				dispatch(setSettings({
+					privacyURL: res?.dashboard?.privacy_policy,
+					termsURL: res?.dashboard?.terms_and_conditions,
+				}))
+			}
+		} catch (error) {
+			console.log("Error in init without token", error);
+		}
+	}
 	useEffect(() => {
+		init()
 		hideSplash()
 	}, [])
 
@@ -49,10 +67,10 @@ const AppStack = () => {
 			<Stack.Screen name={routes.earningFilter} component={EarningFilter} />
 
 			<Stack.Screen name={routes.jobsDetail} component={JobDetail}
-				options={{gestureEnabled: false}}
+				options={{ gestureEnabled: false }}
 			/>
-			<Stack.Screen name={routes.jobStart} component={JobStart} 
-			options={{gestureEnabled: false}}
+			<Stack.Screen name={routes.jobStart} component={JobStart}
+				options={{ gestureEnabled: false }}
 			/>
 			<Stack.Screen name={routes.jobFinish} component={JobFinish} />
 
