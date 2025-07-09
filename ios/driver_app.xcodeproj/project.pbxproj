@@ -20,7 +20,7 @@
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		833F3989942E40F198463C7C /* Nunito-LightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5B1ACD6C940047A3A0820318 /* Nunito-LightItalic.ttf */; };
 		988CAE6B27844EE2B4660467 /* Nunito-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9D20772DF33E40BB9EAD65FE /* Nunito-BoldItalic.ttf */; };
-		A04AB6ED2E1D1F54000EEC4F /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = A04AB6EC2E1D1F54000EEC4F /* GoogleService-Info.plist */; };
+		A0A7E13C2E1D4E52006B668D /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = A0A7E13B2E1D4E52006B668D /* GoogleService-Info.plist */; };
 		A60A4F18101A43F1A7B19269 /* Nunito-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AAF7400085C84DFC979B1F35 /* Nunito-Light.ttf */; };
 		DE7856D61C3645E8B91D90AE /* Nunito-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8FC55F6E285A40AFBFDE397D /* Nunito-Italic.ttf */; };
 /* End PBXBuildFile section */
@@ -43,7 +43,7 @@
 		8FC55F6E285A40AFBFDE397D /* Nunito-Italic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Nunito-Italic.ttf"; path = "../src/assets/fonts/Nunito-Italic.ttf"; sourceTree = "<group>"; };
 		93AFEBA05E234536A41A55A1 /* Nunito-MediumItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Nunito-MediumItalic.ttf"; path = "../src/assets/fonts/Nunito-MediumItalic.ttf"; sourceTree = "<group>"; };
 		9D20772DF33E40BB9EAD65FE /* Nunito-BoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Nunito-BoldItalic.ttf"; path = "../src/assets/fonts/Nunito-BoldItalic.ttf"; sourceTree = "<group>"; };
-		A04AB6EC2E1D1F54000EEC4F /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		A0A7E13B2E1D4E52006B668D /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		AAF7400085C84DFC979B1F35 /* Nunito-Light.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Nunito-Light.ttf"; path = "../src/assets/fonts/Nunito-Light.ttf"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		FEA23E68362541468F9E35EE /* Nunito-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Nunito-Regular.ttf"; path = "../src/assets/fonts/Nunito-Regular.ttf"; sourceTree = "<group>"; };
@@ -68,7 +68,7 @@
 				761780EC2CA45674006654EE /* AppDelegate.swift */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
-				A04AB6EC2E1D1F54000EEC4F /* GoogleService-Info.plist */,
+				A0A7E13B2E1D4E52006B668D /* GoogleService-Info.plist */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
 			);
 			name = driver_app;
@@ -214,7 +214,7 @@
 				833F3989942E40F198463C7C /* Nunito-LightItalic.ttf in Resources */,
 				67D1306276204725B7516C2E /* Nunito-MediumItalic.ttf in Resources */,
 				629F29C1A5D641BE8F7C1290 /* Nunito-SemiBoldItalic.ttf in Resources */,
-				A04AB6ED2E1D1F54000EEC4F /* GoogleService-Info.plist in Resources */,
+				A0A7E13C2E1D4E52006B668D /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -357,7 +357,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.cabbee.driver.app;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cabi.driver.app;
 				PRODUCT_NAME = driver_app;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -388,7 +388,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.cabbee.driver.app;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cabi.driver.app;
 				PRODUCT_NAME = driver_app;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_VERSION = 5.0;
@@ -476,10 +476,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -559,10 +556,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				USE_HERMES = true;

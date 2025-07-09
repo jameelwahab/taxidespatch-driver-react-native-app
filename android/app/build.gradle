@@ -80,9 +80,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.cabi.driver"
+    namespace "com.cabi.driver.app"
     defaultConfig {
-        applicationId "com.cabi.driver"
+        applicationId "com.cabi.driver.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
