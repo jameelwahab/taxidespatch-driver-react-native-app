@@ -97,7 +97,7 @@ const JobStart = ({ navigation, route }) => {
 		if (distance < 150) {
 			return true;
 		}
-		return false;
+		return true;
 	};
 
 	const showdistance= ()=>{

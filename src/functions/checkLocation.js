@@ -7,6 +7,7 @@ import { showErrorToast } from './showToast';
 import Geolocation from 'react-native-geolocation-service';
 import debounce from './debounce';
 import { showAlertAsync } from './showAsyncAlert';
+import { requestiOSTrackingPermission } from './requestiOSTrackingPermission';
 
 
 function checkLocationEnabled() {
@@ -98,44 +99,46 @@ export default async function checkLocation() {
         }
       }
     } else {
+      let isTrackingEnabledbyUser = await requestiOSTrackingPermission();
+      if (isTrackingEnabledbyUser) {
+        const status = await Geolocation.requestAuthorization("always");
+        switch (status) {
+          case 'granted':
+            return true;
 
-      const status = await Geolocation.requestAuthorization("always");
-      switch (status) {
-        case 'granted':
-          return true;
+          case 'denied':
+            debounce(() => {
+              Alert.alert(
+                'Permission Denied',
+                'Location permission is denied. Open settings to allow access?',
+                [
+                  { text: 'Cancel', style: 'cancel' },
+                  {
+                    text: 'Open Settings',
+                    onPress: () => Linking.openURL('app-settings:')
+                  }
+                ]
+              );
+            }, 500)
+            return false;
 
-        case 'denied':
-          debounce(() => {
-            Alert.alert(
-              'Permission Denied',
-              'Location permission is denied. Open settings to allow access?',
-              [
-                { text: 'Cancel', style: 'cancel' },
-                {
-                  text: 'Open Settings',
-                  onPress: () => Linking.openURL('app-settings:')
-                }
-              ]
-            );
-          }, 500)
-          return false;
+          case 'disabled':
+            showErrorToast({
+              body: 'Location services are disabled. Please enable them in settings.',
+              title: 'Location Disabled',
+            });
+            return false;
 
-        case 'disabled':
-          showErrorToast({
-            body: 'Location services are disabled. Please enable them in settings.',
-            title: 'Location Disabled',
-          });
-          return false;
+          case 'restricted':
+            showErrorToast({
+              body: 'Location permission is restricted and cannot be granted.',
+              title: 'Permission Restricted',
+            });
+            return false;
 
-        case 'restricted':
-          showErrorToast({
-            body: 'Location permission is restricted and cannot be granted.',
-            title: 'Permission Restricted',
-          });
-          return false;
-
-        default:
-          return false;
+          default:
+            return false;
+        }
       }
     }
   } catch (e) {

@@ -23,7 +23,6 @@ let schemeLogin = object().shape({
 
 const Login = ({ navigation }) => {
 	const { privacyURL, termsURL } = useSelector(selectSettings);
-	console.log( privacyURL, termsURL )
 	const [loading, setLoading] = useState(false)
 	const dispatch = useDispatch()
 
@@ -149,6 +148,7 @@ const Login = ({ navigation }) => {
 
 const __styles = StyleSheet.create({
 	container: {
+		paddingHorizontal: 10
 		// alignItems: 'center',
 		// justifyContent: 'center'
 	}
