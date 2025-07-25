@@ -432,7 +432,7 @@ const JobDetail = ({ navigation, route }) => {
 
 																{item.type != 'dropoff' && (
 																	<>
-																		{item?.number_of_adults && (
+																		{!!item?.number_of_adults && (
 																			<Row alignItems="center">
 																				<CircaleIconView
 																					icon={() =>
@@ -451,7 +451,7 @@ const JobDetail = ({ navigation, route }) => {
 																			</Row>
 																		)}
 
-																		{item?.number_of_handbags && (
+																		{!!item?.number_of_handbags && (
 																			<Row
 																				style={{ marginLeft: 10 }}
 																				alignItems="center">
@@ -475,7 +475,7 @@ const JobDetail = ({ navigation, route }) => {
 																			</Row>
 																		)}
 
-																		{item?.number_of_big_bags && (
+																		{!!item?.number_of_big_bags && (
 																			<Row
 																				style={{ marginLeft: 10 }}
 																				alignItems="center">
@@ -503,7 +503,7 @@ const JobDetail = ({ navigation, route }) => {
 															</Row>
 														</View>
 
-														{item?.note && (
+														{!!item?.note && (
 															<View style={{ marginTop: 3 }}>
 																<Regular>
 																	<Regular

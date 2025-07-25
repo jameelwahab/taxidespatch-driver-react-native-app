@@ -26,6 +26,7 @@ const Stack = createNativeStackNavigator()
 
 const AppStack = () => {
 	const dispatch = useDispatch()
+	console.log(storage.getString("token"),"token")
 	let initial = !!storage.getString("token") ? routes.bottomTab : routes.login
 
 	const init = async () => {

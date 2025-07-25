@@ -8,6 +8,7 @@ import CircaleIconView from '../components/CircleIconView';
 import {Regular, Title, Description} from '../components/Typography';
 import clipName from '../functions/clipName';
 import {routes} from '../navigations/routes';
+import dayjs from 'dayjs';
 
 const JobView = ({item, from = undefined, hideStatus = false}) => {
   const navigation = useNavigation();
@@ -38,6 +39,9 @@ const JobView = ({item, from = undefined, hideStatus = false}) => {
       navigation.navigate(routes.jobStart, {jobId: item._id});
     }
   }
+
+
+  const firstPickup = item?.job_routes.find(x => x?.purpose == 'pickup');
 
   return (
     <TouchableOpacity
@@ -219,7 +223,11 @@ const JobView = ({item, from = undefined, hideStatus = false}) => {
               /> */}
 
                   <Description style={{marginLeft: 5}} fontFamily="s">
-                    May 29, 09:23 PM
+                     {firstPickup
+                    ? dayjs(firstPickup?.date).format('MMM DD,') +
+                      ' ' +
+                      firstPickup?.time
+                    : 'N/A'}
                   </Description>
                 </Row>
               </Flex>
