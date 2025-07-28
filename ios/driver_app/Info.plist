@@ -39,16 +39,16 @@
 	<string>Cabi Driver would like access to your photo gallery to upload photos and set profile picture</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Cabi Driver uses your location in the background to continuously track your availability for new ride requests, monitor your progress during a trip, and enhance your safety on the road. This helps us ensure efficient service and accurate earnings.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Cabi Driver uses your location in the background to continuously track your availability for new ride requests, monitor your progress during a trip, and enhance your safety on the road. This helps us ensure efficient service and accurate earnings.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
 	<string>Cabi Driver uses your location in the background to continuously track your availability for new ride requests, monitor your progress during a trip, and enhance your safety on the road. This helps us ensure efficient service and accurate earnings.</string>
-	<key>NSUserTrackingUsageDescription</key>
-	<string>This app wants to track your location to monitor your trip progress and ensure efficient service operations.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Cabi Driver uses your location in the background to continuously track your availability for new ride requests, monitor your progress during a trip, and enhance your safety on the road. This helps us ensure efficient service and accurate earnings.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>Cabi Driver uses motion data to improve location accuracy and detect driving behavior.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Cabi Driver would like access to your photo gallery to upload photos and set profile picture</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>This app wants to track your location to monitor your trip progress and ensure efficient service operations.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Nunito-Bold.ttf</string>
@@ -95,8 +95,12 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
+		<string>UIInterfaceOrientationPortrait</string>
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
