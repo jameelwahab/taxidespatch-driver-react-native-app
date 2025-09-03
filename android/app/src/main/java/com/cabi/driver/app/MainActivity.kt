@@ -6,6 +6,7 @@ import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
 import com.splashview.SplashView
+import android.content.Intent;
 
 class MainActivity : ReactActivity() {
 
@@ -19,6 +20,10 @@ class MainActivity : ReactActivity() {
 		SplashView.showSplashView(this)
     super.onCreate(null)
   }
+
+   override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+    }
   /**
    * Returns the instance of the [ReactActivityDelegate]. We use [DefaultReactActivityDelegate]
    * which allows you to enable New Architecture with a single boolean flags [fabricEnabled]

@@ -1,4 +1,4 @@
-import {View} from 'react-native';
+import {KeyboardAvoidingView, View} from 'react-native';
 import MyHeader from '../../../components/MyHeader';
 import RootView from '../../../components/RootView';
 import {routes} from '../../../navigations/routes';
@@ -19,13 +19,14 @@ import useBackHandler from '../../../functions/useBackHandler';
 import {stopBackgroundLocationTracking} from '../../../functions/watchPosition';
 
 const scheme = object().shape({
-  notes: string(),
+  notes: string().required('Remarks are required'),
 });
 
 const JobFinish = ({navigation, route}) => {
   const {jobId} = route.params;
   const [loading, setLoading] = useState(false);
   const [finishSwipeAnimDuration, setFinishSwipeAnimDuration] = useState(400);
+  const [scrollEnabled, setScrollEnabled] = useState(true);
 
   let forceResetLastButton = null;
   let forceCompleteCallback = null;
@@ -39,6 +40,7 @@ const JobFinish = ({navigation, route}) => {
 
         try {
           const img_res = val.imgs != undefined ? await uploadImg() : undefined;
+          console.log('IMAGES', img_res);
 
           if (val.imgs != undefined && img_res == undefined) {
             setLoading(false);
@@ -57,6 +59,7 @@ const JobFinish = ({navigation, route}) => {
               note: val.notes,
             },
           });
+          console.log('RESSSSSS------', res.code);
           if (!!res && res.code == 200) {
             stopBackgroundLocationTracking();
             setLoading(false);
@@ -80,11 +83,30 @@ const JobFinish = ({navigation, route}) => {
       },
     });
 
+  // async function uploadImg() {
+  //   const file = new FormData();
+  //   let images = values.imgs[0];
+  //   for (let i = 0; i < images.length; i++) {
+  //     file.append('file', images[i]);
+  //   }
+  //   console.log('images', file);
+
+  //   return UPLOAD_MULTIPLE_IMAGE({file})
+  //     .then(res => res.path)
+  //     .catch(_ => undefined);
+  // }
   async function uploadImg() {
     const file = new FormData();
-    let images = values.imgs[0];
-    for (let i = 0; i < images.length; i++) {
-      file.append('file', images[i]);
+
+    // Saare images ek hi array me le aao
+    const allImages = values.imgs.flat();
+
+    for (let i = 0; i < allImages.length; i++) {
+      file.append('file', {
+        uri: allImages[i].uri,
+        name: allImages[i].name || `image_${i}.jpg`,
+        type: allImages[i].type || 'image/jpeg',
+      });
     }
 
     return UPLOAD_MULTIPLE_IMAGE({file})
@@ -102,9 +124,9 @@ const JobFinish = ({navigation, route}) => {
     setInterval(() => setFinishSwipeAnimDuration(400), 1000);
   }, []);
 
-  const swiperBtn = () => {
+  const swiperBtn = ({onSwipeStart, onSwipeEnd}) => {
     return (
-      <View style={{marginTop: 150}}>
+      <View style={{marginTop: 50}}>
         <SwipeButton
           forceReset={reset => {
             forceResetLastButton = reset;
@@ -112,11 +134,16 @@ const JobFinish = ({navigation, route}) => {
           forceCompleteSwipe={forceComplete => {
             forceCompleteCallback = forceComplete;
           }}
+          onSwipeStart={onSwipeStart}
           railBackgroundColor={colors.secondary}
           finishRemainingSwipeAnimationDuration={finishSwipeAnimDuration}
-          shouldResetAfterSuccess={false}
+          shouldResetAfterSuccess={true}
           disableActiveOpacity={true}
-          onSwipeSuccess={handleSubmit}
+          onSwipeSuccess={() => {
+            handleSubmit();
+            onSwipeEnd();
+          }}
+          onSwipeFail={onSwipeEnd}
           railStyles={{
             backgroundColor: colors.secondary,
             borderWidth: 0,
@@ -160,12 +187,17 @@ const JobFinish = ({navigation, route}) => {
           label="Attach Images"
           multiple
           style={{marginVertical: 10}}
+          // onImageSelected={res => {
+          //   setFieldValue(
+          //     'imgs',
+          //     values.imgs != undefined ? [...values.imgs, res] : [res],
+          //   );
+          // }}
           onImageSelected={res => {
-            setFieldValue(
-              'imgs',
-              values.imgs != undefined ? [...values.imgs, res] : [res],
-            );
+            // Purani images clear karke sirf nayi set karo
+            setFieldValue('imgs', [res]);
           }}
+
           // onImgAdd={res =>
           //   setFieldValue(
           //     'imgs',
@@ -182,6 +214,8 @@ const JobFinish = ({navigation, route}) => {
           multiline={true}
           textAlignVertical={'top'}
           style={{height: 150, includeFontPadding: false}}
+          showError={!!errors.notes && touched.notes}
+          errorMessage={errors.notes}
         />
       </View>
     );
@@ -194,9 +228,12 @@ const JobFinish = ({navigation, route}) => {
         hideBackButton
         style={{marginHorizontal: -10}}
       />
-      <MyKeyboardAvoidingView>
+      <MyKeyboardAvoidingView scrollEnabled={scrollEnabled}>
         {forms()}
-        {swiperBtn()}
+        {swiperBtn({
+          onSwipeStart: () => setScrollEnabled(false),
+          onSwipeEnd: () => setScrollEnabled(true),
+        })}
       </MyKeyboardAvoidingView>
 
       <MyLoader enable={loading} />

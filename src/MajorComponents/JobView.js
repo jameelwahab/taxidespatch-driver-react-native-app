@@ -10,7 +10,14 @@ import clipName from '../functions/clipName';
 import {routes} from '../navigations/routes';
 import dayjs from 'dayjs';
 
-const JobView = ({item, from = undefined, hideStatus = false}) => {
+const JobView = ({
+  item,
+  from = undefined,
+  hideStatus = false,
+  callBack,
+  tab,
+}) => {
+  console.log('tab', tab);
   const navigation = useNavigation();
 
   const divider = () => (
@@ -40,7 +47,6 @@ const JobView = ({item, from = undefined, hideStatus = false}) => {
     }
   }
 
-
   const firstPickup = item?.job_routes.find(x => x?.purpose == 'pickup');
 
   return (
@@ -49,7 +55,11 @@ const JobView = ({item, from = undefined, hideStatus = false}) => {
       onPress={() =>
         item.job_status == 'live'
           ? checkValid()
-          : navigation.navigate(routes.jobsDetail, {jobId: item._id})
+          : navigation.navigate(routes.jobsDetail, {
+              jobId: item._id,
+              goBack: callBack,
+              selectedTab: tab,
+            })
       }
       style={[
         {
@@ -61,7 +71,7 @@ const JobView = ({item, from = undefined, hideStatus = false}) => {
         },
         hideStatus && {paddingTop: 10},
       ]}>
-      {!hideStatus && (
+      {tab == '0' && (
         <Row justifyContent="center">
           <View
             style={{
@@ -75,7 +85,8 @@ const JobView = ({item, from = undefined, hideStatus = false}) => {
             <Regular
               color={statusColors[item?.job_status].text}
               style={{textTransform: 'capitalize'}}>
-              {item?.job_status}
+              {item?.job_status === 'waiting' ? 'New Job' : item?.job_status}
+              {/* {item?.job_status} */}
             </Regular>
           </View>
         </Row>
@@ -223,11 +234,11 @@ const JobView = ({item, from = undefined, hideStatus = false}) => {
               /> */}
 
                   <Description style={{marginLeft: 5}} fontFamily="s">
-                     {firstPickup
-                    ? dayjs(firstPickup?.date).format('MMM DD,') +
-                      ' ' +
-                      firstPickup?.time
-                    : 'N/A'}
+                    {firstPickup
+                      ? dayjs(firstPickup?.date).format('MMM DD,') +
+                        ' ' +
+                        firstPickup?.time
+                      : 'N/A'}
                   </Description>
                 </Row>
               </Flex>
