@@ -78,6 +78,12 @@ export const icons = {
       style={{height: size, width: size, tintColor: color}}
     />
   ),
+  chat: (color = '#23D366', size = 20) => (
+    <Image
+      source={require('../assets/icons/chat2.png')}
+      style={{height: size, width: size, tintColor: color}}
+    />
+  ),
   call: (color = undefined, size = 32) => (
     <Image
       source={require('../assets/icons/telephone.png')}

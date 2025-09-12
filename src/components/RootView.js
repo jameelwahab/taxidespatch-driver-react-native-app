@@ -30,6 +30,7 @@ const RootView = ({
         translucent={true}
         backgroundColor={statusColor}
         barStyle={barStyle}
+        animated
       />
       {noSafeArea ? (
         children

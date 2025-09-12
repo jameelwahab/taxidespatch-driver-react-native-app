@@ -541,12 +541,7 @@ const JobDetail = ({navigation, route}) => {
                 <Flex flex={1}>{jobStatus()}</Flex>
               </Row>
 
-              {detailView(
-                icons.pound,
-                'Payment Type',
-                item.payment_method,
-                true,
-              )}
+              {detailView(icons.pound, 'Payment', item.payment_method, true)}
               {!!item?.description &&
                 detailView(icons.pound, 'Detail', item.description, false)}
             </View>

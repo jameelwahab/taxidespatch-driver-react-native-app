@@ -24,4 +24,6 @@ export const colors = {
   dropPointer2: '#FC8108',
   green: '#327C3E',
   yelow: '#ffbe07',
+  orange: '#ff9300',
+  orangeLight: '#806617',
 };
