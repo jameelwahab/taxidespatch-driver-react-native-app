@@ -1,4 +1,4 @@
-import {View} from 'react-native';
+import {KeyboardAvoidingView, View} from 'react-native';
 import MyHeader from '../../../components/MyHeader';
 import RootView from '../../../components/RootView';
 import {routes} from '../../../navigations/routes';
@@ -18,17 +18,22 @@ import {COMPLETE_JOBS} from '../../../DAL';
 import useBackHandler from '../../../functions/useBackHandler';
 import {stopBackgroundLocationTracking} from '../../../functions/watchPosition';
 
-const scheme = object().shape({
-  notes: string(),
-});
-
 const JobFinish = ({navigation, route}) => {
-  const {jobId} = route.params;
+  const {jobId, type} = route.params;
+  console.log(type, 'type');
   const [loading, setLoading] = useState(false);
   const [finishSwipeAnimDuration, setFinishSwipeAnimDuration] = useState(400);
+  const [scrollEnabled, setScrollEnabled] = useState(true);
 
   let forceResetLastButton = null;
   let forceCompleteCallback = null;
+  const scheme = object().shape({
+    notes: string().required(
+      !!type
+        ? 'Please provide notes before marking this job as No Show.'
+        : 'Remarks are required',
+    ),
+  });
 
   const {handleChange, values, handleSubmit, setFieldValue, errors, touched} =
     useFormik({
@@ -39,6 +44,7 @@ const JobFinish = ({navigation, route}) => {
 
         try {
           const img_res = val.imgs != undefined ? await uploadImg() : undefined;
+          console.log('IMAGES', img_res);
 
           if (val.imgs != undefined && img_res == undefined) {
             setLoading(false);
@@ -52,11 +58,12 @@ const JobFinish = ({navigation, route}) => {
             navigation,
             data: {
               job_id: jobId,
-              job_status: 'completed',
+              job_status: !!type ? 'passenger_not_available' : 'completed',
               images: img_res,
               note: val.notes,
             },
           });
+          console.log('RESSSSSS------', res.code);
           if (!!res && res.code == 200) {
             stopBackgroundLocationTracking();
             setLoading(false);
@@ -80,11 +87,30 @@ const JobFinish = ({navigation, route}) => {
       },
     });
 
+  // async function uploadImg() {
+  //   const file = new FormData();
+  //   let images = values.imgs[0];
+  //   for (let i = 0; i < images.length; i++) {
+  //     file.append('file', images[i]);
+  //   }
+  //   console.log('images', file);
+
+  //   return UPLOAD_MULTIPLE_IMAGE({file})
+  //     .then(res => res.path)
+  //     .catch(_ => undefined);
+  // }
   async function uploadImg() {
     const file = new FormData();
-    let images = values.imgs[0];
-    for (let i = 0; i < images.length; i++) {
-      file.append('file', images[i]);
+
+    // Saare images ek hi array me le aao
+    const allImages = values.imgs.flat();
+
+    for (let i = 0; i < allImages.length; i++) {
+      file.append('file', {
+        uri: allImages[i].uri,
+        name: allImages[i].name || `image_${i}.jpg`,
+        type: allImages[i].type || 'image/jpeg',
+      });
     }
 
     return UPLOAD_MULTIPLE_IMAGE({file})
@@ -102,9 +128,9 @@ const JobFinish = ({navigation, route}) => {
     setInterval(() => setFinishSwipeAnimDuration(400), 1000);
   }, []);
 
-  const swiperBtn = () => {
+  const swiperBtn = ({onSwipeStart, onSwipeEnd}) => {
     return (
-      <View style={{marginTop: 150}}>
+      <View style={{marginTop: 50}}>
         <SwipeButton
           forceReset={reset => {
             forceResetLastButton = reset;
@@ -112,11 +138,16 @@ const JobFinish = ({navigation, route}) => {
           forceCompleteSwipe={forceComplete => {
             forceCompleteCallback = forceComplete;
           }}
+          onSwipeStart={onSwipeStart}
           railBackgroundColor={colors.secondary}
           finishRemainingSwipeAnimationDuration={finishSwipeAnimDuration}
-          shouldResetAfterSuccess={false}
+          shouldResetAfterSuccess={true}
           disableActiveOpacity={true}
-          onSwipeSuccess={handleSubmit}
+          onSwipeSuccess={() => {
+            handleSubmit();
+            onSwipeEnd();
+          }}
+          onSwipeFail={onSwipeEnd}
           railStyles={{
             backgroundColor: colors.secondary,
             borderWidth: 0,
@@ -139,7 +170,7 @@ const JobFinish = ({navigation, route}) => {
             includeFontPadding: false,
             fontFamily: fonts.bold,
           }}
-          title="Finish the job"
+          title={type == 'cancelJob' ? 'Submit' : 'Finish the job'}
         />
       </View>
     );
@@ -149,10 +180,11 @@ const JobFinish = ({navigation, route}) => {
     return (
       <View>
         <View style={{marginTop: 15}}>
-          <Title>Job Feedback</Title>
+          <Title>{!!type ? 'Mark as No Show' : 'Job Feedback'}</Title>
           <Description>
-            Please give us your feedback how it went with this job. So that we
-            could improve your experience in future.
+            {type
+              ? 'The client did not arrive at the pickup location. Please provide a reason before marking this job as No Show.'
+              : 'Please give us your feedback on how it went with this job, so that we can improve your experience in the future.'}
           </Description>
         </View>
 
@@ -160,12 +192,17 @@ const JobFinish = ({navigation, route}) => {
           label="Attach Images"
           multiple
           style={{marginVertical: 10}}
+          // onImageSelected={res => {
+          //   setFieldValue(
+          //     'imgs',
+          //     values.imgs != undefined ? [...values.imgs, res] : [res],
+          //   );
+          // }}
           onImageSelected={res => {
-            setFieldValue(
-              'imgs',
-              values.imgs != undefined ? [...values.imgs, res] : [res],
-            );
+            // Purani images clear karke sirf nayi set karo
+            setFieldValue('imgs', [res]);
           }}
+
           // onImgAdd={res =>
           //   setFieldValue(
           //     'imgs',
@@ -175,13 +212,19 @@ const JobFinish = ({navigation, route}) => {
         />
 
         <MyInputs
-          label="Remarks"
+          label={type == 'cancelJob' ? 'Notes*' : 'Remarks*'}
           value={values.notes}
-          placeholder="Please write down about your experience"
+          placeholder={
+            type == 'cancelJob'
+              ? 'Enter reason or details...'
+              : 'Please write down about your experience'
+          }
           handleChange={handleChange('notes')}
           multiline={true}
           textAlignVertical={'top'}
           style={{height: 150, includeFontPadding: false}}
+          showError={!!errors.notes && touched.notes}
+          errorMessage={errors.notes}
         />
       </View>
     );
@@ -190,13 +233,16 @@ const JobFinish = ({navigation, route}) => {
   return (
     <RootView>
       <MyHeader
-        title="Job Finish"
-        hideBackButton
+        title={type == 'cancelJob' ? 'Proof of Visit' : 'Job Finish'}
         style={{marginHorizontal: -10}}
+        hideBackButton={type != 'cancelJob'}
       />
-      <MyKeyboardAvoidingView>
+      <MyKeyboardAvoidingView scrollEnabled={scrollEnabled}>
         {forms()}
-        {swiperBtn()}
+        {swiperBtn({
+          onSwipeStart: () => setScrollEnabled(false),
+          onSwipeEnd: () => setScrollEnabled(true),
+        })}
       </MyKeyboardAvoidingView>
 
       <MyLoader enable={loading} />

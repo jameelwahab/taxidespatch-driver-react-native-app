@@ -19,6 +19,9 @@ const MyCalender = forwardRef(({onDateSelected, minimum, maximun}, ref) => {
   const [type, setType] = useState('');
   const [showYearView, setShowYearView] = useState(false);
   const [minDate, setMinDate] = useState(!!minimum ? minimum : null);
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
 
   const openModal = (date, type = '', minimimDate = undefined) => {
     setShowYearView(false);
@@ -162,6 +165,7 @@ const MyCalender = forwardRef(({onDateSelected, minimum, maximun}, ref) => {
         animationOut="zoomOut"
         animationInTiming={300}
         animationOutTiming={300}
+        // useNativeDriver={true}
         style={{margin: 10}}>
         <View>
           <Pressable
@@ -191,9 +195,11 @@ const MyCalender = forwardRef(({onDateSelected, minimum, maximun}, ref) => {
                   }}>
                   <Calendar
                     initialDate={date}
+                    // current={date}
                     // minDate={!!minDate ? dayjs(minDate).format("YYYY-MM-DD") : undefined}
                     // maxDate={!!maximun ? dayjs(maximun).format("YYYY-MM-DD") : undefined}
                     // date={date}
+                    maxDate={yesterday}
                     markedDates={{
                       [date]: {selected: true},
                     }}

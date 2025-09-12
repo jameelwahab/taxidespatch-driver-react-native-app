@@ -1,4 +1,4 @@
-import {View, TouchableOpacity} from 'react-native';
+import {View, TouchableOpacity, StyleSheet} from 'react-native';
 import React from 'react';
 import {useNavigation} from '@react-navigation/native';
 import {colors, icons} from '../utils';
@@ -10,7 +10,15 @@ import clipName from '../functions/clipName';
 import {routes} from '../navigations/routes';
 import dayjs from 'dayjs';
 
-const JobView = ({item, from = undefined, hideStatus = false}) => {
+const JobView = ({
+  item,
+  from = undefined,
+  hideStatus = false,
+  callBack,
+  tab,
+  timer,
+}) => {
+  console.log('tab', tab);
   const navigation = useNavigation();
 
   const divider = () => (
@@ -40,8 +48,25 @@ const JobView = ({item, from = undefined, hideStatus = false}) => {
     }
   }
 
-
   const firstPickup = item?.job_routes.find(x => x?.purpose == 'pickup');
+
+  const waitingTimeView = () => {
+    return (
+      <View style={style.timer_container}>
+        <Flex>
+          <Row style={{gap: 10}}>
+            {icons.deadLine()}
+            <Title color={colors.green}>Waiting for client</Title>
+          </Row>
+        </Flex>
+        <Flex>
+          <Title color="#ff9300">
+            {dayjs.utc(timer * 1000).format('mm:ss')}
+          </Title>
+        </Flex>
+      </View>
+    );
+  };
 
   return (
     <TouchableOpacity
@@ -49,7 +74,11 @@ const JobView = ({item, from = undefined, hideStatus = false}) => {
       onPress={() =>
         item.job_status == 'live'
           ? checkValid()
-          : navigation.navigate(routes.jobsDetail, {jobId: item._id})
+          : navigation.navigate(routes.jobsDetail, {
+              jobId: item._id,
+              goBack: callBack,
+              selectedTab: tab,
+            })
       }
       style={[
         {
@@ -61,7 +90,7 @@ const JobView = ({item, from = undefined, hideStatus = false}) => {
         },
         hideStatus && {paddingTop: 10},
       ]}>
-      {!hideStatus && (
+      {tab == '0' && (
         <Row justifyContent="center">
           <View
             style={{
@@ -75,21 +104,23 @@ const JobView = ({item, from = undefined, hideStatus = false}) => {
             <Regular
               color={statusColors[item?.job_status].text}
               style={{textTransform: 'capitalize'}}>
-              {item?.job_status}
+              {item?.job_status === 'waiting'
+                ? 'New Job'
+                : item?.job_status == 'passenger_not_available'
+                ? 'No Show'
+                : item?.job_status}
             </Regular>
           </View>
         </Row>
       )}
-
-      <Row alignItems="center">
-        {/* <View style={{ backgroundColor: colors.secondary, width: 30, height: 30, borderRadius: 50, alignItems: 'center', justifyContent: 'center' }}>
-					<Description color={colors.white}>{clipName(item.name)}</Description>
-				</View> */}
-        <View style={{marginLeft: 5}}>
-          <Title style={{}}>{item.name}</Title>
-        </View>
-      </Row>
-
+      {(!!timer || timer > 0) && waitingTimeView()}
+      {!!item?.name && (
+        <Row alignItems="center">
+          <View style={{marginLeft: 5}}>
+            <Title style={{}}>{item.name}</Title>
+          </View>
+        </Row>
+      )}
       {true && (
         <View style={{marginTop: 15, paddingHorizontal: 10}}>
           <View style={{}}>
@@ -111,7 +142,7 @@ const JobView = ({item, from = undefined, hideStatus = false}) => {
               {divider()}
 
               <Flex flex={1} ml={10}>
-                <Regular fontFamily="b">Price</Regular>
+                <Regular fontFamily="b">Pay Type</Regular>
                 <Row marginTop={5} alignItems="center">
                   <CircaleIconView
                     icon={() => icons.money(colors.primary, 8)}
@@ -223,11 +254,11 @@ const JobView = ({item, from = undefined, hideStatus = false}) => {
               /> */}
 
                   <Description style={{marginLeft: 5}} fontFamily="s">
-                     {firstPickup
-                    ? dayjs(firstPickup?.date).format('MMM DD,') +
-                      ' ' +
-                      firstPickup?.time
-                    : 'N/A'}
+                    {firstPickup
+                      ? dayjs(firstPickup?.date).format('MMM DD,') +
+                        ' ' +
+                        firstPickup?.time
+                      : 'N/A'}
                   </Description>
                 </Row>
               </Flex>
@@ -240,7 +271,10 @@ const JobView = ({item, from = undefined, hideStatus = false}) => {
           <Row alignItems="center" marginTop={5} key={i}>
             {icons.location(x?.purpose == 'pickup' ? '#428D4D' : '#D73131', 15)}
             <Flex ml={5}>
-              <Description fontFamily="s" numberOfLines={1}>
+              <Description
+                fontFamily="s"
+                numberOfLines={1}
+                style={{paddingRight: 20}}>
                 {x?.location?.address}
               </Description>
             </Flex>
@@ -250,4 +284,16 @@ const JobView = ({item, from = undefined, hideStatus = false}) => {
     </TouchableOpacity>
   );
 };
+
+const style = StyleSheet.create({
+  // timer style
+  timer_container: {
+    backgroundColor: '#eaf4e9',
+    padding: 10,
+    borderRadius: 8,
+    marginVertical: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+});
 export default JobView;
