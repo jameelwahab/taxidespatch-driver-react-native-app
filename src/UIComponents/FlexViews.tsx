@@ -13,6 +13,7 @@ interface RowProps {
 	style?: ViewStyle;
 	paddingHorizontal?: number;
 	padding?: number;
+	gap?:number;
 	alignItems?: 'flex-start' | 'center' | 'flex-end' | 'stretch' | 'baseline';
 	justifyContent?:
 	| 'flex-start'
@@ -55,6 +56,7 @@ export const Row: React.FC<RowProps> = ({
 	flexWrap,
 	marginBottom,
 	marginTop,
+	gap,
 }) => {
 	return (
 		<View
@@ -70,6 +72,7 @@ export const Row: React.FC<RowProps> = ({
 					flexWrap,
 					marginBottom,
 					marginTop,
+					gap,
 				},
 			]}>
 			{children}

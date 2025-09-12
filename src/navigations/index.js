@@ -25,6 +25,7 @@ import NotificationList from '../screens/NotificationList/Index';
 import {Screen} from 'react-native-screens';
 import PassengerBanner from '../screens/Jobs/JobStart/PassengerBanner';
 import EditDriverRemarks from '../screens/Jobs/EditDriverRemarks';
+import {Platform} from 'react-native';
 
 const Stack = createNativeStackNavigator();
 
@@ -55,7 +56,7 @@ const AppStack = () => {
 
   return (
     <Stack.Navigator
-      screenOptions={{headerShown: false}}
+      screenOptions={{headerShown: false, orientation: 'portrait'}}
       initialRouteName={initial}>
       <Stack.Screen name={routes.login} component={Login} />
       <Stack.Screen name={routes.forgotPass} component={ForgotPass} />
@@ -85,7 +86,14 @@ const AppStack = () => {
         name={routes.notificationList}
         component={NotificationList}
       />
-      <Stack.Screen name={routes.passengerBanner} component={PassengerBanner} />
+      <Stack.Screen
+        name={routes.passengerBanner}
+        component={PassengerBanner}
+        options={{
+          orientation: 'landscape',
+          navigationBarHidden: true,
+        }}
+      />
       <Stack.Screen
         name={routes.editDriverRemarks}
         component={EditDriverRemarks}

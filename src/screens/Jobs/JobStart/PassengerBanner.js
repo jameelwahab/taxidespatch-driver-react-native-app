@@ -1,21 +1,42 @@
-import {Dimensions, StyleSheet, Text, View} from 'react-native';
+import {
+  Dimensions,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import React from 'react';
 import RootView from '../../../components/RootView';
-import {colors, fonts} from '../../../utils';
-import {Title} from '../../../components/Typography';
-import MyHeader from '../../../components/MyHeader';
+import {colors, fonts, icons} from '../../../utils';
+import {Flex} from '../../../UIComponents/FlexViews';
 
-const {height, width} = Dimensions.get('window');
+const PassengerBanner = ({navigation, route}) => {
+  const {title} = route.params;
 
-const PassengerBanner = () => {
   return (
-    <RootView backgroundColor={colors.black} paddingHorizontal={0}>
-      <MyHeader style={{backgroundColor: '#000', paddingLeft: 10}} />
-      <View style={styles.container}>
-        <View style={styles.centerContent}>
-          <Text style={styles.title}>Banner</Text>
+    <RootView
+      backgroundColor={colors.black}
+      paddingHorizontal={0}
+      statusColor={colors.black}>
+      <Flex flex={1} style={styles.container}>
+        <TouchableOpacity
+          style={styles.cross_btn_wrapper}
+          activeOpacity={0.7}
+          onPress={() => navigation.goBack()}>
+          {icons.cross(colors.white, 20)}
+        </TouchableOpacity>
+        <View
+          style={{
+            justifyContent: 'center',
+            alignItems: 'center',
+            flex: 1,
+          }}>
+          <Text adjustsFontSizeToFit style={styles.title}>
+            {title || ''}
+          </Text>
         </View>
-      </View>
+      </Flex>
     </RootView>
   );
 };
@@ -24,19 +45,22 @@ export default PassengerBanner;
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     backgroundColor: colors.black,
   },
-  centerContent: {
-    flex: 1,
+  cross_btn_wrapper: {
+    borderColor: colors.white,
+    position: 'absolute',
+    top: 0,
+    left: 5,
+    width: 30,
+    height: 30,
     justifyContent: 'center',
     alignItems: 'center',
   },
   title: {
     color: colors.white,
-    fontSize: height * 0.14, // screen ke hisaab se auto adjust hoga
-    fontWeight: 'bold',
+    fontSize: 120,
+    fontFamily: fonts.bold,
     textAlign: 'center',
-    transform: [{rotate: '-90deg'}], // vertical rotate
   },
 });

@@ -142,7 +142,7 @@ const JobView = ({
               {divider()}
 
               <Flex flex={1} ml={10}>
-                <Regular fontFamily="b">Pay Type</Regular>
+                <Regular fontFamily="b">Payment</Regular>
                 <Row marginTop={5} alignItems="center">
                   <CircaleIconView
                     icon={() => icons.money(colors.primary, 8)}

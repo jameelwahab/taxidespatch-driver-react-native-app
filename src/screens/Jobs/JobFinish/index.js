@@ -19,8 +19,8 @@ import useBackHandler from '../../../functions/useBackHandler';
 import {stopBackgroundLocationTracking} from '../../../functions/watchPosition';
 
 const JobFinish = ({navigation, route}) => {
-  const {jobId, type} = route.params;
-  console.log(type, 'type');
+  const {jobId, type, lastPickup, callBack} = route.params;
+  console.log(lastPickup, 'lastPickup');
   const [loading, setLoading] = useState(false);
   const [finishSwipeAnimDuration, setFinishSwipeAnimDuration] = useState(400);
   const [scrollEnabled, setScrollEnabled] = useState(true);
@@ -67,6 +67,7 @@ const JobFinish = ({navigation, route}) => {
           if (!!res && res.code == 200) {
             stopBackgroundLocationTracking();
             setLoading(false);
+
             showSuccessToast('Job Completed Successfully');
             navigation.reset({
               index: 0,

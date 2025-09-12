@@ -58,7 +58,11 @@ const Login = ({navigation}) => {
           storage.set('token', res.token);
           storage.set('fcm', fcmToken);
           dispatch(setUserAndToken({user: res.user, token: res.token}));
-          navigation.navigate(routes.bottomTab);
+          // navigation.replace(routes.bottomTab);
+          navigation.reset({
+            index: 0,
+            routes: [{name: routes.bottomTab}],
+          });
         }
       } catch (e) {
         console.log(e, 'login');
