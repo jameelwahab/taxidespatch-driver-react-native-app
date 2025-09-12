@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import {Description, Regular} from './Typography';
 import {Flex, Row} from '../UIComponents/FlexViews';
-import {bucketUrl, colors, icons} from '../utils';
+import {colors, icons, IMG_URL} from '../utils';
 import {useEffect, useState} from 'react';
 import isArray from '../functions/isArray';
 import isObject from '../functions/isObject';
@@ -30,6 +30,8 @@ const ImageUploader = ({
   const [img, setImg] = useState(defaultImg);
   const [showCameraModel, setShowCameraModel] = useState(false);
   const [selectImg, setSelectImg] = useState({img: [], index: 0});
+  console.log(defaultImg, 'defaultImage_____');
+  console.log(img, 'img____');
 
   const closeModal = () => setShowCameraModel(false);
 
@@ -61,7 +63,7 @@ const ImageUploader = ({
                   }
                   style={__styles.selectedImageView}>
                   <MyImage
-                    source={{uri: !!x?.uri ? x?.uri : bucketUrl + x}}
+                    source={{uri: !!x?.uri ? x?.uri : IMG_URL + x}}
                     style={__styles.selectImage}
                   />
                 </TouchableOpacity>
@@ -84,7 +86,7 @@ const ImageUploader = ({
                   }
                   style={__styles.selectedImageView}>
                   <MyImage
-                    source={{uri: !!img?.uri ? img?.uri : bucketUrl + img}}
+                    source={{uri: !!img?.uri ? img?.uri : IMG_URL + img}}
                     style={__styles.selectImage}
                   />
                 </TouchableOpacity>

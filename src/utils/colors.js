@@ -22,4 +22,6 @@ export const colors = {
   pickerPointer: '#428D4D',
   dropPointer: '#D73131',
   dropPointer2: '#FC8108',
+  green: '#327C3E',
+  yelow: '#ffbe07',
 };

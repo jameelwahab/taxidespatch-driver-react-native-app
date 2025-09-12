@@ -16,7 +16,12 @@ import {
 } from 'react-native';
 import SwipeButton from 'rn-swipe-button';
 import {colors, fonts, googleApiKey, icons} from '../../../utils';
-import {Description, Regular, Title} from '../../../components/Typography';
+import {
+  Description,
+  Heading,
+  Regular,
+  Title,
+} from '../../../components/Typography';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import Divider from '../../../UIComponents/Divider';
 import {Flex, Row} from '../../../UIComponents/FlexViews';
@@ -35,6 +40,11 @@ import {isObject} from 'formik';
 import isArray from '../../../functions/isArray';
 import {FloatingAction} from 'react-native-floating-action';
 import FadeInView from '../../../animation/FadeView';
+import {Menu, MenuItem, MenuDivider} from 'react-native-material-menu';
+import {selectSettings} from '../../../redux/reducers/settingSlice';
+import dayjs from 'dayjs';
+import {selectUser} from '../../../redux/reducers/userSlices';
+import {storage} from '../../../functions/mmkv';
 
 let forceResetLastButton = null;
 let forceCompleteCallback = null;
@@ -65,17 +75,18 @@ const actions = [
 
 const JobStart = ({navigation, route}) => {
   const {jobId} = route.params;
+  const {user} = useSelector(selectUser);
   const {currLocation} = useSelector(selectCurrLocation);
   const [job_routes, setJobRoutes] = useState([]);
   const [fabVisible, setFabVisible] = useState(false);
-
-  console.log('JOB ROUTES', job_routes);
+  const [menuVisible, setMenuVisible] = useState(false);
+  const [scrollEnabled, setScrollEnabled] = useState(true);
 
   const [currPoint, setCurrPoint] = useState(0);
   const opacityEffect = useAnimatedValue(1);
   const [loading, setLoading] = useState(false);
   const [item, setItem] = useState(null);
-  console.log('JOB', item);
+  const [timer, setTimer] = useState(0);
 
   const [finishSwipeAnimDuration, setFinishSwipeAnimDuration] = useState(400);
 
@@ -85,7 +96,6 @@ const JobStart = ({navigation, route}) => {
     if (res.code == 200) {
       setItem(res?.job);
       setJobRoutes(res?.job?.job_routes);
-
       setLoading(false);
       someCheck();
       if (
@@ -101,8 +111,29 @@ const JobStart = ({navigation, route}) => {
           res?.job?.job_routes[i].route_status == 'picked' ||
           res?.job?.job_routes[i].location.lng == undefined
         ) {
+          if (
+            res.job.job_routes[i + 1].route_status == 'reached' &&
+            res.job.job_routes[i + 1].purpose == 'pickup'
+          ) {
+            const statusUpdatedAt = res.job.job_routes[i + 1].status_updated_at;
+            const driverWaitingTime = res?.job?.company_settings?.waitingTime;
+            // storage.set('status_updated_at', time);
+            timestamp(statusUpdatedAt, driverWaitingTime);
+          }
+
           setCurrPoint(++i);
           break;
+        }
+        if (i === 0) {
+          if (
+            res.job.job_routes[i].route_status == 'reached' &&
+            res.job.job_routes[i].purpose == 'pickup'
+          ) {
+            const statusUpdatedAt = res.job.job_routes[i].status_updated_at;
+            const driverWaitingTime = res?.job?.company_settings?.waitingTime;
+            // storage.set('status_updated_at', time);
+            timestamp(statusUpdatedAt, driverWaitingTime);
+          }
         }
       }
     } else {
@@ -111,8 +142,48 @@ const JobStart = ({navigation, route}) => {
   };
 
   useEffect(() => {
+    let interval = null;
+
+    if (timer > 0) {
+      interval = setInterval(() => {
+        setTimer(prev => {
+          if (prev <= 1) {
+            clearInterval(interval);
+            storage.delete('status_updated_at');
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+
+    return () => clearInterval(interval);
+  }, [timer > 0]);
+
+  useEffect(() => {
     getJobDetails();
   }, []);
+
+  const timestamp = (statusUpdatedAt, driverWaitingTime) => {
+    const updatedAtISO = statusUpdatedAt;
+    const waitingSeconds = Number(driverWaitingTime) * 60;
+    console.log(updatedAtISO, waitingSeconds, statusUpdatedAt, '___________');
+    if (updatedAtISO && waitingSeconds > 0) {
+      const updatedAtMs = new Date(updatedAtISO).getTime();
+      const nowMs = Date.now();
+
+      // difference in seconds
+      const elapsedSec = Math.floor((nowMs - updatedAtMs) / 1000);
+
+      // remaining waiting time
+      const remaining = waitingSeconds - elapsedSec;
+      setTimer(remaining > 0 ? remaining : 0);
+      // setTimer(10);
+    } else {
+      setTimer(0);
+      storage.delete('status_updated_at');
+    }
+  };
 
   const isReached = () => {
     console.log(currLocation, 'Position');
@@ -207,9 +278,8 @@ const JobStart = ({navigation, route}) => {
   };
 
   async function handleSwipe() {
-    console.log('onSuccess');
     const permission = await checkLocation();
-    console.log(permission, 'onSuccess');
+
     if (!permission) {
       forceResetButtonCallback();
       return;
@@ -227,10 +297,23 @@ const JobStart = ({navigation, route}) => {
         },
       });
 
-      console.log('RESSS------', res);
       if (!!res && res.code == 200) {
         setLoading(false);
         setJobRoutes(res.job.job_routes);
+        console.log(currPoint);
+        if (
+          res.job.job_routes[currPoint].route_status == 'reached' &&
+          res.job.job_routes[currPoint].purpose == 'pickup'
+        ) {
+          const time = res.job.job_routes[currPoint].status_updated_at;
+          // storage.set('status_updated_at', time);
+          const driverWaitingTime =
+            Number(res?.job?.company_settings?.waitingTime) * 60;
+          setTimer(driverWaitingTime > 0 ? driverWaitingTime : 0);
+        } else {
+          storage.delete('status_updated_at');
+          const afterDelete = storage.getString('status_updated_at');
+        }
         if (
           currPoint == job_routes.length - 1 &&
           res.job.job_routes[currPoint].route_status == 'dropped'
@@ -247,7 +330,6 @@ const JobStart = ({navigation, route}) => {
       } else {
         setLoading(false);
         showErrorToast({
-          // body: 'Something went wrong please try again',
           body: res.message,
           title: 'Errors',
         });
@@ -295,7 +377,7 @@ const JobStart = ({navigation, route}) => {
 
   const topView = () => {
     return (
-      <Pressable style={__styles.map_container}>
+      <Pressable style={styles.map_container}>
         <Animated.View
           pointerEvents="none"
           style={{marginHorizontal: -10, flex: 1}}>
@@ -323,9 +405,9 @@ const JobStart = ({navigation, route}) => {
             />
           </MapView>
         </Animated.View>
-        {/*=======direction button=======*/}
 
-        <View style={__styles.direction_btn_wrapper}>
+        {/*=======direction button=======*/}
+        <View style={styles.direction_btn_wrapper}>
           <FloatingAction
             actions={actions}
             floatingIcon={icons.direction()}
@@ -347,7 +429,55 @@ const JobStart = ({navigation, route}) => {
     );
   };
 
-  const swiperBtn = () => {
+  const headerMenu = () => {
+    return (
+      <Menu
+        visible={menuVisible}
+        anchor={
+          <TouchableHighlight onPress={() => setMenuVisible(true)}>
+            {icons.threeDots(colors.white)}
+          </TouchableHighlight>
+        }
+        onRequestClose={() => setMenuVisible(false)}>
+        {job_routes[currPoint]?.route_status == 'reached' &&
+          job_routes[currPoint]?.purpose == 'pickup' &&
+          timer == 0 && (
+            <MenuItem
+              onPress={() => {
+                setMenuVisible(false);
+                navigation.navigate(routes.jobFinish, {
+                  jobId,
+                  type: 'cancelJob',
+                });
+              }}>
+              <Regular fontSize={14}>No Show</Regular>
+            </MenuItem>
+          )}
+
+        <MenuDivider />
+        {/* <MenuItem
+          onPress={() => {
+            setMenuVisible(false);
+            navigation.navigate(routes.passengerBanner);
+          }}>
+          <Regular fontSize={14}>Banner</Regular>
+        </MenuItem>
+        <MenuDivider /> */}
+        <MenuItem
+          onPress={() => {
+            setMenuVisible(false);
+            navigation.navigate(routes.jobsDetail, {
+              type: 'upcoming',
+              jobId,
+            });
+          }}>
+          <Regular fontSize={14}>Job Detail</Regular>
+        </MenuItem>
+      </Menu>
+    );
+  };
+
+  const swiperBtn = ({onSwipeStart, onSwipeEnd}) => {
     return (
       <View
         style={{
@@ -371,10 +501,14 @@ const JobStart = ({navigation, route}) => {
           forceCompleteSwipe={forceComplete => {
             forceCompleteCallback = forceComplete;
           }}
+          onSwipeStart={onSwipeStart}
           finishRemainingSwipeAnimationDuration={finishSwipeAnimDuration}
           shouldResetAfterSuccess={false}
           disableActiveOpacity={true}
-          onSwipeSuccess={handleSwipe}
+          onSwipeSuccess={() => {
+            handleSwipe(), onSwipeEnd();
+          }}
+          onSwipeFail={onSwipeEnd}
           railStyles={{
             backgroundColor:
               routeDiff() == 'reached' || routeDiff() == 'picked'
@@ -512,7 +646,7 @@ const JobStart = ({navigation, route}) => {
           job_routes?.[currPoint].contact_number !== '' && (
             <>
               <Divider height={1} mb={15} mt={10} />
-              <View style={__styles.contacts_container}>
+              <View style={styles.contacts_container}>
                 <Title>Contacts</Title>
 
                 <Row style={{gap: 60}} alignItems="center" marginTop={7}>
@@ -529,7 +663,7 @@ const JobStart = ({navigation, route}) => {
                           `sms:${item?.job_routes[currPoint].contact_number}`,
                         )
                       }
-                      style={__styles.social_icon_wrapper}>
+                      style={styles.social_icon_wrapper}>
                       {icons.sms()}
                     </TouchableOpacity>
                     <TouchableOpacity
@@ -539,7 +673,7 @@ const JobStart = ({navigation, route}) => {
                           `tel:${item?.job_routes[currPoint].contact_number}`,
                         )
                       }
-                      style={__styles.social_icon_wrapper}>
+                      style={styles.social_icon_wrapper}>
                       {icons.call()}
                     </TouchableOpacity>
                     <TouchableOpacity
@@ -549,7 +683,7 @@ const JobStart = ({navigation, route}) => {
                           `whatsapp://send?text=&phone=${item?.job_routes[currPoint].contact_number}`,
                         )
                       }
-                      style={__styles.social_icon_wrapper}>
+                      style={styles.social_icon_wrapper}>
                       {icons.whatsap()}
                     </TouchableOpacity>
                   </Row>
@@ -574,34 +708,87 @@ const JobStart = ({navigation, route}) => {
     );
   };
 
+  const waitingTimeView = () => {
+    if (user?.company_settings?.waitingTime == 0) return null;
+    if (timer == 0) return null;
+    return (
+      <View style={styles.timer_container}>
+        <Flex>
+          <Row style={{gap: 10}}>
+            {icons.deadLine()}
+            <Title color={colors.green}>Waiting for client</Title>
+          </Row>
+        </Flex>
+        <Flex>
+          <Title color="#ff9300">
+            {dayjs.utc(timer * 1000).format('mm:ss')}
+          </Title>
+        </Flex>
+      </View>
+    );
+  };
+
+  const waitingMessageView = () => {
+    if (user?.company_settings?.waitingTime == 0) return null;
+    // if (timer == 0) return null;
+    return (
+      <View style={styles.waiting_message_container}>
+        <Flex style={styles.waiting_message_content}>
+          <Regular color="#806617">
+            {timer == 0
+              ? 'Now you can enter the reason for the passenger’s no show.'
+              : 'Cancel option will be available once the timer ends'}
+          </Regular>
+        </Flex>
+      </View>
+    );
+  };
+
   const bottoView = () => {
     return (
-      <View style={__styles.bottom_container}>
-        <ScrollView showsVerticalScrollIndicator={false} style={{}}>
+      <View style={styles.bottom_container}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          style={{}}
+          scrollEnabled={scrollEnabled}>
+          {job_routes[currPoint]?.route_status == 'reached' &&
+            job_routes[currPoint]?.purpose == 'pickup' && (
+              <>
+                {waitingTimeView()}
+                {waitingMessageView()}
+              </>
+            )}
+
           {jobsDetails()}
         </ScrollView>
 
         {/* {!loading && swiperBtn()} */}
-        {!loading && <FadeInView duration={400}>{swiperBtn()}</FadeInView>}
+        {!loading && (
+          <FadeInView duration={400}>
+            {swiperBtn({
+              onSwipeStart: () => setScrollEnabled(false),
+              onSwipeEnd: () => setScrollEnabled(true),
+            })}
+          </FadeInView>
+        )}
       </View>
     );
   };
   return (
     <RootView isInBottomTab>
       <MyHeader
-        rightView={() => (
-          <TouchableOpacity
-            onPress={() =>
-              navigation.navigate(routes.jobsDetail, {
-                // item: job_routes[currPoint],
-                type: 'upcoming',
-                jobId,
-              })
-            }>
-            {icons.details(colors.white)}
-          </TouchableOpacity>
-        )}
-        // title="Start Job"
+        // rightView={() => (
+        //   <TouchableOpacity
+        //     onPress={() =>
+        //       navigation.navigate(routes.jobsDetail, {
+        //         type: 'upcoming',
+        //         jobId,
+        //       })
+        //     }>
+        //     {icons.details(colors.white)}
+        //   </TouchableOpacity>
+        // )}
+        rightView={() => headerMenu()}
       />
       <View style={{flex: 1}}>
         {isObject(item) && (
@@ -616,7 +803,7 @@ const JobStart = ({navigation, route}) => {
   );
 };
 
-const __styles = StyleSheet.create({
+const styles = StyleSheet.create({
   bottom_container: {
     marginTop: 'auto',
     marginHorizontal: -10,
@@ -649,6 +836,28 @@ const __styles = StyleSheet.create({
     right: 0,
     bottom: 0,
   },
-});
 
+  // timer style
+  timer_container: {
+    backgroundColor: '#eaf4e9',
+    padding: 10,
+    borderRadius: 8,
+    marginBottom: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  // waiting message style
+  waiting_message_container: {
+    paddingLeft: 3,
+    backgroundColor: colors.yelow,
+    borderRadius: 5,
+    marginBottom: 10,
+  },
+  waiting_message_content: {
+    padding: 10,
+    // borderWidth: 1,
+    backgroundColor: '#fff3cd',
+    borderRadius: 5,
+  },
+});
 export default JobStart;

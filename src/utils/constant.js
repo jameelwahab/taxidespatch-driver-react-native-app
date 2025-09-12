@@ -24,4 +24,8 @@ export const statusColors = {
     bg: '#FF5C00',
     text: '#FFFFFF',
   },
+  passenger_not_available: {
+    bg: '#DE4841',
+    text: '#FFFFFF',
+  },
 };

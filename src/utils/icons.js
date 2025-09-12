@@ -308,6 +308,12 @@ export const icons = {
   threeDots: (color = colors.icons, size = 20) => (
     <Entypo name="dots-three-vertical" color={color} size={size} />
   ),
+  deadLine: (color = undefined, size = 20) => (
+    <Image
+      source={require('../assets/icons/deadline.png')}
+      style={{width: size, height: size, tintColor: color}}
+    />
+  ),
   upload: (color = colors.icons, size = 20) => (
     <Feather name="upload" color={color} size={size} />
   ),

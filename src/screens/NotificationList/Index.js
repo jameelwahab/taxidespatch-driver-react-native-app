@@ -105,8 +105,12 @@ const NotificationList = ({navigation}) => {
     setNotificationList(updatedNotificationList);
     console.log(updatedNotificationList);
     console.log(jobId, action);
+    // return;
     try {
       const res = await ACCEPT_JOB_REQUEST({navigation, jobId, action});
+      if (res.code == 200 && action == 'accepted') {
+        navigation.navigate(routes.jobsDetail, {jobId});
+      }
       if (updatedNotificationList.length === 0) {
         console.log('Dispatch------');
         dispatch(

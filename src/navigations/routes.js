@@ -1,3 +1,5 @@
+import PassengerBanner from '../screens/Jobs/JobStart/PassengerBanner';
+
 export const routes = {
   init: 'INIT_SCREEN',
 
@@ -22,4 +24,6 @@ export const routes = {
   jobStart: 'JOBS_START_SCREEN',
   jobFinish: 'JOBS_FINISH_SCREEN',
   notificationList: 'NOTIFICATION_LIST_SCREEN',
+  passengerBanner: 'PASSENGER_BANNER_SCREEN',
+  editDriverRemarks: 'EDIT_DRIVER_REMARKS_SCREEN',
 };

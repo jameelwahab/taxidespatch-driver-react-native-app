@@ -21,8 +21,9 @@ import MyLoader from '../../components/MyLoading';
 import {useDispatch, useSelector} from 'react-redux';
 import {selectUser, setUser} from '../../redux/reducers/userSlices';
 import {useFocusEffect} from '@react-navigation/native';
-import {setSettings} from '../../redux/reducers/settingSlice';
+import {selectSettings, setSettings} from '../../redux/reducers/settingSlice';
 import {routes} from '../../navigations/routes';
+import {storage} from '../../functions/mmkv';
 
 const Dashboard = ({navigation}) => {
   const {user} = useSelector(selectUser);
@@ -33,6 +34,9 @@ const Dashboard = ({navigation}) => {
   const [upcomeList, setUpComeList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const {companySettings} = useSelector(selectSettings);
+  const [timer, setTimer] = useState(0);
+  console.log(user, 'user______');
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -53,6 +57,7 @@ const Dashboard = ({navigation}) => {
           setSettings({
             privacyURL: res?.dashboard?.privacy_policy,
             termsURL: res?.dashboard?.privacy_policy,
+            // companySettings: res?.dashboard?.company_settings,
           }),
         );
       }
@@ -68,8 +73,58 @@ const Dashboard = ({navigation}) => {
     const res = await DRIVER_DETAIL({navigation});
     if (res?.code == 200) {
       dispatch(setUser({user: res.driver}));
+      // timerLogic();
     }
   }
+
+  const timestamp = time => {
+    const updatedAtISO = time;
+    const waitingSeconds = Number(user?.company_settings?.waitingTime || 0);
+    console.log(updatedAtISO, waitingSeconds, time, '___________');
+    if (updatedAtISO && waitingSeconds > 0) {
+      const updatedAtMs = new Date(updatedAtISO).getTime();
+      const nowMs = Date.now();
+
+      // difference in seconds
+      const elapsedSec = Math.floor((nowMs - updatedAtMs) / 1000);
+
+      // remaining waiting time
+      const remaining = waitingSeconds - elapsedSec;
+      setTimer(remaining > 0 ? remaining : 0);
+      // setTimer(10);
+    } else {
+      setTimer(0);
+      storage.delete('status_updated_at');
+    }
+  };
+  const timerLogic = () => {
+    const time = storage.getString('status_updated_at');
+    console.log(time, 'asyncTime____');
+    if (!time) {
+      setTimer(0);
+      return;
+    }
+    console.log(time, 'time_____');
+    timestamp(time);
+  };
+  useEffect(() => {
+    let interval = null;
+
+    if (timer > 0) {
+      interval = setInterval(() => {
+        setTimer(prev => {
+          if (prev <= 1) {
+            clearInterval(interval);
+            storage.delete('status_updated_at');
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+
+    return () => clearInterval(interval);
+  }, [timer > 0]);
 
   useFocusEffect(
     useCallback(() => {
@@ -180,7 +235,13 @@ const Dashboard = ({navigation}) => {
           }
           KeyExtractor={(_, index) => index.toString()}
           renderItem={({item, index}) => (
-            <JobView item={item} index={index} type={type} from={'dashboard'} />
+            <JobView
+              item={item}
+              index={index}
+              type={type}
+              from={'dashboard'}
+              timer={timer}
+            />
           )}
         />
       </View>

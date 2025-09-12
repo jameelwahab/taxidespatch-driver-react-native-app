@@ -47,6 +47,7 @@ const JobDetail = ({navigation, route}) => {
   const [reset, setReset] = useState(true);
   const [loader, setLoader] = useState(false);
   const [finishSwipeAnimDuration, setFinishSwipeAnimDuration] = useState(400);
+  const [notesEdit, setNotesEdit] = useState(false);
   const [selectedImg, setSelectedImg] = useState({
     isVisible: false,
     img: [],
@@ -61,10 +62,18 @@ const JobDetail = ({navigation, route}) => {
     const res = await JOB_DETAILS({jobId, navigation});
     if (res.code == 200) {
       setItem(res.job);
+      timestamp(
+        res.job.job_status_updated_date,
+        res.job.company_settings.no_show_remarks_time,
+      );
       setLoader(false);
     } else {
       setLoader(false);
     }
+  };
+
+  const callBack = () => {
+    getJobDetails();
   };
 
   useEffect(() => {
@@ -139,6 +148,28 @@ const JobDetail = ({navigation, route}) => {
     }
   }
 
+  const timestamp = (jobCompletedAt, remarksTime) => {
+    const updatedAtISO = jobCompletedAt;
+    const waitingSeconds = (Number(remarksTime) || 0) * 60;
+
+    if (updatedAtISO && waitingSeconds > 0) {
+      const updatedAtMs = new Date(updatedAtISO).getTime();
+      const nowMs = Date.now();
+
+      const elapsedSec = Math.floor((nowMs - updatedAtMs) / 1000);
+
+      const remaining = waitingSeconds - elapsedSec;
+
+      if (remaining > 0) {
+        setNotesEdit(true);
+      } else {
+        setNotesEdit(false);
+      }
+    } else {
+      setNotesEdit(false);
+    }
+  };
+
   const cycleAnimate = () => {
     Animated.sequence([
       Animated.timing(fadeRepeat, {
@@ -176,6 +207,7 @@ const JobDetail = ({navigation, route}) => {
   //   post request status
   const postRequestStatus = async (jobId, action) => {
     console.log(jobId, action);
+
     if (user?.unread_notifications_count == 1) {
       dispatch(
         setUser({
@@ -198,8 +230,13 @@ const JobDetail = ({navigation, route}) => {
 
     try {
       const res = await ACCEPT_JOB_REQUEST({navigation, jobId, action});
-      console.log('Full response', res);
+      console.log('Full response', action, jobId, res);
       if (res?.code == 200) {
+        if (action == 'accepted') {
+          console.log('accepted');
+          setItem(res?.job);
+          return;
+        }
         if (goBack && typeof goBack === 'function') {
           goBack(selectedTab);
         }
@@ -280,8 +317,11 @@ const JobDetail = ({navigation, route}) => {
             style={{textTransform: 'capitalize'}}
             fontFamily="B"
             color={statusColors[item.job_status]?.text}>
-            {item?.job_status === 'waiting' ? 'New Job' : item?.job_status}
-            {/* {item.job_status} */}
+            {item?.job_status === 'waiting'
+              ? 'New Job'
+              : item?.job_status == 'passenger_not_available'
+              ? 'No Show'
+              : item?.job_status}
           </Description>
         </View>
       </Flex>
@@ -386,8 +426,22 @@ const JobDetail = ({navigation, route}) => {
   const jobCompletedView = () => {
     return (
       <Flex mt={15}>
-        <Row>
+        <Row justifyContent="space-between">
           <Title>{"Driver's Remarks"}</Title>
+
+          {item?.job_status == 'passenger_not_available' &&
+            notesEdit == true && (
+              <TouchableOpacity
+                style={__styles.edit_icon_container}
+                onPress={() =>
+                  navigation.navigate(routes.editDriverRemarks, {
+                    job: item,
+                    callBack,
+                  })
+                }>
+                {icons.edit2(colors.icons, 16)}
+              </TouchableOpacity>
+            )}
         </Row>
         <View style={__styles.deiver_remarks_container}>
           <Title fontSize={12} fontFamily="B" marginTop={10}>
@@ -443,9 +497,11 @@ const JobDetail = ({navigation, route}) => {
         {isObject(item) && (
           <ScrollView showsVerticalScrollIndicator={false}>
             <View style={__styles.taskView}>
-              <Title fontSize={20} color={colors.primary}>
-                {item.name}
-              </Title>
+              {!!item?.name && (
+                <Title fontSize={20} color={colors.primary}>
+                  {item.name}
+                </Title>
+              )}
               <Row marginTop={5} alignItems="center">
                 <Row alignItems="center">
                   <CircaleIconView
@@ -491,9 +547,11 @@ const JobDetail = ({navigation, route}) => {
                 item.payment_method,
                 true,
               )}
-              {detailView(icons.pound, 'Detail', item.description, false)}
+              {!!item?.description &&
+                detailView(icons.pound, 'Detail', item.description, false)}
             </View>
-            {item?.job_status == 'completed' &&
+            {(item?.job_status == 'completed' ||
+              item?.job_status == 'passenger_not_available') &&
               (!!item?.feedback?.note || isArray(item?.feedback?.images)) &&
               jobCompletedView()}
             <Row marginTop={15} paddingHorizontal={10}>
@@ -765,5 +823,11 @@ const __styles = StyleSheet.create({
     backgroundColor: colors.white,
     padding: 5,
     marginTop: 10,
+  },
+  edit_icon_container: {
+    width: 30,
+    height: 25,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });

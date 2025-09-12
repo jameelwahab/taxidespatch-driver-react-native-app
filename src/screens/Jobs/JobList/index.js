@@ -50,6 +50,10 @@ const JobList = ({navigation}) => {
       key: 'completed',
     },
     {
+      title: 'No Show',
+      key: 'passenger_not_available',
+    },
+    {
       title: 'Cancelled',
       key: 'cancelled',
     },
@@ -169,7 +173,7 @@ const JobList = ({navigation}) => {
                 {item.title}
               </Regular>
               <Description color={active ? colors.white : 'gray'}>
-                {item?.count}
+                {item?.count || 0}
               </Description>
             </Pressable>
           );

@@ -18,18 +18,22 @@ import {COMPLETE_JOBS} from '../../../DAL';
 import useBackHandler from '../../../functions/useBackHandler';
 import {stopBackgroundLocationTracking} from '../../../functions/watchPosition';
 
-const scheme = object().shape({
-  notes: string().required('Remarks are required'),
-});
-
 const JobFinish = ({navigation, route}) => {
-  const {jobId} = route.params;
+  const {jobId, type} = route.params;
+  console.log(type, 'type');
   const [loading, setLoading] = useState(false);
   const [finishSwipeAnimDuration, setFinishSwipeAnimDuration] = useState(400);
   const [scrollEnabled, setScrollEnabled] = useState(true);
 
   let forceResetLastButton = null;
   let forceCompleteCallback = null;
+  const scheme = object().shape({
+    notes: string().required(
+      !!type
+        ? 'Please provide notes before marking this job as No Show.'
+        : 'Remarks are required',
+    ),
+  });
 
   const {handleChange, values, handleSubmit, setFieldValue, errors, touched} =
     useFormik({
@@ -54,7 +58,7 @@ const JobFinish = ({navigation, route}) => {
             navigation,
             data: {
               job_id: jobId,
-              job_status: 'completed',
+              job_status: !!type ? 'passenger_not_available' : 'completed',
               images: img_res,
               note: val.notes,
             },
@@ -166,7 +170,7 @@ const JobFinish = ({navigation, route}) => {
             includeFontPadding: false,
             fontFamily: fonts.bold,
           }}
-          title="Finish the job"
+          title={type == 'cancelJob' ? 'Submit' : 'Finish the job'}
         />
       </View>
     );
@@ -176,10 +180,11 @@ const JobFinish = ({navigation, route}) => {
     return (
       <View>
         <View style={{marginTop: 15}}>
-          <Title>Job Feedback</Title>
+          <Title>{!!type ? 'Mark as No Show' : 'Job Feedback'}</Title>
           <Description>
-            Please give us your feedback how it went with this job. So that we
-            could improve your experience in future.
+            {type
+              ? 'The client did not arrive at the pickup location. Please provide a reason before marking this job as No Show.'
+              : 'Please give us your feedback on how it went with this job, so that we can improve your experience in the future.'}
           </Description>
         </View>
 
@@ -207,9 +212,13 @@ const JobFinish = ({navigation, route}) => {
         />
 
         <MyInputs
-          label="Remarks"
+          label={type == 'cancelJob' ? 'Notes*' : 'Remarks*'}
           value={values.notes}
-          placeholder="Please write down about your experience"
+          placeholder={
+            type == 'cancelJob'
+              ? 'Enter reason or details...'
+              : 'Please write down about your experience'
+          }
           handleChange={handleChange('notes')}
           multiline={true}
           textAlignVertical={'top'}
@@ -224,9 +233,9 @@ const JobFinish = ({navigation, route}) => {
   return (
     <RootView>
       <MyHeader
-        title="Job Finish"
-        hideBackButton
+        title={type == 'cancelJob' ? 'Proof of Visit' : 'Job Finish'}
         style={{marginHorizontal: -10}}
+        hideBackButton={type != 'cancelJob'}
       />
       <MyKeyboardAvoidingView scrollEnabled={scrollEnabled}>
         {forms()}

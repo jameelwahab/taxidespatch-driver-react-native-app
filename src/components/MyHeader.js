@@ -26,6 +26,7 @@ const MyHeader = ({
   rightIconOnPress,
   rightView,
   redDot = false,
+  backgroundColor,
 }) => {
   const user = '';
   const unreadCount = 2;

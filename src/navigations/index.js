@@ -22,6 +22,9 @@ import {setSettings} from '../redux/reducers/settingSlice';
 import {useDispatch} from 'react-redux';
 import {INIT_WITHOUT_TOKEN} from '../DAL';
 import NotificationList from '../screens/NotificationList/Index';
+import {Screen} from 'react-native-screens';
+import PassengerBanner from '../screens/Jobs/JobStart/PassengerBanner';
+import EditDriverRemarks from '../screens/Jobs/EditDriverRemarks';
 
 const Stack = createNativeStackNavigator();
 
@@ -81,6 +84,11 @@ const AppStack = () => {
       <Stack.Screen
         name={routes.notificationList}
         component={NotificationList}
+      />
+      <Stack.Screen name={routes.passengerBanner} component={PassengerBanner} />
+      <Stack.Screen
+        name={routes.editDriverRemarks}
+        component={EditDriverRemarks}
       />
     </Stack.Navigator>
   );

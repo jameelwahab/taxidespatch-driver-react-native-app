@@ -57,9 +57,7 @@ const ImageSelector = ({
         })
           .then(image => {
             onImagePicked(
-              multiple
-                ? [makeImageObject(image)]
-                : makeImageObject(image),
+              multiple ? [makeImageObject(image)] : makeImageObject(image),
             );
             setTimeout(() => closeModal(), 500);
           })
@@ -221,7 +219,7 @@ const __modalStyle = StyleSheet.create({
   },
   innerView: {
     paddingTop: 15,
-    paddingBottom: 10,
+    paddingBottom: Platform.OS == 'ios' ? 10 : 60,
     paddingHorizontal: 15,
   },
   iconView: {
