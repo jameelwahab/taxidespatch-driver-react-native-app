@@ -212,30 +212,40 @@ const JobView = ({
               {divider()}
               {/* <View style={{ height: "100%", width: 1, backgroundColor: colors.border, opacity: 0.2 }} /> */}
 
-              <Flex flex={1} ml={10}>
+              <Flex flex={1} ml={5}>
                 <Row>
                   <Regular fontFamily="b">Luggages</Regular>
                 </Row>
                 <Row marginTop={5}>
-                  <Row style={{paddingRight: 15}}>
+                  <Row style={{paddingRight: 5}}>
                     <CircaleIconView
                       icon={() => icons.handBag(colors.dropPointer, 8)}
                       color={colors.dropPointer}
                       size={15}
                     />
-                    <Description style={{marginLeft: 5}}>
+                    <Description style={{marginLeft: 3}}>
                       {valInArrayAddition('number_of_handbags')}
                     </Description>
                   </Row>
 
+                  <Row style={{paddingRight: 5}}>
+                    <CircaleIconView
+                      icon={() => icons.smLuggage(colors.dropPointer, 8)}
+                      color={colors.dropPointer}
+                      size={15}
+                    />
+                    <Description style={{marginLeft: 3}}>
+                      {valInArrayAddition('number_of_big_bags')}
+                    </Description>
+                  </Row>
                   <Row>
                     <CircaleIconView
                       icon={() => icons.luggage(colors.dropPointer, 8)}
                       color={colors.dropPointer}
                       size={15}
                     />
-                    <Description style={{marginLeft: 5}}>
-                      {valInArrayAddition('number_of_big_bags')}
+                    <Description style={{marginLeft: 3}}>
+                      {valInArrayAddition('number_of_xl_bags')}
                     </Description>
                   </Row>
                 </Row>

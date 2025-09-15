@@ -388,7 +388,8 @@ const JobDetail = ({navigation, route}) => {
     return (
       <Row
         alignItems="center"
-        style={{gap: 10}}
+        // style={{gap: 10}}
+        gap={10}
         marginTop={15}
         marginBottom={20}>
         <TouchableOpacity
@@ -636,7 +637,9 @@ const JobDetail = ({navigation, route}) => {
                                 {item.type != 'dropoff' && (
                                   <>
                                     {!!item?.number_of_adults && (
-                                      <Row alignItems="center">
+                                      <Row
+                                        alignItems="center"
+                                        style={{marginLeft: 5}}>
                                         <CircaleIconView
                                           icon={() =>
                                             icons.person(colors.secondary, 10)
@@ -654,13 +657,34 @@ const JobDetail = ({navigation, route}) => {
                                       </Row>
                                     )}
 
+                                    {!!item?.number_of_children && (
+                                      <Row
+                                        alignItems="center"
+                                        style={{marginLeft: 5}}>
+                                        <CircaleIconView
+                                          icon={() =>
+                                            icons.child(colors.secondary, 10)
+                                          }
+                                          color={colors.secondary}
+                                          size={18}
+                                        />
+                                        <Flex ml={2}>
+                                          <Regular
+                                            fontFamily="M"
+                                            color={colors.primary}>
+                                            {item?.number_of_children}
+                                          </Regular>
+                                        </Flex>
+                                      </Row>
+                                    )}
+
                                     {!!item?.number_of_handbags && (
                                       <Row
-                                        style={{marginLeft: 10}}
+                                        style={{marginLeft: 5}}
                                         alignItems="center">
                                         <CircaleIconView
                                           icon={() =>
-                                            icons.luggage(
+                                            icons.handBag(
                                               colors.dropPointer,
                                               10,
                                             )
@@ -680,11 +704,11 @@ const JobDetail = ({navigation, route}) => {
 
                                     {!!item?.number_of_big_bags && (
                                       <Row
-                                        style={{marginLeft: 10}}
+                                        style={{marginLeft: 5}}
                                         alignItems="center">
                                         <CircaleIconView
                                           icon={() =>
-                                            icons.handBag(
+                                            icons.smLuggage(
                                               colors.dropPointer,
                                               10,
                                             )
@@ -697,6 +721,30 @@ const JobDetail = ({navigation, route}) => {
                                             fontFamily="M"
                                             color={colors.primary}>
                                             {item.number_of_big_bags}
+                                          </Regular>
+                                        </Flex>
+                                      </Row>
+                                    )}
+
+                                    {!!item?.number_of_xl_bags && (
+                                      <Row
+                                        style={{marginLeft: 5}}
+                                        alignItems="center">
+                                        <CircaleIconView
+                                          icon={() =>
+                                            icons.luggage(
+                                              colors.dropPointer,
+                                              10,
+                                            )
+                                          }
+                                          color={colors.dropPointer}
+                                          size={18}
+                                        />
+                                        <Flex ml={2}>
+                                          <Regular
+                                            fontFamily="M"
+                                            color={colors.primary}>
+                                            {item.number_of_xl_bags}
                                           </Regular>
                                         </Flex>
                                       </Row>

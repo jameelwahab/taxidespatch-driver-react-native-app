@@ -39,7 +39,7 @@ const DoubleTap = ({
           justifyContent: 'center',
         },
       ]}
-      activeOpacity={0.7}>
+      activeOpacity={0.5}>
       {children}
     </TouchableOpacity>
   );
