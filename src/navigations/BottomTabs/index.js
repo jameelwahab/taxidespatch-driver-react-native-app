@@ -36,7 +36,7 @@ const BottomTabs = ({ navigation, route }) => {
 
   async function requestUserPermissionAndCreateChannel() {
     const authorizationStatus = await notifee.requestPermission();
-    console.log(authorizationStatus,"authorizationStatus")
+    console.log(authorizationStatus, "authorizationStatus")
     if (authorizationStatus === messaging.AuthorizationStatus.AUTHORIZED) {
       console.log('Notification permission granted');
     } else {
@@ -167,7 +167,7 @@ const BottomTabs = ({ navigation, route }) => {
           title: 'Profile',
           tabBarIcon: ({ focused }) => (
             <View>
-              {user?.image == null ? (
+              {!!user?.image ? (
                 <View
                   style={{
                     height: 30,
