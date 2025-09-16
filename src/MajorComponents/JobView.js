@@ -1,13 +1,13 @@
-import {View, TouchableOpacity, StyleSheet} from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import React from 'react';
-import {useNavigation} from '@react-navigation/native';
-import {colors, icons} from '../utils';
-import {statusColors} from '../utils/constant';
-import {Row, Flex} from '../UIComponents/FlexViews';
+import { useNavigation } from '@react-navigation/native';
+import { colors, icons } from '../utils';
+import { statusColors } from '../utils/constant';
+import { Row, Flex } from '../UIComponents/FlexViews';
 import CircaleIconView from '../components/CircleIconView';
-import {Regular, Title, Description} from '../components/Typography';
+import { Regular, Title, Description } from '../components/Typography';
 import clipName from '../functions/clipName';
-import {routes} from '../navigations/routes';
+import { routes } from '../navigations/routes';
 import dayjs from 'dayjs';
 
 const JobView = ({
@@ -42,9 +42,9 @@ const JobView = ({
 
   function checkValid() {
     if (item.job_routes[item.job_routes.length - 1].route_status == 'dropped') {
-      navigation.navigate(routes.jobFinish, {jobId: item._id});
+      navigation.navigate(routes.jobFinish, { jobId: item._id });
     } else {
-      navigation.navigate(routes.jobStart, {jobId: item._id});
+      navigation.navigate(routes.jobStart, { jobId: item._id });
     }
   }
 
@@ -54,7 +54,7 @@ const JobView = ({
     return (
       <View style={style.timer_container}>
         <Flex>
-          <Row style={{gap: 10}}>
+          <Row style={{ gap: 10 }}>
             {icons.deadLine()}
             <Title color={colors.green}>Waiting for client</Title>
           </Row>
@@ -75,10 +75,10 @@ const JobView = ({
         item.job_status == 'live'
           ? checkValid()
           : navigation.navigate(routes.jobsDetail, {
-              jobId: item._id,
-              goBack: callBack,
-              selectedTab: tab,
-            })
+            jobId: item._id,
+            goBack: callBack,
+            selectedTab: tab,
+          })
       }
       style={[
         {
@@ -88,9 +88,9 @@ const JobView = ({
           borderRadius: 10,
           marginBottom: 10,
         },
-        hideStatus && {paddingTop: 10},
+        hideStatus && { paddingTop: 10 },
       ]}>
-      {tab == '0' && (
+      {tab == '0' ? (
         <Row justifyContent="center">
           <View
             style={{
@@ -103,26 +103,27 @@ const JobView = ({
             }}>
             <Regular
               color={statusColors[item?.job_status].text}
-              style={{textTransform: 'capitalize'}}>
+              style={{ textTransform: 'capitalize' }}>
               {item?.job_status === 'waiting'
                 ? 'New Job'
                 : item?.job_status == 'passenger_not_available'
-                ? 'No Show'
-                : item?.job_status}
+                  ? 'No Show'
+                  : item?.job_status}
             </Regular>
           </View>
-        </Row>
-      )}
+        </Row>) :
+        <View style={{ height: 10 }} />
+      }
       {(!!timer || timer > 0) && waitingTimeView()}
       {!!item?.name && (
         <Row alignItems="center">
-          <View style={{marginLeft: 5}}>
+          <View style={{ marginLeft: 5 }}>
             <Title style={{}}>{item.name}</Title>
           </View>
         </Row>
       )}
       {true && (
-        <View style={{marginTop: 15, paddingHorizontal: 10}}>
+        <View style={{ marginTop: 15, paddingHorizontal: 10 }}>
           <View style={{}}>
             <Row style={{}} alignItems="center" justifyContent="space-between">
               <Flex flex={1}>
@@ -152,7 +153,7 @@ const JobView = ({
                   <Flex ml={3}>
                     <Description
                       fontFamily="s"
-                      style={{textTransform: 'capitalize'}}>
+                      style={{ textTransform: 'capitalize' }}>
                       {item.payment_method}
                     </Description>
                   </Flex>
@@ -181,18 +182,18 @@ const JobView = ({
 
           {/* <Divider height={1} mt={10} mb={10} /> */}
 
-          <View style={{marginTop: 15}}>
+          <View style={{ marginTop: 15 }}>
             <Row alignItems="center" justifyContent="space-between">
               <Flex flex={1}>
                 <Regular fontFamily="b">Passengers</Regular>
                 <Row marginTop={5}>
-                  <Row style={{paddingRight: 15}} alignItems="center">
+                  <Row style={{ paddingRight: 15 }} alignItems="center">
                     <CircaleIconView
                       icon={() => icons.person(colors.pickerPointer, 8)}
                       color={colors.pickerPointer}
                       size={15}
                     />
-                    <Description style={{marginLeft: 5}}>
+                    <Description style={{ marginLeft: 5 }}>
                       {valInArrayAddition('number_of_adults')}
                     </Description>
                   </Row>
@@ -203,7 +204,7 @@ const JobView = ({
                       color={colors.pickerPointer}
                       size={18}
                     />
-                    <Description style={{marginLeft: 5}}>
+                    <Description style={{ marginLeft: 5 }}>
                       {valInArrayAddition('number_of_children')}
                     </Description>
                   </Row>
@@ -217,24 +218,24 @@ const JobView = ({
                   <Regular fontFamily="b">Luggages</Regular>
                 </Row>
                 <Row marginTop={5}>
-                  <Row style={{paddingRight: 5}}>
+                  <Row style={{ paddingRight: 5 }}>
                     <CircaleIconView
                       icon={() => icons.handBag(colors.dropPointer, 8)}
                       color={colors.dropPointer}
                       size={15}
                     />
-                    <Description style={{marginLeft: 3}}>
+                    <Description style={{ marginLeft: 3 }}>
                       {valInArrayAddition('number_of_handbags')}
                     </Description>
                   </Row>
 
-                  <Row style={{paddingRight: 5}}>
+                  <Row style={{ paddingRight: 5 }}>
                     <CircaleIconView
                       icon={() => icons.smLuggage(colors.dropPointer, 8)}
                       color={colors.dropPointer}
                       size={15}
                     />
-                    <Description style={{marginLeft: 3}}>
+                    <Description style={{ marginLeft: 3 }}>
                       {valInArrayAddition('number_of_big_bags')}
                     </Description>
                   </Row>
@@ -244,7 +245,7 @@ const JobView = ({
                       color={colors.dropPointer}
                       size={15}
                     />
-                    <Description style={{marginLeft: 3}}>
+                    <Description style={{ marginLeft: 3 }}>
                       {valInArrayAddition('number_of_xl_bags')}
                     </Description>
                   </Row>
@@ -263,11 +264,11 @@ const JobView = ({
                 size={15}
               /> */}
 
-                  <Description style={{marginLeft: 5}} fontFamily="s">
+                  <Description style={{ marginLeft: 5 }} fontFamily="s">
                     {firstPickup
                       ? dayjs(firstPickup?.date).format('MMM DD,') +
-                        ' ' +
-                        firstPickup?.time
+                      ' ' +
+                      firstPickup?.time
                       : 'N/A'}
                   </Description>
                 </Row>
@@ -276,7 +277,7 @@ const JobView = ({
           </View>
         </View>
       )}
-      <View style={{marginTop: 15}}>
+      <View style={{ marginTop: 15 }}>
         {item.job_routes.map((x, i) => (
           <Row alignItems="center" marginTop={5} key={i}>
             {icons.location(x?.purpose == 'pickup' ? '#428D4D' : '#D73131', 15)}
@@ -284,7 +285,7 @@ const JobView = ({
               <Description
                 fontFamily="s"
                 numberOfLines={1}
-                style={{paddingRight: 20}}>
+                style={{ paddingRight: 20 }}>
                 {x?.location?.address}
               </Description>
             </Flex>

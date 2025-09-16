@@ -501,9 +501,13 @@ const JobDetail = ({navigation, route}) => {
                     color={colors.secondary}
                     size={15}
                   />
-                  <Flex ml={3}>
-                    <Regular>
-                      {dayjs(item.createdAt).format('ddd, MMM DD YYYY hh:mm A')}
+               <Flex ml={3}>
+                    <Regular >
+                      {dayjs(
+                        item?.job_routes.find(x => x?.purpose == 'pickup')?.date,
+                      ).format('MMM DD, YYYY') +
+                        ' ' +
+                        item?.job_routes.find(x => x?.purpose == 'pickup')?.time}
                     </Regular>
                   </Flex>
                 </Row>
