@@ -30,7 +30,7 @@ import {routes} from '../../../navigations/routes';
 import CircaleIconView from '../../../components/CircleIconView';
 import MyLoader from '../../../components/MyLoading';
 import {JOB_DETAILS, JOBS_STATUS} from '../../../DAL';
-import {showErrorToast} from '../../../functions/showToast';
+import {showErrorToast, showInfoToast} from '../../../functions/showToast';
 import distanceCalculate from '../../../functions/distanceCalculate';
 import checkLocation from '../../../functions/checkLocation';
 import MapView, {Marker} from 'react-native-maps';
@@ -41,8 +41,7 @@ import {isObject} from 'formik';
 import isArray from '../../../functions/isArray';
 import {FloatingAction} from 'react-native-floating-action';
 import FadeInView from '../../../animation/FadeView';
-import {Menu, MenuItem, MenuDivider} from 'react-native-material-menu';
-import {selectSettings} from '../../../redux/reducers/settingSlice';
+import {Menu, MenuItem} from 'react-native-material-menu';
 import dayjs from 'dayjs';
 import {selectUser} from '../../../redux/reducers/userSlices';
 import {storage} from '../../../functions/mmkv';
@@ -91,6 +90,7 @@ const JobStart = ({navigation, route}) => {
   const [item, setItem] = useState(null);
   const [timer, setTimer] = useState(0);
   const [finishSwipeAnimDuration, setFinishSwipeAnimDuration] = useState(400);
+  console.log(user, 'user___');
 
   const getJobDetails = async () => {
     setLoading(true);
@@ -126,7 +126,7 @@ const JobStart = ({navigation, route}) => {
           setCurrPoint(++i);
           break;
         }
-        if (i === 0) {
+        if (i == 0) {
           if (
             res.job.job_routes[i].route_status == 'reached' &&
             res.job.job_routes[i].purpose == 'pickup'
@@ -182,10 +182,10 @@ const JobStart = ({navigation, route}) => {
       // setTimer(10);
     } else {
       setTimer(0);
-      storage.delete('status_updated_at');
+      // storage.delete('status_updated_at');s
     }
   };
-
+  console.log(item, 'job');
   const isReached = () => {
     console.log(currLocation, 'Position');
     if (!isObject(currLocation)) return false;
@@ -196,12 +196,12 @@ const JobStart = ({navigation, route}) => {
       job_routes[currPoint].location.lng,
     );
 
-    console.log(distance, 'distance');
+    console.log(distance < 150, 'distance 123');
 
-    if (distance < 150) {
+    if (distance < item?.company_settings?.radius) {
       return true;
     }
-    return true;
+    return __DEV__ ? true : false;
   };
 
   const showdistance = () => {
@@ -349,15 +349,15 @@ const JobStart = ({navigation, route}) => {
 
   function routeDiff() {
     if (
-      job_routes[currPoint].route_status == undefined ||
-      job_routes[currPoint].route_status == 'pending'
+      job_routes[currPoint]?.route_status == undefined ||
+      job_routes[currPoint]?.route_status == 'pending'
     )
       return 'heading_toward';
-    else if (job_routes[currPoint].route_status == 'heading_toward')
+    else if (job_routes[currPoint]?.route_status == 'heading_toward')
       return 'reached';
-    else if (job_routes[currPoint].route_status == 'reached')
-      return job_routes[currPoint].purpose == 'pickup' ? 'picked' : 'dropped';
-    else if (job_routes[currPoint].route_status == 'picked')
+    else if (job_routes[currPoint]?.route_status == 'reached')
+      return job_routes[currPoint]?.purpose == 'pickup' ? 'picked' : 'dropped';
+    else if (job_routes[currPoint]?.route_status == 'picked')
       return 'heading_toward';
   }
 
@@ -419,20 +419,16 @@ const JobStart = ({navigation, route}) => {
         <View style={styles.direction_btn_wrapper}>
           <FloatingAction
             actions={actions}
-            floatingIcon={icons.direction()}
+            floatingIcon={
+              <Flex alignItems="center" justifyContent="center">
+                {icons.direction()}
+                <Title fontSize={8}>Direction</Title>
+              </Flex>
+            }
             color={colors.white}
             onPressItem={handleActionPress}
             showBackground={false}
           />
-          <Title
-            fontSize={7}
-            style={{
-              position: 'realtive',
-              bottom: 38,
-              right: 42,
-            }}>
-            Direction
-          </Title>
         </View>
       </Pressable>
     );
@@ -489,6 +485,8 @@ const JobStart = ({navigation, route}) => {
     );
   };
 
+  console.log(routeDiff(), 'routeDiff');
+
   const swiperBtn = ({onSwipeStart, onSwipeEnd}) => {
     return (
       <View
@@ -499,7 +497,7 @@ const JobStart = ({navigation, route}) => {
           bottom: 0,
           paddingBottom: '20',
 
-          backgroundColor: colors.white,
+          backgroundColor: '#f5f5f5',
         }}>
         <SwipeButton
           railBackgroundColor={
@@ -575,7 +573,7 @@ const JobStart = ({navigation, route}) => {
         <Regular>{showdistance()}</Regular>
         <Animated.View style={{opacity: opacityEffect}}>
           <Title fontFamily="b">
-            {job_routes[currPoint].purpose == 'pickup'
+            {job_routes[currPoint]?.purpose == 'pickup'
               ? 'Picking up Passengers'
               : 'Dropping off Passengers'}
           </Title>
@@ -584,19 +582,48 @@ const JobStart = ({navigation, route}) => {
             {job_routes[currPoint]?.location?.address}
           </Regular>
 
-          {!!job_routes[currPoint].passenger_name && (
-            <DoubleTap
-              height={23}
-              onDoubleTap={() =>
-                navigation.navigate(routes.passengerBanner, {
-                  title: job_routes[currPoint].passenger_name,
-                })
-              }>
-              <Row alignItems="center" gap={10}>
-                <Title>Passenger:</Title>
-                <Regular>{job_routes[currPoint].passenger_name}</Regular>
-              </Row>
-            </DoubleTap>
+          {!!job_routes[currPoint]?.passenger_name && (
+            <>
+              <DoubleTap
+                height={25}
+                onSingleTap={() => {
+                  showInfoToast(
+                    '',
+                    'Double-tap passenger name to open banner.',
+                  );
+                }}
+                onDoubleTap={() =>
+                  navigation.navigate(routes.passengerBanner, {
+                    title: job_routes[currPoint].passenger_name,
+                    companyInfo: item?.company_info,
+                  })
+                }>
+                <Row alignItems="center" gap={10}>
+                  <Title>Passenger:</Title>
+                  <Regular>{job_routes[currPoint].passenger_name}</Regular>
+                  {/* {icons.doubleTap(colors.green)} */}
+                  {icons.fullScreen()}
+                </Row>
+              </DoubleTap>
+
+              {/* <View
+                style={[
+                  styles.waiting_message_container,
+                  {marginTop: 10, backgroundColor: colors.green},
+                ]}>
+                <Flex
+                  style={[
+                    styles.waiting_message_content,
+                    {backgroundColor: colors.lighGreen},
+                  ]}>
+                  <Row justifyContent="space-between" alignItems="center">
+                    <Regular color={colors.green}>
+                      Double-tap passenger name to open banner.
+                    </Regular>
+                  </Row>
+                </Flex>
+              </View> */}
+            </>
           )}
         </Animated.View>
 
@@ -679,12 +706,12 @@ const JobStart = ({navigation, route}) => {
               <View style={styles.contacts_container}>
                 <Title>Contacts</Title>
 
-                <Row gap={60} alignItems="center" marginTop={7}>
+                <Row gap={50} alignItems="center">
                   <Regular>
                     {item?.job_routes[currPoint].contact_number}
                   </Regular>
                   <Row
-                    justifyContent="space-between"
+                    gap={Platform.OS == 'ios' ? 35 : 25}
                     style={{flex: 1, marginRight: 2}}>
                     <TouchableOpacity
                       activeOpacity={0.8}
@@ -694,7 +721,7 @@ const JobStart = ({navigation, route}) => {
                         )
                       }
                       style={styles.social_icon_wrapper}>
-                      {icons.sms()}
+                      {icons.chat()}
                     </TouchableOpacity>
                     <TouchableOpacity
                       activeOpacity={0.8}
@@ -724,7 +751,7 @@ const JobStart = ({navigation, route}) => {
 
         {!!job_routes[currPoint].note && (
           <>
-            <Divider height={1} mb={15} />
+            <Divider height={1} mb={10} />
 
             <Animated.View style={{overflow: 'hidden'}}>
               <Title>Notes</Title>
@@ -750,7 +777,7 @@ const JobStart = ({navigation, route}) => {
           </Row>
         </Flex>
         <Flex>
-          <Title color="#ff9300">
+          <Title color={colors.orange}>
             {dayjs.utc(timer * 1000).format('mm:ss')}
           </Title>
         </Flex>
@@ -765,7 +792,7 @@ const JobStart = ({navigation, route}) => {
       <View style={styles.waiting_message_container}>
         <Flex style={styles.waiting_message_content}>
           <Row justifyContent="space-between" alignItems="center">
-            <Regular color="#806617">
+            <Regular color={colors.orangeLight}>
               {timer == 0
                 ? 'No Show option is now available.'
                 : 'Passenger No Show option will be available once the timer ends.'}
@@ -778,7 +805,7 @@ const JobStart = ({navigation, route}) => {
                     jobId,
                     type: 'cancelJob',
                     lastPickup: lastJobRoute(),
-                    callBack,
+                    // callBack,
                   })
                 }>
                 <Title fontFamily="S" fontSize={13} color={colors.white}>
@@ -856,21 +883,29 @@ const styles = StyleSheet.create({
     marginTop: 'auto',
     marginHorizontal: -10,
     paddingHorizontal: 10,
-    paddingTop: 20,
-    backgroundColor: colors.white,
+    paddingTop: 10,
+    // backgroundColor: colors.white,
+    backgroundColor: '#f5f5f5',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    maxHeight: 430,
+    maxHeight: Platform.OS == 'ios' ? 430 : 350,
     position: 'relative',
   },
   contacts_container: {
-    marginBottom: 20,
+    marginBottom: 10,
   },
   social_icon_wrapper: {
-    width: 30,
-    height: 30,
+    width: 35,
+    height: 35,
     justifyContent: 'center',
     alignItems: 'center',
+    borderRadius: 35 / 2,
+    backgroundColor: colors.white,
+    elevation: 1,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 1},
+    shadowOpacity: 0.2,
+    shadowRadius: 1.41,
   },
   //   map style
   map_container: {
@@ -879,13 +914,13 @@ const styles = StyleSheet.create({
   },
   direction_btn_wrapper: {
     position: 'absolute',
-    right: 0,
-    bottom: 0,
+    right: -30,
+    bottom: -20,
   },
 
   // timer style
   timer_container: {
-    backgroundColor: '#eaf4e9',
+    backgroundColor: colors.lighGreen,
     padding: 10,
     borderRadius: 8,
     marginBottom: 10,

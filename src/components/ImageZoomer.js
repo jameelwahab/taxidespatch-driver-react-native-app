@@ -35,20 +35,22 @@ const ImageZoomer = ({
         visible={visible}
         onRequestClose={closeModal}
         presentationStyle="overFullScreen"
-        FooterComponent={({imageIndex}) => (
-          <View
-            style={{
-              position: 'absolute',
-              bottom: Platform.OS == 'ios' ? 30 : 10,
-              alignItems: 'center',
-              left: 0,
-              right: 0,
-            }}>
-            <Title fontSize={18} color={colors.lightBG}>
-              {imageIndex + 1 + '/' + list.length}
-            </Title>
-          </View>
-        )}
+        FooterComponent={({imageIndex}) => {
+          return (
+            <View
+              style={{
+                position: 'absolute',
+                bottom: Platform.OS == 'ios' ? 30 : 10,
+                alignItems: 'center',
+                left: 0,
+                right: 0,
+              }}>
+              <Title fontSize={18} color={colors.lightBG}>
+                {imageIndex + 1 + '/' + images.length}
+              </Title>
+            </View>
+          );
+        }}
       />
     </>
   );

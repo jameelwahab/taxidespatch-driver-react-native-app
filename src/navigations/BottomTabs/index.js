@@ -240,7 +240,7 @@ const BottomTabs = ({navigation, route}) => {
         name={routes.account}
         component={Accounts}
         options={{
-          title: 'Account',
+          title: 'Profile',
           tabBarIcon: ({focused}) => (
             <View>
               {user?.image == null ? (

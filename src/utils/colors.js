@@ -23,6 +23,7 @@ export const colors = {
   dropPointer: '#D73131',
   dropPointer2: '#FC8108',
   green: '#327C3E',
+  lighGreen: '#eaf4e9',
   yelow: '#ffbe07',
   orange: '#ff9300',
   orangeLight: '#806617',

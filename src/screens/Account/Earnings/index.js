@@ -15,6 +15,7 @@ import numFormatter from '../../../functions/clipCount';
 import {EARNING_DETAILS} from '../../../DAL';
 import MyLoader from '../../../components/MyLoading';
 import FooterLoader from '../../../components/FooterLoader';
+import EmptyView from '../../../components/MyEmptyView';
 
 const Earnings = ({navigation, route}) => {
   const [list, setList] = useState([]);
@@ -194,6 +195,7 @@ const Earnings = ({navigation, route}) => {
         <FlatList
           scrollEnabled={false}
           data={filterList()}
+          ListEmptyComponent={!loading.overall && <EmptyView />}
           renderItem={({item, index}) => (
             <JobView item={item} index={index} hideStatus />
           )}

@@ -1,4 +1,11 @@
-import {View, TouchableOpacity, Image, Text, Alert} from 'react-native';
+import {
+  View,
+  TouchableOpacity,
+  Image,
+  Text,
+  Alert,
+  Pressable,
+} from 'react-native';
 import React, {useState} from 'react';
 import RootView from '../../components/RootView';
 import {IMG_URL, colors, icons} from '../../utils';
@@ -14,16 +21,22 @@ import MyLoader from '../../components/MyLoading';
 import FastImage from 'react-native-fast-image';
 import MyImage from '../../components/MyImage';
 import {selectSettings} from '../../redux/reducers/settingSlice';
+import ImageZoomer from '../../components/ImageZoomer';
 
 const Accounts = ({navigation}) => {
   const {user} = useSelector(selectUser);
   console.log('User', user);
   const {privacyURL, termsURL} = useSelector(selectSettings);
   const [loading, setLoading] = useState(false);
+  const [selectedImg, setSelectedImg] = useState({
+    isVisible: false,
+    img: null,
+    index: 0,
+  });
 
   const headerView = () => {
     return (
-      <View
+      <Pressable
         style={{
           alignItems: 'center',
           justifyContent: 'center',
@@ -31,11 +44,14 @@ const Accounts = ({navigation}) => {
           zIndex: 1,
         }}>
         {user?.image != null ? (
-          <MyImage
-            source={{uri: IMG_URL + user?.image}}
-            style={{height: 90, width: 90}}
-            imageStyle={{borderRadius: 45}}
-          />
+          <Pressable
+            onPress={() => setSelectedImg({isVisible: true, img: user?.image})}>
+            <MyImage
+              source={{uri: IMG_URL + user?.image}}
+              style={{height: 90, width: 90}}
+              imageStyle={{borderRadius: 45}}
+            />
+          </Pressable>
         ) : (
           <View
             style={{
@@ -55,7 +71,7 @@ const Accounts = ({navigation}) => {
           {user?.first_name + ' ' + user?.last_name}
         </Heading>
         <Regular>{user?.email}</Regular>
-      </View>
+      </Pressable>
     );
   };
 
@@ -203,6 +219,13 @@ const Accounts = ({navigation}) => {
       {headerView()}
       {optionsView()}
       <MyLoader enable={loading} />
+      <ImageZoomer
+        visible={selectedImg.isVisible}
+        url={selectedImg.img}
+        closeModal={() => {
+          setSelectedImg({isVisible: false, img: null});
+        }}
+      />
     </RootView>
   );
 };

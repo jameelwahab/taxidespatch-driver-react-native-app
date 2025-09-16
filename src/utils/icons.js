@@ -72,27 +72,22 @@ export const icons = {
       style={{height: size, width: size, tintColor: color}}
     />
   ),
-  sms: (color = '#23D366', size = 32) => (
-    <Image
-      source={require('../assets/icons/chat.png')}
-      style={{height: size, width: size, tintColor: color}}
-    />
-  ),
-  chat: (color = '#23D366', size = 20) => (
+
+  chat: (color = '#23D366', size = 18) => (
     <Image
       source={require('../assets/icons/chat2.png')}
       style={{height: size, width: size, tintColor: color}}
     />
   ),
-  call: (color = undefined, size = 32) => (
+  call: (color = '#3791e0', size = 18) => (
     <Image
-      source={require('../assets/icons/telephone.png')}
+      source={require('../assets/icons/phone-receiver-silhouette.png')}
       style={{height: size, width: size, tintColor: color}}
     />
   ),
-  whatsap: (color = undefined, size = 32) => (
+  whatsap: (color = undefined, size = 18) => (
     <Image
-      source={require('../assets/icons/social.png')}
+      source={require('../assets/icons/whatsapp.png')}
       style={{height: size, width: size, tintColor: color}}
     />
   ),
@@ -119,6 +114,13 @@ export const icons = {
     <Image
       source={require('../assets/icons/waze.png')}
       style={{height: size, width: size, tintColor: color}}
+    />
+  ),
+
+  doubleTap: (color = colors.green, size = 20) => (
+    <Image
+      source={require('../assets/icons/doubleTap.png')}
+      style={{width: size, height: size, tintColor: color}}
     />
   ),
 
@@ -175,6 +177,9 @@ export const icons = {
   ),
   dollar: (color = colors.icon, size = 20) => (
     <AntDesign name="dollar-circle" size={size} color={color} />
+  ),
+  fullScreen: (color = colors.icon, size = 14) => (
+    <SimpleLineIcons name="size-fullscreen" size={size} color={color} />
   ),
   barGraph: (color = colors.icon, size = 20) => (
     <Entypo name="bar-graph" size={size} color={color} />
@@ -348,6 +353,12 @@ export const icons = {
     <Image
       source={require('../assets/icons/luggage.png')}
       style={{height: size, width: size, tintColor: color}}
+    />
+  ),
+  smLuggage: (color = colors.icons, size = 20) => (
+    <Image
+      source={require('../assets/icons/smLuggage.png')}
+      style={{width: size, height: size, tintColor: color}}
     />
   ),
 

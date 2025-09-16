@@ -160,7 +160,6 @@ const EditProfile = ({navigation}) => {
   });
 
   const backButtonPress = () => {
-    console.log('Back button press_____');
     if (dirty) {
       Alert.alert(
         'Discard changes?',
