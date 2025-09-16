@@ -4,29 +4,29 @@ import {
   Platform,
   PermissionsAndroid,
 } from 'react-native';
-import React, {useEffect, useRef} from 'react';
-import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
+import React, { useEffect, useRef } from 'react';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Dashboard from '../../screens/Dashboard';
-import {IMG_URL, colors, fonts, icons} from '../../utils';
-import {routes} from '../routes';
-import {Description, Regular} from '../../components/Typography';
+import { IMG_URL, colors, fonts, icons } from '../../utils';
+import { routes } from '../routes';
+import { Description, Regular } from '../../components/Typography';
 import Accounts from '../../screens/Account';
 import JobList from '../../screens/Jobs/JobList';
-import {useDispatch, useSelector} from 'react-redux';
-import {selectUser, setUser} from '../../redux/reducers/userSlices';
+import { useDispatch, useSelector } from 'react-redux';
+import { selectUser, setUser } from '../../redux/reducers/userSlices';
 import FastImage from 'react-native-fast-image';
-import PushNotification, {Importance} from 'react-native-push-notification';
-import PushNotificationIOS from '@react-native-community/push-notification-ios';
-import {getMessaging} from '@react-native-firebase/messaging';
-import {getApp} from '@react-native-firebase/app';
-import {AndroidSoftInputModes} from 'react-native-keyboard-controller';
+import { getMessaging } from '@react-native-firebase/messaging';
+import { getApp } from '@react-native-firebase/app';
+import { AndroidSoftInputModes } from 'react-native-keyboard-controller';
+import notificationHandler from '../../functions/notificationHandler';
+import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
+import messaging from '@react-native-firebase/messaging';
 
-const messaging = getMessaging(getApp());
 const Tab = createBottomTabNavigator();
 
-const BottomTabs = ({navigation, route}) => {
+const BottomTabs = ({ navigation, route }) => {
   const dispatch = useDispatch();
-  const {user} = useSelector(selectUser);
+  const { user } = useSelector(selectUser);
   const userRef = useRef(user);
 
   // keep latest user in a ref for async callbacks
@@ -34,156 +34,80 @@ const BottomTabs = ({navigation, route}) => {
     userRef.current = user;
   }, [user]);
 
-  // android and ios request permission
-  async function requestUserPermission() {
-    if (Platform.OS === 'android' && Platform.Version >= 33) {
-      const granted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
-      );
-      if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-        console.log('Android Notification permission granted ');
-      } else {
-        console.log('Android Notification permission denied ');
-      }
-    } else if (Platform.OS === 'ios') {
-      const authStatus = await messaging().requestPermission();
-      const enabled =
-        authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-        authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+  async function requestUserPermissionAndCreateChannel() {
+    const authorizationStatus = await notifee.requestPermission();
+    console.log(authorizationStatus,"authorizationStatus")
+    if (authorizationStatus === messaging.AuthorizationStatus.AUTHORIZED) {
+      console.log('Notification permission granted');
+    } else {
+      console.log('Notification permission denied');
+    }
 
-      if (enabled) {
-        console.log('iOS Authorization status:', authStatus);
-      }
+    if (Platform.OS === "android") {
+      notifee.createChannel({
+        id: 'default',
+        name: 'Default Channel',
+        importance: AndroidImportance.HIGH
+      });
     }
   }
-
   useEffect(() => {
-    // android and ios request permission
     setTimeout(() => {
-      requestUserPermission();
+      requestUserPermissionAndCreateChannel();
     }, 500);
 
-    // push notification
-    PushNotification.configure({
-      onRegister: function (token) {
-        console.log('TOKEN:', token);
-      },
-
-      // trigger when remort or local notification is received
-      onNotification: function (notification) {
-        console.log('Notification click------:', notification);
-
-        try {
-          const data = notification.data || notification.userInfo;
-          const jobId = data?.job_id;
-
-          console.log('Notification data:', data);
-          console.log('Job ID:', jobId);
-
-          if (notification.userInteraction == true && jobId) {
-            console.log('Navigating to job detail with ID:', jobId);
-
-            setTimeout(() => {
-              navigation.navigate(routes.jobsDetail, {jobId});
-            }, 100);
-          }
-        } catch (error) {
-          console.error('Error handling notification:', error);
-        }
-
-        if (Platform.OS == 'ios') {
-          notification.finish(PushNotificationIOS.FetchResult.NoData);
-        }
-      },
-
-      onAction: function (notification) {
-        console.log('ACTION:', notification.action);
-        console.log('NOTIFICATION:', notification);
-      },
-
-      onRegistrationError: function (err) {
-        console.error(err.message, err);
-      },
-
-      permissions: {
-        alert: true,
-        badge: true,
-        sound: true,
-      },
-
-      popInitialNotification: false,
-
-      requestPermissions: true,
-    });
-
-    // create channel Id
-    PushNotification.createChannel(
-      {
-        channelId: 'channel-id',
-        channelName: 'My channel',
-        channelDescription: 'A channel to categorise your notifications',
-        playSound: false,
-        soundName: 'default',
-        importance: Importance.HIGH,
-        vibrate: true,
-      },
-      created => console.log(`createChannel returned '${created}'`),
-    );
-
-    const unsubscribeOpened = messaging.onNotificationOpenedApp(
-      remoteMessage => {
-        if (remoteMessage && remoteMessage.data?.job_id) {
-          const jobId = remoteMessage.data.job_id;
-          console.log('App opened from notification tap:', jobId);
-          navigation.navigate(routes.jobsDetail, {jobId});
-        } else {
-          console.log('Normal app open, no navigation');
-        }
-      },
-    );
-    messaging.getInitialNotification().then(remoteMessage => {
-      if (remoteMessage && remoteMessage.data?.job_id) {
-        console.log(
-          'App opened from quit state by tapping notification:',
-          remoteMessage.data.job_id,
-        );
-        navigation.navigate(routes.jobsDetail, {
-          jobId: remoteMessage.data.job_id,
-        });
+    const unsubscribe = notifee.onForegroundEvent(({ type, detail }) => {
+      switch (type) {
+        case EventType.DISMISSED:
+          break;
+        case EventType.PRESS:
+          notificationHandler({ navigation, notification: detail.notification })
+          break;
       }
     });
 
-    const unsubscribeOnMessage = messaging.onMessage(async remoteMessage => {
-      const currentUser = userRef.current;
-      if (currentUser) {
-        const currentCount = currentUser?.unread_notifications_count || 0;
-        dispatch(
-          setUser({
-            user: {
-              ...currentUser,
-              unread_notifications_count: currentCount + 1,
-            },
-          }),
-        );
-      }
 
-      console.log('📩 Foreground FCM Message:', remoteMessage);
-      PushNotification.localNotification({
-        channelId: 'channel-id',
-        title: remoteMessage.notification?.title,
-        message: remoteMessage.notification?.body,
-        playSound: true,
-        soundName: 'default',
-        importance: Importance.HIGH,
-        userInfo: remoteMessage.data,
-        data: remoteMessage.data,
+    const unsubscribe1 = messaging().onMessage(async remoteMessage => {
+      console.log("onMessage", remoteMessage)
+
+      // notifee.incrementBadgeCount()
+      await notifee.displayNotification({
+        title: remoteMessage?.notification?.title,
+        body: remoteMessage?.notification?.body,
+        data: remoteMessage?.data,
+        id: remoteMessage?.messageId,
+        android: {
+          channelId: "default",
+          // smallIcon: "ic_stat_name",
+          color: colors.primary,
+        },
+        ios: {
+          sound: "default"
+        }
       });
     });
 
+    const unsubscribe2 = messaging().onNotificationOpenedApp(notification => {
+      if (notification) {
+        notificationHandler({ navigation, notification })
+      }
+    });
+
+    messaging().getInitialNotification().then(notification => {
+      if (notification) {
+        notificationHandler({ navigation, notification })
+      }
+    });
+
     return () => {
-      unsubscribeOpened();
-      unsubscribeOnMessage();
-    };
+      try {
+        unsubscribe?.();
+        unsubscribe1?.();
+        unsubscribe2?.();
+      } catch (e) {
+
+      }
+    }
   }, []);
 
   return (
@@ -213,9 +137,9 @@ const BottomTabs = ({navigation, route}) => {
         component={Dashboard}
         options={{
           title: 'Home',
-          tabBarIcon: ({color}) => icons.home(color),
-          tabBarLabel: ({color, children}) => (
-            <Description style={{marginTop: 2}} fontFamily={'B'} color={color}>
+          tabBarIcon: ({ color }) => icons.home(color),
+          tabBarLabel: ({ color, children }) => (
+            <Description style={{ marginTop: 2 }} fontFamily={'B'} color={color}>
               {children}
             </Description>
           ),
@@ -227,9 +151,9 @@ const BottomTabs = ({navigation, route}) => {
         component={JobList}
         options={{
           title: 'Jobs',
-          tabBarIcon: ({color}) => icons.job(color),
-          tabBarLabel: ({focused, color, children}) => (
-            <Description style={{marginTop: 2}} fontFamily={'B'} color={color}>
+          tabBarIcon: ({ color }) => icons.job(color),
+          tabBarLabel: ({ focused, color, children }) => (
+            <Description style={{ marginTop: 2 }} fontFamily={'B'} color={color}>
               {children}
             </Description>
           ),
@@ -241,7 +165,7 @@ const BottomTabs = ({navigation, route}) => {
         component={Accounts}
         options={{
           title: 'Profile',
-          tabBarIcon: ({focused}) => (
+          tabBarIcon: ({ focused }) => (
             <View>
               {user?.image == null ? (
                 <View
@@ -262,8 +186,8 @@ const BottomTabs = ({navigation, route}) => {
                 </View>
               ) : (
                 <FastImage
-                  source={{uri: IMG_URL + user?.image}}
-                  style={{height: 30, width: 30, borderRadius: 100}}
+                  source={{ uri: IMG_URL + user?.image }}
+                  style={{ height: 30, width: 30, borderRadius: 100 }}
                 />
               )}
               <View
@@ -279,9 +203,9 @@ const BottomTabs = ({navigation, route}) => {
               </View>
             </View>
           ),
-          tabBarLabel: ({focused, color, children}) => (
+          tabBarLabel: ({ focused, color, children }) => (
             <Description
-              style={{marginTop: 2}}
+              style={{ marginTop: 2 }}
               fontFamily={focused ? 'B' : 'B'}
               color={color}>
               {children}

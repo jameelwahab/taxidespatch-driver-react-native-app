@@ -1,27 +1,27 @@
-import {KeyboardAvoidingView, View} from 'react-native';
+import { KeyboardAvoidingView, View } from 'react-native';
 import MyHeader from '../../../components/MyHeader';
 import RootView from '../../../components/RootView';
-import {routes} from '../../../navigations/routes';
+import { routes } from '../../../navigations/routes';
 import SwipeButton from 'rn-swipe-button';
-import {colors, fonts, icons} from '../../../utils';
-import {useFormik} from 'formik';
+import { colors, fonts, icons } from '../../../utils';
+import { useFormik } from 'formik';
 import MyInputs from '../../../components/MyInputs';
-import {Description, Regular, Title} from '../../../components/Typography';
+import { Description, Regular, Title } from '../../../components/Typography';
 import ImageUploader from '../../../components/ImageUploader';
 import MyKeyboardAvoidingView from '../../../components/MyKeyboardAvoidingView';
-import {object, string} from 'yup';
-import {useCallback, useEffect, useState} from 'react';
+import { object, string } from 'yup';
+import { useCallback, useEffect, useState } from 'react';
 import MyLoader from '../../../components/MyLoading';
-import {showErrorToast, showSuccessToast} from '../../../functions/showToast';
-import {UPLOAD_MULTIPLE_IMAGE} from '../../../DAL/upload';
-import {COMPLETE_JOBS} from '../../../DAL';
+import { showErrorToast, showSuccessToast } from '../../../functions/showToast';
+import { UPLOAD_MULTIPLE_IMAGE } from '../../../DAL/upload';
+import { COMPLETE_JOBS } from '../../../DAL';
 import useBackHandler from '../../../functions/useBackHandler';
-import {stopBackgroundLocationTracking} from '../../../functions/watchPosition';
-import {useSelector} from 'react-redux';
-import {selectCurrLocation} from '../../../redux/reducers/locationSlice';
+import { stopBackgroundLocationTracking } from '../../../functions/watchPosition';
+import { useSelector } from 'react-redux';
+import { selectCurrLocation } from '../../../redux/reducers/locationSlice';
 
-const JobFinish = ({navigation, route}) => {
-  const {jobId, type, lastPickup, callBack} = route.params;
+const JobFinish = ({ navigation, route }) => {
+  const { jobId, type, lastPickup, callBack } = route.params;
   const location = useSelector(selectCurrLocation);
   console.log(location.currLocation, 'location____');
   const [loading, setLoading] = useState(false);
@@ -38,9 +38,9 @@ const JobFinish = ({navigation, route}) => {
     ),
   });
 
-  const {handleChange, values, handleSubmit, setFieldValue, errors, touched} =
+  const { handleChange, values, handleSubmit, setFieldValue, errors, touched } =
     useFormik({
-      initialValues: {notes: '', imgs: undefined, images: []},
+      initialValues: { notes: '', imgs: undefined, images: [] },
       validationSchema: scheme,
       onSubmit: async val => {
         setLoading(true);
@@ -56,20 +56,23 @@ const JobFinish = ({navigation, route}) => {
           }
 
           setFieldValue('images', img_res);
-          let driver_current_location = {
-            lat: location.currLocation.latitude,
-            lng: location.currLocation.longitude,
-          };
+
+          let body = {
+            job_id: jobId,
+            job_status: !!type ? 'passenger_not_available' : 'completed',
+            images: img_res,
+            note: val.notes,
+          }
+          if (location?.currLocation?.latitude && location?.currLocation?.longitude) {
+            body['driver_current_location'] = {
+              lat: location?.currLocation?.latitude,
+              lng: location?.currLocation?.longitude,
+            };
+          }
 
           const res = await COMPLETE_JOBS({
             navigation,
-            data: {
-              job_id: jobId,
-              job_status: !!type ? 'passenger_not_available' : 'completed',
-              images: img_res,
-              note: val.notes,
-              driver_current_location,
-            },
+            data:body,
           });
           console.log('RESSSSSS------', res.code);
           if (!!res && res.code == 200) {
@@ -124,7 +127,7 @@ const JobFinish = ({navigation, route}) => {
       });
     }
 
-    return UPLOAD_MULTIPLE_IMAGE({file})
+    return UPLOAD_MULTIPLE_IMAGE({ file })
       .then(res => res.path)
       .catch(_ => undefined);
   }
@@ -139,9 +142,9 @@ const JobFinish = ({navigation, route}) => {
     setInterval(() => setFinishSwipeAnimDuration(400), 1000);
   }, []);
 
-  const swiperBtn = ({onSwipeStart, onSwipeEnd}) => {
+  const swiperBtn = ({ onSwipeStart, onSwipeEnd }) => {
     return (
-      <View style={{marginTop: 50}}>
+      <View style={{ marginTop: 50 }}>
         <SwipeButton
           forceReset={reset => {
             forceResetLastButton = reset;
@@ -190,7 +193,7 @@ const JobFinish = ({navigation, route}) => {
   const forms = () => {
     return (
       <View>
-        <View style={{marginTop: 15}}>
+        <View style={{ marginTop: 15 }}>
           <Title>{!!type ? 'Mark as No Show' : 'Job Feedback'}</Title>
           <Description>
             {type
@@ -202,7 +205,7 @@ const JobFinish = ({navigation, route}) => {
         <ImageUploader
           label="Attach Images"
           multiple
-          style={{marginVertical: 10}}
+          style={{ marginVertical: 10 }}
           // onImageSelected={res => {
           //   setFieldValue(
           //     'imgs',
@@ -214,12 +217,12 @@ const JobFinish = ({navigation, route}) => {
             setFieldValue('imgs', [res]);
           }}
 
-          // onImgAdd={res =>
-          //   setFieldValue(
-          //     'imgs',
-          //     values.imgs != undefined ? [...values.imgs, res] : [res],
-          //   )
-          // }
+        // onImgAdd={res =>
+        //   setFieldValue(
+        //     'imgs',
+        //     values.imgs != undefined ? [...values.imgs, res] : [res],
+        //   )
+        // }
         />
 
         <MyInputs
@@ -233,7 +236,7 @@ const JobFinish = ({navigation, route}) => {
           handleChange={handleChange('notes')}
           multiline={true}
           textAlignVertical={'top'}
-          style={{height: 150, includeFontPadding: false}}
+          style={{ height: 150, includeFontPadding: false }}
           showError={!!errors.notes && touched.notes}
           errorMessage={errors.notes}
         />
@@ -245,7 +248,7 @@ const JobFinish = ({navigation, route}) => {
     <RootView>
       <MyHeader
         title={type == 'cancelJob' ? 'Proof of Visit' : 'Job Finish'}
-        style={{marginHorizontal: -10}}
+        style={{ marginHorizontal: -10 }}
         hideBackButton={type != 'cancelJob'}
       />
       <MyKeyboardAvoidingView scrollEnabled={scrollEnabled}>

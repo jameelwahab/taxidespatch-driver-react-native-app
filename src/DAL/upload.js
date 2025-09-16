@@ -16,6 +16,7 @@ export const UPLOAD_MULTIPLE_IMAGE = ({ file }) =>
     path: `api/app_api/upload_multiple_files`,
     // path: `http://159.223.246.87:4622/api/app_api/upload_multiple_files`,
     method: 'POST',
+    // noBaseUrl: true,
     // hasToken: true,
     postData: file,
     headers: {

@@ -2,8 +2,6 @@ import UIKit
 import React
 import React_RCTAppDelegate
 import ReactAppDependencyProvider
-import UserNotifications
-import RNCPushNotificationIOS
 import Firebase
 
 @main
@@ -35,44 +33,21 @@ class AppDelegate: UIResponder, UIApplicationDelegate,UNUserNotificationCenterDe
       launchOptions: launchOptions
     )
     
-    // Set UNUserNotificationCenter delegate
-  UNUserNotificationCenter.current().delegate = self
-    // Register with APNs
-    application.registerForRemoteNotifications()
+
+    showSplashScreen()
     return true
   }
   
   
-  // NOTIFICATIONS HANDLING
-
-   func application(_ application: UIApplication,
-      didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
-      RNCPushNotificationIOS.didRegisterForRemoteNotifications(withDeviceToken: deviceToken)
+  private func showSplashScreen() {
+        DispatchQueue.main.async {
+            if let splashClass = NSClassFromString("SplashView") as? NSObject.Type,
+               let splashInstance = splashClass.perform(NSSelectorFromString("sharedInstance"))?.takeUnretainedValue() as? NSObject {
+                splashInstance.perform(NSSelectorFromString("showSplash"))
+            }
+        }
     }
-
-     func application(_ application: UIApplication,
-      didFailToRegisterForRemoteNotificationsWithError error: Error) {
-      RNCPushNotificationIOS.didFailToRegisterForRemoteNotificationsWithError(error)
-    }
-
-     func application(_ application: UIApplication,
-      didReceiveRemoteNotification userInfo: [AnyHashable : Any],
-      fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
-      RNCPushNotificationIOS.didReceiveRemoteNotification(userInfo, fetchCompletionHandler: completionHandler)
-    }
-
-    func userNotificationCenter(_ center: UNUserNotificationCenter,
-      willPresent notification: UNNotification,
-      withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-      completionHandler([.alert, .badge, .sound])
-    }
-
-    func userNotificationCenter(_ center: UNUserNotificationCenter,
-      didReceive response: UNNotificationResponse,
-      withCompletionHandler completionHandler: @escaping () -> Void) {
-      RNCPushNotificationIOS.didReceive(response)
-      completionHandler()
-    }
+  
 }
 
 
