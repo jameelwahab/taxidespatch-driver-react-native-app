@@ -18,6 +18,6 @@ export const UPLOAD_MULTIPLE_IMAGE = ({file}) =>
     hasToken: true,
     postData: file,
     headers: {
-      'content-type': 'multipart/form-data',
+      'Content-Type': 'multipart/form-data',
     },
   });
