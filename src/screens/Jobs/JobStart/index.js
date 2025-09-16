@@ -16,35 +16,35 @@ import {
   Platform,
 } from 'react-native';
 import SwipeButton from 'rn-swipe-button';
-import {colors, fonts, googleApiKey, icons} from '../../../utils';
+import { colors, fonts, googleApiKey, icons } from '../../../utils';
 import {
   Description,
   Heading,
   Regular,
   Title,
 } from '../../../components/Typography';
-import {useCallback, useEffect, useRef, useState} from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Divider from '../../../UIComponents/Divider';
-import {Flex, Row} from '../../../UIComponents/FlexViews';
-import {routes} from '../../../navigations/routes';
+import { Flex, Row } from '../../../UIComponents/FlexViews';
+import { routes } from '../../../navigations/routes';
 import CircaleIconView from '../../../components/CircleIconView';
 import MyLoader from '../../../components/MyLoading';
-import {JOB_DETAILS, JOBS_STATUS} from '../../../DAL';
-import {showErrorToast, showInfoToast} from '../../../functions/showToast';
+import { JOB_DETAILS, JOBS_STATUS } from '../../../DAL';
+import { showErrorToast, showInfoToast } from '../../../functions/showToast';
 import distanceCalculate from '../../../functions/distanceCalculate';
 import checkLocation from '../../../functions/checkLocation';
-import MapView, {Marker} from 'react-native-maps';
-import {useSelector} from 'react-redux';
-import {selectCurrLocation} from '../../../redux/reducers/locationSlice';
-import {startBackgroundLocationTracking} from '../../../functions/watchPosition';
-import {isObject} from 'formik';
+import MapView, { Marker } from 'react-native-maps';
+import { useSelector } from 'react-redux';
+import { selectCurrLocation } from '../../../redux/reducers/locationSlice';
+import { startBackgroundLocationTracking } from '../../../functions/watchPosition';
+import { isObject } from 'formik';
 import isArray from '../../../functions/isArray';
-import {FloatingAction} from 'react-native-floating-action';
+import { FloatingAction } from 'react-native-floating-action';
 import FadeInView from '../../../animation/FadeView';
-import {Menu, MenuItem} from 'react-native-material-menu';
+import { Menu, MenuItem } from 'react-native-material-menu';
 import dayjs from 'dayjs';
-import {selectUser} from '../../../redux/reducers/userSlices';
-import {storage} from '../../../functions/mmkv';
+import { selectUser } from '../../../redux/reducers/userSlices';
+import { storage } from '../../../functions/mmkv';
 import DoubleTap from '../../../components/DoubleTab';
 
 let forceResetLastButton = null;
@@ -74,11 +74,11 @@ const actions = [
   },
 ];
 
-const JobStart = ({navigation, route}) => {
-  const {jobId} = route.params;
-  const {user} = useSelector(selectUser);
+const JobStart = ({ navigation, route }) => {
+  const { jobId } = route.params;
+  const { user } = useSelector(selectUser);
   const doubleTab = useRef(null);
-  const {currLocation} = useSelector(selectCurrLocation);
+  const { currLocation } = useSelector(selectCurrLocation);
   const [job_routes, setJobRoutes] = useState([]);
   const [fabVisible, setFabVisible] = useState(false);
   const [menuVisible, setMenuVisible] = useState(false);
@@ -90,11 +90,11 @@ const JobStart = ({navigation, route}) => {
   const [item, setItem] = useState(null);
   const [timer, setTimer] = useState(null);
   const [finishSwipeAnimDuration, setFinishSwipeAnimDuration] = useState(400);
-  console.log(user, 'user___');
+
 
   const getJobDetails = async () => {
     setLoading(true);
-    const res = await JOB_DETAILS({jobId, navigation});
+    const res = await JOB_DETAILS({ jobId, navigation });
     if (res.code == 200) {
       console.log(res, 'res_______');
       setItem(res?.job);
@@ -104,9 +104,9 @@ const JobStart = ({navigation, route}) => {
       if (
         isArray(res?.job?.job_routes) &&
         res?.job?.job_routes[res?.job?.job_routes.length - 1].route_status ==
-          'dropped'
+        'dropped'
       ) {
-        navigation.replace(routes.jobFinish, {jobId});
+        navigation.replace(routes.jobFinish, { jobId });
       }
       for (let i = res?.job?.job_routes.length - 1; i >= 0; i--) {
         if (
@@ -321,7 +321,7 @@ const JobStart = ({navigation, route}) => {
           currPoint == job_routes.length - 1 &&
           res.job.job_routes[currPoint].route_status == 'dropped'
         )
-          navigation.replace(routes.jobFinish, {jobId, lastPickup: true});
+          navigation.replace(routes.jobFinish, { jobId, lastPickup: true });
         else {
           if (
             res.job.job_routes[currPoint].route_status == 'picked' ||
@@ -391,13 +391,13 @@ const JobStart = ({navigation, route}) => {
       <Pressable style={styles.map_container}>
         <Animated.View
           // pointerEvents="none"
-          style={{marginHorizontal: -10, flex: 1}}>
+          style={{ marginHorizontal: -10, flex: 1 }}>
           <MapView
-            showsUserLocation={true}
+            showsUserLocation={false}
             customMapStyle={[
               {
                 featureType: 'poi',
-                stylers: [{visibility: 'off'}],
+                stylers: [{ visibility: 'off' }],
               },
             ]}
             //  ref={mapRef}
@@ -417,6 +417,16 @@ const JobStart = ({navigation, route}) => {
                 longitude: job_routes[currPoint]?.location?.lng,
               }}
             />
+            {console.log(currLocation, "currLocation")}
+            {isObject(currLocation) && (
+              <Marker
+                coordinate={{
+                  latitude: currLocation?.latitude,
+                  longitude: currLocation?.longitude,
+                }}
+                image={require('../../../assets/icons/carpin.png')}
+              />
+            )}
           </MapView>
         </Animated.View>
 
@@ -444,9 +454,12 @@ const JobStart = ({navigation, route}) => {
       <Menu
         visible={menuVisible}
         anchor={
-          <TouchableHighlight onPress={() => setMenuVisible(true)}>
-            {icons.threeDots(colors.white)}
-          </TouchableHighlight>
+          <TouchableOpacity
+            hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+            style={{ marginRight: -20}}
+            onPress={() => setMenuVisible(true)}>
+            {icons.threeDots(colors.white, 15)}
+          </TouchableOpacity>
         }
         onRequestClose={() => setMenuVisible(false)}>
         {/* {job_routes[currPoint]?.route_status == 'reached' &&
@@ -492,7 +505,7 @@ const JobStart = ({navigation, route}) => {
 
   console.log(routeDiff(), 'routeDiff');
 
-  const swiperBtn = ({onSwipeStart, onSwipeEnd}) => {
+  const swiperBtn = ({ onSwipeStart, onSwipeEnd }) => {
     return (
       <View
         style={{
@@ -509,8 +522,8 @@ const JobStart = ({navigation, route}) => {
             routeDiff() == 'reached' || routeDiff() == 'picked'
               ? colors.pickerPointer
               : routeDiff() == 'dropped'
-              ? colors.dropPointer2
-              : colors.primary
+                ? colors.dropPointer2
+                : colors.primary
           }
           forceReset={reset => {
             forceResetLastButton = reset;
@@ -531,8 +544,8 @@ const JobStart = ({navigation, route}) => {
               routeDiff() == 'reached' || routeDiff() == 'picked'
                 ? colors.pickerPointer
                 : routeDiff() == 'dropped'
-                ? colors.dropPointer2
-                : colors.primary,
+                  ? colors.dropPointer2
+                  : colors.primary,
             borderWidth: 0,
           }}
           disabled={routeDiff() == 'reached' && !isReached() ? true : false}
@@ -558,14 +571,14 @@ const JobStart = ({navigation, route}) => {
             routeDiff() == 'picked'
               ? 'Picked the Passenger'
               : routeDiff() == 'reached' && !isReached()
-              ? `Please reach at the ${job_routes[currPoint].purpose} Location`
-              : routeDiff() == 'reached' && isReached()
-              ? `Reached at ${job_routes[currPoint].purpose}`
-              : routeDiff() == 'heading_toward'
-              ? `Heading toward the ${job_routes[currPoint].purpose}`
-              : routeDiff() == 'dropped'
-              ? 'Dropped the Passenger'
-              : ''
+                ? `Please reach at the ${job_routes[currPoint].purpose} Location`
+                : routeDiff() == 'reached' && isReached()
+                  ? `Reached at ${job_routes[currPoint].purpose}`
+                  : routeDiff() == 'heading_toward'
+                    ? `Heading toward the ${job_routes[currPoint].purpose}`
+                    : routeDiff() == 'dropped'
+                      ? 'Dropped the Passenger'
+                      : ''
           }
         />
       </View>
@@ -574,9 +587,9 @@ const JobStart = ({navigation, route}) => {
 
   const jobsDetails = () => {
     return (
-      <View style={{flex: 1, paddingBottom: 100}}>
-        <Regular>{showdistance()}</Regular>
-        <Animated.View style={{opacity: opacityEffect}}>
+      <View style={{ flex: 1, paddingBottom: 100 }}>
+        {/* <Regular>{showdistance()}</Regular> */}
+        <Animated.View style={{ opacity: opacityEffect }}>
           <Title fontFamily="b">
             {job_routes[currPoint]?.purpose == 'pickup'
               ? 'Picking up Passengers'
@@ -644,24 +657,24 @@ const JobStart = ({navigation, route}) => {
             {/* // )} */}
             <Divider height={1} mb={15} mt={10} />
             <Row>
-              <Flex flex={1} style={{paddingRight: 30}}>
+              <Flex flex={1} style={{ paddingRight: 30 }}>
                 {!!job_routes[currPoint].number_of_adults &&
                   !!job_routes[currPoint].number_of_children && (
                     <>
-                      <Title style={{marginBottom: 5}}>Passengers</Title>
+                      <Title style={{ marginBottom: 5 }}>Passengers</Title>
                     </>
                   )}
 
                 {!!job_routes[currPoint].number_of_adults && (
                   <Row alignItems="center" justifyContent="space-between">
-                    <Row style={{paddingBottom: 5}} alignItems="center">
+                    <Row style={{ paddingBottom: 5 }} alignItems="center">
                       <CircaleIconView
                         icon={() => icons.person(colors.pickerPointer, 11)}
                         color={colors.pickerPointer}
                       />
-                      <Regular style={{marginLeft: 5}}>Adult</Regular>
+                      <Regular style={{ marginLeft: 5 }}>Adult</Regular>
                     </Row>
-                    <Animated.View style={{opacity: opacityEffect}}>
+                    <Animated.View style={{ opacity: opacityEffect }}>
                       <Title fontSize={15} fontFamily="S">
                         {job_routes[currPoint].number_of_adults}
                       </Title>
@@ -676,9 +689,9 @@ const JobStart = ({navigation, route}) => {
                         icon={() => icons.child(colors.pickerPointer, 11)}
                         color={colors.pickerPointer}
                       />
-                      <Regular style={{marginLeft: 5}}>Kids</Regular>
+                      <Regular style={{ marginLeft: 5 }}>Kids</Regular>
                     </Row>
-                    <Animated.View style={{opacity: opacityEffect}}>
+                    <Animated.View style={{ opacity: opacityEffect }}>
                       <Title fontSize={15} fontFamily="S">
                         {job_routes[currPoint].number_of_children}
                       </Title>
@@ -687,24 +700,24 @@ const JobStart = ({navigation, route}) => {
                 )}
               </Flex>
 
-              <Flex flex={1} style={{paddingRight: 10}}>
+              <Flex flex={1} style={{ paddingRight: 10 }}>
                 {!!job_routes[currPoint].number_of_handbags &&
                   !!job_routes[currPoint].number_of_big_bags &&
                   !!job_routes[currPoint].number_of_xl_bags &&
                   !!job_routes[currPoint].number_of_xl_bags && (
-                    <Title style={{marginBottom: 5}}>Luggags</Title>
+                    <Title style={{ marginBottom: 5 }}>Luggags</Title>
                   )}
 
                 {!!job_routes[currPoint].number_of_handbags && (
                   <Row alignItems="center" justifyContent="space-between">
-                    <Row style={{paddingBottom: 5}}>
+                    <Row style={{ paddingBottom: 5 }}>
                       <CircaleIconView
                         icon={() => icons.handBag(colors.dropPointer, 11)}
                         color={colors.dropPointer}
                       />
-                      <Regular style={{marginLeft: 5}}>Hand Bags</Regular>
+                      <Regular style={{ marginLeft: 5 }}>Hand Bags</Regular>
                     </Row>
-                    <Animated.View style={{opacity: opacityEffect}}>
+                    <Animated.View style={{ opacity: opacityEffect }}>
                       <Title fontSize={15} fontFamily="S">
                         {job_routes[currPoint].number_of_handbags}
                       </Title>
@@ -714,14 +727,14 @@ const JobStart = ({navigation, route}) => {
 
                 {!!job_routes[currPoint].number_of_big_bags && (
                   <Row alignItems="center" justifyContent="space-between">
-                    <Row style={{paddingBottom: 5}}>
+                    <Row style={{ paddingBottom: 5 }}>
                       <CircaleIconView
                         icon={() => icons.smLuggage(colors.dropPointer, 11)}
                         color={colors.dropPointer}
                       />
-                      <Regular style={{marginLeft: 5}}>Large Bags</Regular>
+                      <Regular style={{ marginLeft: 5 }}>Large Bags</Regular>
                     </Row>
-                    <Animated.View style={{opacity: opacityEffect}}>
+                    <Animated.View style={{ opacity: opacityEffect }}>
                       <Title fontSize={15} fontFamily="S">
                         {job_routes[currPoint].number_of_big_bags}
                       </Title>
@@ -731,16 +744,16 @@ const JobStart = ({navigation, route}) => {
 
                 {!!job_routes[currPoint].number_of_xl_bags && (
                   <Row alignItems="center" justifyContent="space-between">
-                    <Row style={{paddingBottom: 5}}>
+                    <Row style={{ paddingBottom: 5 }}>
                       <CircaleIconView
                         icon={() => icons.luggage(colors.dropPointer, 11)}
                         color={colors.dropPointer}
                       />
-                      <Regular style={{marginLeft: 5}}>
+                      <Regular style={{ marginLeft: 5 }}>
                         Extra Large Bags
                       </Regular>
                     </Row>
-                    <Animated.View style={{opacity: opacityEffect}}>
+                    <Animated.View style={{ opacity: opacityEffect }}>
                       <Title fontSize={15} fontFamily="S">
                         {job_routes[currPoint].number_of_xl_bags}
                       </Title>
@@ -766,7 +779,7 @@ const JobStart = ({navigation, route}) => {
                   </Regular>
                   <Row
                     gap={Platform.OS == 'ios' ? 35 : 25}
-                    style={{flex: 1, marginRight: 2}}>
+                    style={{ flex: 1, marginRight: 2 }}>
                     <TouchableOpacity
                       activeOpacity={0.8}
                       onPress={() =>
@@ -807,9 +820,9 @@ const JobStart = ({navigation, route}) => {
           <>
             <Divider height={1} mb={10} />
 
-            <Animated.View style={{overflow: 'hidden'}}>
+            <Animated.View style={{ overflow: 'hidden' }}>
               <Title>Notes</Title>
-              <Animated.View style={{opacity: opacityEffect}}>
+              <Animated.View style={{ opacity: opacityEffect }}>
                 <Description>{job_routes[currPoint].note}</Description>
               </Animated.View>
             </Animated.View>
@@ -825,7 +838,7 @@ const JobStart = ({navigation, route}) => {
     return (
       <View style={styles.timer_container}>
         <Flex>
-          <Row style={{gap: 10}}>
+          <Row style={{ gap: 10 }}>
             {icons.deadLine()}
             <Title color={colors.green}>Waiting for client</Title>
           </Row>
@@ -920,7 +933,7 @@ const JobStart = ({navigation, route}) => {
         // )}
         rightView={() => headerMenu()}
       />
-      <View style={{flex: 1}}>
+      <View style={{ flex: 1 }}>
         {isObject(item) && (
           <>
             {topView()}
@@ -958,7 +971,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     elevation: 1,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 1},
+    shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.2,
     shadowRadius: 1.41,
   },
@@ -1004,7 +1017,7 @@ const styles = StyleSheet.create({
     // borderWidth: 0.2,
     elevation: 2,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 1},
+    shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.2,
     shadowRadius: 1.41,
   },
