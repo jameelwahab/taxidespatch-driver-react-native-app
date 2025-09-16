@@ -7,5 +7,5 @@ export const domain = 'https://cabiapi.metadevzone.com/';
 // export const domain = "http://192.168.1.234:4001/"
 export const IMG_URL = 'https://cabbee.lon1.digitaloceanspaces.com/';
 export const API_KEY = '3ZGErMDCyxTOZYFr56HGD';
-export const socketUrl = 'https://cabiapi.metadevzone.com/';
+export const socketUrl = 'https://cabiapi.metadevzone.com';
 // export const socketUrl = "http://192.168.1.234:4001/"
