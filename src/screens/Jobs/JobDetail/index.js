@@ -589,7 +589,9 @@ const JobDetail = ({navigation, route}) => {
                                     14,
                                   )}
                                 </View>
-                                <Regular fontSize={14} style={{marginLeft: 2}}>
+                                <Regular
+                                  fontSize={14}
+                                  style={{paddingRight: 5}}>
                                   {item.location.address}
                                 </Regular>
                               </Row>

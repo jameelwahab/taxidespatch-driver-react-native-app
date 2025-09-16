@@ -209,7 +209,7 @@ const Accounts = ({navigation}) => {
     <RootView isInBottomTab>
       <View style={{marginHorizontal: -10}}>
         <MyHeader
-          title="Accounts"
+          title="Profile"
           redDot={user?.unread_notifications_count > 0}
           hideBackButton
           showNotificationIcon
