@@ -127,7 +127,7 @@ const JobView = ({
           <View style={{}}>
             <Row style={{}} alignItems="center" justifyContent="space-between">
               <Flex flex={1}>
-                <Regular fontFamily="b">Price</Regular>
+                <Regular fontFamily="b">Job Fare</Regular>
                 <Row marginTop={5} alignItems="center">
                   <CircaleIconView
                     icon={() => icons.pound(colors.primary, 10)}

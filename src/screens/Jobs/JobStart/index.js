@@ -390,7 +390,7 @@ const JobStart = ({navigation, route}) => {
     return (
       <Pressable style={styles.map_container}>
         <Animated.View
-          pointerEvents="none"
+          // pointerEvents="none"
           style={{marginHorizontal: -10, flex: 1}}>
           <MapView
             showsUserLocation={true}
@@ -402,12 +402,15 @@ const JobStart = ({navigation, route}) => {
             ]}
             //  ref={mapRef}
             style={StyleSheet.absoluteFillObject}
-            region={{
+            initialRegion={{
               latitude: job_routes[currPoint].location.lat,
               longitude: job_routes[currPoint].location.lng,
               latitudeDelta: 0.05,
               longitudeDelta: 0.05,
-            }}>
+            }}
+            zoomEnabled={true}
+            scrollEnabled={true}
+            rotateEnabled={true}>
             <Marker
               coordinate={{
                 latitude: job_routes[currPoint]?.location?.lat,
@@ -629,76 +632,125 @@ const JobStart = ({navigation, route}) => {
           )}
         </Animated.View>
 
-        <Divider height={1} mb={15} mt={10} />
+        {job_routes[currPoint].purpose == 'pickup' && (
+          <View>
+            {/* {!!job_routes[currPoint].number_of_adults &&
+              !!job_routes[currPoint].number_of_children &&
+              !job_routes[currPoint].number_of_handbags &&
+              !!job_routes[currPoint].number_of_big_bags &&
+              !!job_routes[currPoint].number_of_xl_bags &&
+              !!job_routes[currPoint].number_of_xl_bags && ( */}
 
-        <View>
-          <Row>
-            <Flex flex={1} style={{paddingRight: 30}}>
-              <Title style={{marginBottom: 5}}>Passengers</Title>
-              <Row alignItems="center" justifyContent="space-between">
-                <Row style={{paddingBottom: 5}} alignItems="center">
-                  <CircaleIconView
-                    icon={() => icons.person(colors.pickerPointer, 11)}
-                    color={colors.pickerPointer}
-                  />
-                  <Regular style={{marginLeft: 5}}>Adult</Regular>
-                </Row>
-                <Animated.View style={{opacity: opacityEffect}}>
-                  <Title fontSize={15} fontFamily="S">
-                    {job_routes[currPoint].number_of_adults}
-                  </Title>
-                </Animated.View>
-              </Row>
+            {/* // )} */}
+            <Divider height={1} mb={15} mt={10} />
+            <Row>
+              <Flex flex={1} style={{paddingRight: 30}}>
+                {!!job_routes[currPoint].number_of_adults &&
+                  !!job_routes[currPoint].number_of_children && (
+                    <>
+                      <Title style={{marginBottom: 5}}>Passengers</Title>
+                    </>
+                  )}
 
-              <Row alignItems="center" justifyContent="space-between">
-                <Row>
-                  <CircaleIconView
-                    icon={() => icons.child(colors.pickerPointer, 11)}
-                    color={colors.pickerPointer}
-                  />
-                  <Regular style={{marginLeft: 5}}>Kids</Regular>
-                </Row>
-                <Animated.View style={{opacity: opacityEffect}}>
-                  <Title fontSize={15} fontFamily="S">
-                    {job_routes[currPoint].number_of_children}
-                  </Title>
-                </Animated.View>
-              </Row>
-            </Flex>
+                {!!job_routes[currPoint].number_of_adults && (
+                  <Row alignItems="center" justifyContent="space-between">
+                    <Row style={{paddingBottom: 5}} alignItems="center">
+                      <CircaleIconView
+                        icon={() => icons.person(colors.pickerPointer, 11)}
+                        color={colors.pickerPointer}
+                      />
+                      <Regular style={{marginLeft: 5}}>Adult</Regular>
+                    </Row>
+                    <Animated.View style={{opacity: opacityEffect}}>
+                      <Title fontSize={15} fontFamily="S">
+                        {job_routes[currPoint].number_of_adults}
+                      </Title>
+                    </Animated.View>
+                  </Row>
+                )}
 
-            <Flex flex={1} style={{paddingRight: 30}}>
-              <Title style={{marginBottom: 5}}>Luggags</Title>
-              <Row alignItems="center" justifyContent="space-between">
-                <Row style={{paddingBottom: 5}}>
-                  <CircaleIconView
-                    icon={() => icons.handBag(colors.dropPointer, 11)}
-                    color={colors.dropPointer}
-                  />
-                  <Regular style={{marginLeft: 5}}>Bags</Regular>
-                </Row>
-                <Animated.View style={{opacity: opacityEffect}}>
-                  <Title fontSize={15} fontFamily="S">
-                    {job_routes[currPoint].number_of_handbags}
-                  </Title>
-                </Animated.View>
-              </Row>
-              <Row alignItems="center" justifyContent="space-between">
-                <Row style={{paddingBottom: 5}}>
-                  <CircaleIconView
-                    icon={() => icons.luggage(colors.dropPointer, 11)}
-                    color={colors.dropPointer}
-                  />
-                  <Regular style={{marginLeft: 5}}>Heavy Bags</Regular>
-                </Row>
-                <Animated.View style={{opacity: opacityEffect}}>
-                  <Title fontSize={15} fontFamily="S">
-                    {job_routes[currPoint].number_of_big_bags}
-                  </Title>
-                </Animated.View>
-              </Row>
-            </Flex>
-          </Row>
-        </View>
+                {!!job_routes[currPoint].number_of_children && (
+                  <Row alignItems="center" justifyContent="space-between">
+                    <Row>
+                      <CircaleIconView
+                        icon={() => icons.child(colors.pickerPointer, 11)}
+                        color={colors.pickerPointer}
+                      />
+                      <Regular style={{marginLeft: 5}}>Kids</Regular>
+                    </Row>
+                    <Animated.View style={{opacity: opacityEffect}}>
+                      <Title fontSize={15} fontFamily="S">
+                        {job_routes[currPoint].number_of_children}
+                      </Title>
+                    </Animated.View>
+                  </Row>
+                )}
+              </Flex>
+
+              <Flex flex={1} style={{paddingRight: 10}}>
+                {!!job_routes[currPoint].number_of_handbags &&
+                  !!job_routes[currPoint].number_of_big_bags &&
+                  !!job_routes[currPoint].number_of_xl_bags &&
+                  !!job_routes[currPoint].number_of_xl_bags && (
+                    <Title style={{marginBottom: 5}}>Luggags</Title>
+                  )}
+
+                {!!job_routes[currPoint].number_of_handbags && (
+                  <Row alignItems="center" justifyContent="space-between">
+                    <Row style={{paddingBottom: 5}}>
+                      <CircaleIconView
+                        icon={() => icons.handBag(colors.dropPointer, 11)}
+                        color={colors.dropPointer}
+                      />
+                      <Regular style={{marginLeft: 5}}>Hand Bags</Regular>
+                    </Row>
+                    <Animated.View style={{opacity: opacityEffect}}>
+                      <Title fontSize={15} fontFamily="S">
+                        {job_routes[currPoint].number_of_handbags}
+                      </Title>
+                    </Animated.View>
+                  </Row>
+                )}
+
+                {!!job_routes[currPoint].number_of_big_bags && (
+                  <Row alignItems="center" justifyContent="space-between">
+                    <Row style={{paddingBottom: 5}}>
+                      <CircaleIconView
+                        icon={() => icons.smLuggage(colors.dropPointer, 11)}
+                        color={colors.dropPointer}
+                      />
+                      <Regular style={{marginLeft: 5}}>Large Bags</Regular>
+                    </Row>
+                    <Animated.View style={{opacity: opacityEffect}}>
+                      <Title fontSize={15} fontFamily="S">
+                        {job_routes[currPoint].number_of_big_bags}
+                      </Title>
+                    </Animated.View>
+                  </Row>
+                )}
+
+                {!!job_routes[currPoint].number_of_xl_bags && (
+                  <Row alignItems="center" justifyContent="space-between">
+                    <Row style={{paddingBottom: 5}}>
+                      <CircaleIconView
+                        icon={() => icons.luggage(colors.dropPointer, 11)}
+                        color={colors.dropPointer}
+                      />
+                      <Regular style={{marginLeft: 5}}>
+                        Extra Large Bags
+                      </Regular>
+                    </Row>
+                    <Animated.View style={{opacity: opacityEffect}}>
+                      <Title fontSize={15} fontFamily="S">
+                        {job_routes[currPoint].number_of_xl_bags}
+                      </Title>
+                    </Animated.View>
+                  </Row>
+                )}
+              </Flex>
+            </Row>
+          </View>
+        )}
 
         {/*======contacts======*/}
         {job_routes?.[currPoint].purpose === 'pickup' &&

@@ -17,10 +17,13 @@ import {UPLOAD_MULTIPLE_IMAGE} from '../../../DAL/upload';
 import {COMPLETE_JOBS} from '../../../DAL';
 import useBackHandler from '../../../functions/useBackHandler';
 import {stopBackgroundLocationTracking} from '../../../functions/watchPosition';
+import {useSelector} from 'react-redux';
+import {selectCurrLocation} from '../../../redux/reducers/locationSlice';
 
 const JobFinish = ({navigation, route}) => {
   const {jobId, type, lastPickup, callBack} = route.params;
-  console.log(lastPickup, 'lastPickup');
+  const location = useSelector(selectCurrLocation);
+  console.log(location.currLocation, 'location____');
   const [loading, setLoading] = useState(false);
   const [finishSwipeAnimDuration, setFinishSwipeAnimDuration] = useState(400);
   const [scrollEnabled, setScrollEnabled] = useState(true);
@@ -53,6 +56,10 @@ const JobFinish = ({navigation, route}) => {
           }
 
           setFieldValue('images', img_res);
+          let driver_current_location = {
+            lat: location.currLocation.latitude,
+            lng: location.currLocation.longitude,
+          };
 
           const res = await COMPLETE_JOBS({
             navigation,
@@ -61,6 +68,7 @@ const JobFinish = ({navigation, route}) => {
               job_status: !!type ? 'passenger_not_available' : 'completed',
               images: img_res,
               note: val.notes,
+              driver_current_location,
             },
           });
           console.log('RESSSSSS------', res.code);
@@ -83,6 +91,8 @@ const JobFinish = ({navigation, route}) => {
         } catch (e) {
           console.log(e);
           forceResetButtonCallback();
+          setLoading(false);
+        } finally {
           setLoading(false);
         }
       },

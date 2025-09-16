@@ -1,12 +1,12 @@
 import BackgroundService from 'react-native-background-actions';
 import Geolocation from 'react-native-geolocation-service';
-import { Platform, ToastAndroid } from 'react-native';
-import { store } from '../redux';
-import { setCurrLocation } from '../redux/reducers/locationSlice';
+import {Platform, ToastAndroid} from 'react-native';
+import {store} from '../redux';
+import {setCurrLocation} from '../redux/reducers/locationSlice';
 import checkLocation from './checkLocation';
-import { io } from 'socket.io-client';
-import { socketUrl } from '../utils';
-import { setSocket } from '../redux/reducers/userSlices';
+import {io} from 'socket.io-client';
+import {socketUrl} from '../utils';
+import {setSocket} from '../redux/reducers/userSlices';
 
 let watchId = null;
 // let val = 0;
@@ -40,8 +40,8 @@ const connectSocket = (position, jobId) => {
   }
 };
 
-const backgroundLocationTask = async ({ interval, jobId }) => {
-  console.log("backgroundLocationTask started");
+const backgroundLocationTask = async ({interval, jobId}) => {
+  console.log('backgroundLocationTask started');
 
   watchId = Geolocation.watchPosition(
     position => {
@@ -56,10 +56,12 @@ const backgroundLocationTask = async ({ interval, jobId }) => {
 
       connectSocket(position, jobId);
 
-      store.dispatch(setCurrLocation({
-        latitude: position.coords.latitude,
-        longitude: position.coords.longitude,
-      }));
+      store.dispatch(
+        setCurrLocation({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        }),
+      );
     },
     error => {
       console.error('[BG] Location error:', error);
@@ -73,7 +75,7 @@ const backgroundLocationTask = async ({ interval, jobId }) => {
       maximumAge: 5000,
       forceRequestLocation: true,
       showLocationDialog: true,
-      showsBackgroundLocationIndicator:true
+      showsBackgroundLocationIndicator: true,
     },
   );
 
@@ -104,7 +106,7 @@ export const startBackgroundLocationTracking = async jobId => {
       type: 'mipmap',
     },
     color: '#00aaff',
-    parameters: { interval: 1000, jobId },
+    parameters: {interval: 1000, jobId},
     isForeground: true,
   });
 };

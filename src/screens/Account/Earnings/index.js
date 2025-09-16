@@ -2,7 +2,12 @@ import MyHeader from '../../../components/MyHeader';
 import RootView from '../../../components/RootView';
 import MyRefreshingControl from '../../../components/MyRefreshingControl';
 import {FlatList, View} from 'react-native';
-import {Heading, Regular, Title} from '../../../components/Typography';
+import {
+  Description,
+  Heading,
+  Regular,
+  Title,
+} from '../../../components/Typography';
 import {colors, icons} from '../../../utils';
 import {Row} from '../../../UIComponents/FlexViews';
 import CircaleIconView from '../../../components/CircleIconView';
@@ -156,6 +161,14 @@ const Earnings = ({navigation, route}) => {
                 {numFormatter(user.total_earning || 0)}
               </Heading>
             </Row>
+            <View
+              style={{
+                backgroundColor: colors.white,
+                alignItems: 'flex-end',
+                marginTop: 5,
+              }}>
+              <Description color={colors.secondary}>Total earnings</Description>
+            </View>
           </View>
 
           <View
@@ -182,6 +195,16 @@ const Earnings = ({navigation, route}) => {
                 {numFormatter(user.job_count || 0)}
               </Heading>
             </Row>
+            <View
+              style={{
+                backgroundColor: colors.white,
+                alignItems: 'flex-end',
+                marginTop: 5,
+              }}>
+              <Description color={colors.secondary}>
+                Total completed jobs
+              </Description>
+            </View>
           </View>
         </Row>
       </View>
