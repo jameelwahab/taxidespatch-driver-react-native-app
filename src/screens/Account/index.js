@@ -6,27 +6,27 @@ import {
   Alert,
   Pressable,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import RootView from '../../components/RootView';
-import {IMG_URL, colors, icons} from '../../utils';
-import {Heading, Regular, Title} from '../../components/Typography';
-import {Row} from '../../UIComponents/FlexViews';
-import {routes} from '../../navigations/routes';
+import { IMG_URL, colors, icons } from '../../utils';
+import { Heading, Regular, Title } from '../../components/Typography';
+import { Row } from '../../UIComponents/FlexViews';
+import { routes } from '../../navigations/routes';
 import MyHeader from '../../components/MyHeader';
-import {storage} from '../../functions/mmkv';
-import {LOGOUT} from '../../DAL';
-import {useSelector} from 'react-redux';
-import {selectUser} from '../../redux/reducers/userSlices';
+import { storage } from '../../functions/mmkv';
+import { LOGOUT } from '../../DAL';
+import { useSelector } from 'react-redux';
+import { selectUser } from '../../redux/reducers/userSlices';
 import MyLoader from '../../components/MyLoading';
 import FastImage from 'react-native-fast-image';
 import MyImage from '../../components/MyImage';
-import {selectSettings} from '../../redux/reducers/settingSlice';
+import { selectSettings } from '../../redux/reducers/settingSlice';
 import ImageZoomer from '../../components/ImageZoomer';
 
-const Accounts = ({navigation}) => {
-  const {user} = useSelector(selectUser);
+const Accounts = ({ navigation }) => {
+  const { user } = useSelector(selectUser);
   console.log('User', user);
-  const {privacyURL, termsURL} = useSelector(selectSettings);
+  const { privacyURL, termsURL } = useSelector(selectSettings);
   const [loading, setLoading] = useState(false);
   const [selectedImg, setSelectedImg] = useState({
     isVisible: false,
@@ -43,13 +43,13 @@ const Accounts = ({navigation}) => {
           marginTop: 15,
           zIndex: 1,
         }}>
-        {user?.image != null ? (
+        {!!user?.image ? (
           <Pressable
-            onPress={() => setSelectedImg({isVisible: true, img: user?.image})}>
+            onPress={() => setSelectedImg({ isVisible: true, img: user?.image })}>
             <MyImage
-              source={{uri: IMG_URL + user?.image}}
-              style={{height: 90, width: 90}}
-              imageStyle={{borderRadius: 45}}
+              source={{ uri: IMG_URL + user?.image }}
+              style={{ height: 90, width: 90 }}
+              imageStyle={{ borderRadius: 45 }}
             />
           </Pressable>
         ) : (
@@ -67,7 +67,7 @@ const Accounts = ({navigation}) => {
             </Title>
           </View>
         )}
-        <Heading style={{marginTop: 5}}>
+        <Heading style={{ marginTop: 5 }}>
           {user?.first_name + ' ' + user?.last_name}
         </Heading>
         <Regular>{user?.email}</Regular>
@@ -78,7 +78,7 @@ const Accounts = ({navigation}) => {
   // logout alert
   const logoutAlert = () => {
     Alert.alert('Alert', 'Are you sure you want to logout?', [
-      {text: 'No'},
+      { text: 'No' },
       {
         text: 'Yes',
         style: 'destructive',
@@ -89,7 +89,7 @@ const Accounts = ({navigation}) => {
             storage.getAllKeys().map(el => storage.delete(el));
             navigation.reset({
               index: 0,
-              routes: [{name: routes.login}],
+              routes: [{ name: routes.login }],
             });
           });
         },
@@ -189,7 +189,7 @@ const Accounts = ({navigation}) => {
                     color={
                       index != options.length - 1 ? undefined : colors.danger
                     }
-                    style={{marginLeft: !el.isSepical ? 10 : 0}}>
+                    style={{ marginLeft: !el.isSepical ? 10 : 0 }}>
                     {el.title}
                   </Regular>
                 </Row>
@@ -207,7 +207,7 @@ const Accounts = ({navigation}) => {
 
   return (
     <RootView isInBottomTab>
-      <View style={{marginHorizontal: -10}}>
+      <View style={{ marginHorizontal: -10 }}>
         <MyHeader
           title="Profile"
           redDot={user?.unread_notifications_count > 0}
@@ -223,7 +223,7 @@ const Accounts = ({navigation}) => {
         visible={selectedImg.isVisible}
         url={selectedImg.img}
         closeModal={() => {
-          setSelectedImg({isVisible: false, img: null});
+          setSelectedImg({ isVisible: false, img: null });
         }}
       />
     </RootView>
