@@ -88,7 +88,7 @@ const JobStart = ({navigation, route}) => {
   const opacityEffect = useAnimatedValue(1);
   const [loading, setLoading] = useState(false);
   const [item, setItem] = useState(null);
-  const [timer, setTimer] = useState(0);
+  const [timer, setTimer] = useState(null);
   const [finishSwipeAnimDuration, setFinishSwipeAnimDuration] = useState(400);
   console.log(user, 'user___');
 
@@ -96,6 +96,7 @@ const JobStart = ({navigation, route}) => {
     setLoading(true);
     const res = await JOB_DETAILS({jobId, navigation});
     if (res.code == 200) {
+      console.log(res, 'res_______');
       setItem(res?.job);
       setJobRoutes(res?.job?.job_routes);
       setLoading(false);
@@ -151,7 +152,7 @@ const JobStart = ({navigation, route}) => {
         setTimer(prev => {
           if (prev <= 1) {
             clearInterval(interval);
-            storage.delete('status_updated_at');
+            // storage.delete('status_updated_at');
             return 0;
           }
           return prev - 1;
@@ -167,6 +168,7 @@ const JobStart = ({navigation, route}) => {
   }, []);
 
   const timestamp = (statusUpdatedAt, driverWaitingTime) => {
+    console.log('timeSta____');
     const updatedAtISO = statusUpdatedAt;
     const waitingSeconds = Number(driverWaitingTime) * 60;
     if (updatedAtISO && waitingSeconds > 0) {
@@ -181,7 +183,7 @@ const JobStart = ({navigation, route}) => {
       setTimer(remaining > 0 ? remaining : 0);
       // setTimer(10);
     } else {
-      setTimer(0);
+      setTimer(null);
       // storage.delete('status_updated_at');s
     }
   };
@@ -778,7 +780,8 @@ const JobStart = ({navigation, route}) => {
         </Flex>
         <Flex>
           <Title color={colors.orange}>
-            {dayjs.utc(timer * 1000).format('mm:ss')}
+            {/* {dayjs.utc(timer * 1000).format('mm:ss')} */}
+            {timer > 0 ? dayjs.utc(timer * 1000).format('mm:ss') : ''}
           </Title>
         </Flex>
       </View>

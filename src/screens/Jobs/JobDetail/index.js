@@ -40,7 +40,6 @@ const JobDetail = ({navigation, route}) => {
   const {user} = useSelector(selectUser);
   const dispatch = useDispatch();
   const {jobId, type, goBack, selectedTab} = route.params;
-  console.log(jobId, selectedTab, goBack);
   const [item, setItem] = useState(null);
   const fadeRepeat = useAnimatedValue(0);
   const iconAnimate = useAnimatedValue(0);
@@ -137,7 +136,6 @@ const JobDetail = ({navigation, route}) => {
         job_status: 'live',
       },
     });
-    console.log(res, 'res');
     if (!!res && res.code == 200) {
       setReset(true);
       navigation.replace(routes.jobStart, {jobId: item._id});
@@ -206,7 +204,24 @@ const JobDetail = ({navigation, route}) => {
 
   //   post request status
   const postRequestStatus = async (jobId, action) => {
-    console.log(jobId, action);
+    try {
+      setLoader(true);
+      const res = await ACCEPT_JOB_REQUEST({navigation, jobId, action});
+      if (res?.code == 200) {
+        if (action == 'accepted') {
+          setItem(res?.job);
+          return;
+        }
+        if (goBack && typeof goBack === 'function') {
+          goBack(selectedTab);
+        }
+        navigation.goBack();
+      }
+    } catch (error) {
+      console.log('Post request status error', error);
+    } finally {
+      setLoader(false);
+    }
 
     if (user?.unread_notifications_count == 1) {
       dispatch(
@@ -226,24 +241,6 @@ const JobDetail = ({navigation, route}) => {
           },
         }),
       );
-    }
-
-    try {
-      const res = await ACCEPT_JOB_REQUEST({navigation, jobId, action});
-      console.log('Full response', action, jobId, res);
-      if (res?.code == 200) {
-        if (action == 'accepted') {
-          console.log('accepted');
-          setItem(res?.job);
-          return;
-        }
-        if (goBack && typeof goBack === 'function') {
-          goBack(selectedTab);
-        }
-        navigation.goBack();
-      }
-    } catch (error) {
-      console.log('Post request status error', error);
     }
   };
 
@@ -368,7 +365,6 @@ const JobDetail = ({navigation, route}) => {
             {alphabets[index]}
           </Regular>
         </View>
-        {console.log(item, 'item')}
         <View
           style={{
             borderLeftWidth: 1,
@@ -386,12 +382,7 @@ const JobDetail = ({navigation, route}) => {
   //   accept & decline view
   const accept_decline_view = () => {
     return (
-      <Row
-        alignItems="center"
-        // style={{gap: 10}}
-        gap={10}
-        marginTop={15}
-        marginBottom={20}>
+      <Row alignItems="center" gap={10} marginTop={15} marginBottom={20}>
         <TouchableOpacity
           style={__styles.notificationbanner_btn_decline}
           onPress={() => {
