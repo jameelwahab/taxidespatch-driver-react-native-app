@@ -1,3 +1,4 @@
+globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true;
 import { NavigationContainer } from '@react-navigation/native';
 import AppStack from './src/navigations';
 import { ErrorToast, SuccessToast } from 'react-native-toast-message';
@@ -12,10 +13,8 @@ import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import { storage } from './src/functions/mmkv';
 import { UPDATE_FCM_TOKEN } from './src/DAL/notificationList';
-import { getMessaging } from '@react-native-firebase/messaging';
-import { getApp } from '@react-native-firebase/app';
+import messaging from '@react-native-firebase/messaging';
 import { Text, TextInput } from 'react-native';
-const messaging = getMessaging(getApp());
 
 const toastConfig = {
   success: props => (
@@ -47,9 +46,7 @@ const App = () => {
     const fcmToken = await messaging.getToken();
     const token = storage.getString('token');
     const oldFcm = storage.getString('fcm');
-    console.log(`New FCM toekn ${fcmToken} old FCM token ${oldFcm}`);
-    if (fcmToken !== oldFcm && !!token) {
-      console.log('FCM Token refresh-----');
+    if ((fcmToken !== oldFcm) && !!token) {
       storage.set('fcm', fcmToken);
       await UPDATE_FCM_TOKEN({
         data: {
@@ -59,6 +56,7 @@ const App = () => {
       });
     }
   };
+  
   useEffect(() => {
     updateFcmToken();
     dayjs.extend(customParseFormat);

@@ -21,6 +21,8 @@ import { AndroidSoftInputModes } from 'react-native-keyboard-controller';
 import notificationHandler from '../../functions/notificationHandler';
 import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
 import messaging from '@react-native-firebase/messaging';
+import MyImage from '../../components/MyImage';
+import UserImage from '../../components/UserImage';
 
 const Tab = createBottomTabNavigator();
 
@@ -36,7 +38,6 @@ const BottomTabs = ({ navigation, route }) => {
 
   async function requestUserPermissionAndCreateChannel() {
     const authorizationStatus = await notifee.requestPermission();
-    console.log(authorizationStatus, "authorizationStatus")
     if (authorizationStatus === messaging.AuthorizationStatus.AUTHORIZED) {
       console.log('Notification permission granted');
     } else {
@@ -167,29 +168,12 @@ const BottomTabs = ({ navigation, route }) => {
           title: 'Profile',
           tabBarIcon: ({ focused }) => (
             <View>
-              {!!user?.image ? (
-                <View
-                  style={{
-                    height: 30,
-                    width: 30,
-                    borderRadius: 15,
-                    overflow: 'hidden',
-                    backgroundColor: colors.white + '90',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}>
-                  <Regular>
-                    {user?.first_name
-                      ? user?.first_name[0] + user?.last_name[0]
-                      : ''}
-                  </Regular>
-                </View>
-              ) : (
-                <FastImage
-                  source={{ uri: IMG_URL + user?.image }}
-                  style={{ height: 30, width: 30, borderRadius: 100 }}
-                />
-              )}
+              <UserImage
+                url={user?.image}
+                firstName={user?.firstName}
+                lastName={user?.lastName}
+                size={30}
+              />
               <View
                 style={{
                   position: 'absolute',

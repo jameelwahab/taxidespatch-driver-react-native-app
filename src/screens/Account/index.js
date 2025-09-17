@@ -22,6 +22,7 @@ import FastImage from 'react-native-fast-image';
 import MyImage from '../../components/MyImage';
 import { selectSettings } from '../../redux/reducers/settingSlice';
 import ImageZoomer from '../../components/ImageZoomer';
+import UserImage from '../../components/UserImage';
 
 const Accounts = ({ navigation }) => {
   const { user } = useSelector(selectUser);
@@ -36,42 +37,28 @@ const Accounts = ({ navigation }) => {
 
   const headerView = () => {
     return (
-      <Pressable
+      <View
         style={{
           alignItems: 'center',
           justifyContent: 'center',
           marginTop: 15,
           zIndex: 1,
         }}>
-        {!!user?.image ? (
-          <Pressable
-            onPress={() => setSelectedImg({ isVisible: true, img: user?.image })}>
-            <MyImage
-              source={{ uri: IMG_URL + user?.image }}
-              style={{ height: 90, width: 90 }}
-              imageStyle={{ borderRadius: 45 }}
-            />
-          </Pressable>
-        ) : (
-          <View
-            style={{
-              height: 90,
-              width: 90,
-              borderRadius: 45,
-              backgroundColor: colors.secondary + '50',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
-            <Title fontSize={30}>
-              {user?.first_name[0] + user?.last_name[0]}
-            </Title>
-          </View>
-        )}
+        <Pressable
+          disabled={!user?.image}
+          onPress={() => setSelectedImg({ isVisible: true, img: user?.image })}>
+          <UserImage
+            url={user?.image}
+            firstName={user?.first_name}
+            lastName={user?.last_name}
+            size={90}
+          />
+        </Pressable>
         <Heading style={{ marginTop: 5 }}>
           {user?.first_name + ' ' + user?.last_name}
         </Heading>
         <Regular>{user?.email}</Regular>
-      </Pressable>
+      </View>
     );
   };
 

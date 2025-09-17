@@ -36,7 +36,6 @@ const Dashboard = ({navigation}) => {
   const [refreshing, setRefreshing] = useState(false);
   const {companySettings} = useSelector(selectSettings);
   const [timer, setTimer] = useState(0);
-  console.log(user, 'user______');
 
   const onRefresh = () => {
     setRefreshing(true);
