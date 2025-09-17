@@ -195,7 +195,7 @@ export const icons = {
     <FontAwesome6 name="check" size={size} color={color} />
   ),
   shield: (color = colors.icon, size = 20) => (
-    <FontAwesome name="shield" color={color} size={size} />
+    <FontAwesome6 name="shield-halved" color={color} size={size} />
   ),
   whatsapp: (color = colors.icon, size = 20) => (
     <FontAwesome name="whatsapp" color={color} size={size} />
