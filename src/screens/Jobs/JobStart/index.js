@@ -891,7 +891,7 @@ const JobStart = ({ navigation, route }) => {
           <Regular color={colors.orangeLight}>
             {item?.company_settings.driver_distance_message
               .replace(/{total_distance}/g, formatDistance(distanceToLocation()))
-              .replace(/{radius}/g, item?.company_settings?.radius + " m").trim()
+              .replace(/{radius}/g, item?.company_settings?.radius + "m").trim()
             }
           </Regular>
         </View>
