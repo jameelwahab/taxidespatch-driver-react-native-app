@@ -147,8 +147,8 @@ const EditProfile = ({ navigation }) => {
           });
 
           if (!!res && res.code === 200) {
-            storage.delete('user');
-            dispatch(setUser({ user: res.driver }));
+            dispatch(setUser(res.driver));
+            storage.set("user", JSON.stringify(res?.driver))
             navigation.goBack();
           }
         }

@@ -33,7 +33,7 @@ import { JOB_DETAILS, JOBS_STATUS } from '../../../DAL';
 import { showErrorToast, showInfoToast } from '../../../functions/showToast';
 import distanceCalculate from '../../../functions/distanceCalculate';
 import checkLocation from '../../../functions/checkLocation';
-import MapView, { Marker } from 'react-native-maps';
+import MapView, { Circle, Marker } from 'react-native-maps';
 import { useSelector } from 'react-redux';
 import { selectCurrLocation } from '../../../redux/reducers/locationSlice';
 import { startBackgroundLocationTracking } from '../../../functions/watchPosition';
@@ -46,6 +46,8 @@ import dayjs from 'dayjs';
 import { selectUser } from '../../../redux/reducers/userSlices';
 import { storage } from '../../../functions/mmkv';
 import DoubleTap from '../../../components/DoubleTab';
+import { IconButton } from '../../../components/Buttons';
+import formatDistance from '../../../functions/formatDistance';
 
 let forceResetLastButton = null;
 let forceCompleteCallback = null;
@@ -187,9 +189,10 @@ const JobStart = ({ navigation, route }) => {
       // storage.delete('status_updated_at');s
     }
   };
-  console.log(item, 'job');
+  // console.log(item, 'job');
+  console.log(item?.company_settings, "item?.company_settings")
   const isReached = () => {
-    console.log(currLocation, 'Position');
+    // console.log(currLocation, 'Position');
     if (!isObject(currLocation)) return false;
     let distance = distanceCalculate(
       currLocation?.latitude,
@@ -198,15 +201,19 @@ const JobStart = ({ navigation, route }) => {
       job_routes[currPoint].location.lng,
     );
 
-    console.log(distance < 150, 'distance 123');
-
-    if (distance < item?.company_settings?.radius) {
-      return true;
+    // console.log(distance < 150, 'distance 123');
+    if (item?.company_settings?.is_radius_restriction_enable) {
+      if (distance < item?.company_settings?.radius) {
+        return true;
+      } else {
+        return false;
+      }
+    } else {
+      return true
     }
-    return __DEV__ ? true : false;
   };
 
-  const showdistance = () => {
+  const distanceToLocation = () => {
     if (!isObject(currLocation)) return '';
     let distance = distanceCalculate(
       currLocation?.latitude,
@@ -215,7 +222,7 @@ const JobStart = ({ navigation, route }) => {
       job_routes[currPoint].location.lng,
     );
 
-    return `distance to location: ${distance}`;
+    return distance;
   };
   useEffect(() => {
     startBackgroundLocationTracking(jobId);
@@ -405,8 +412,8 @@ const JobStart = ({ navigation, route }) => {
             initialRegion={{
               latitude: job_routes[currPoint].location.lat,
               longitude: job_routes[currPoint].location.lng,
-              latitudeDelta: 0.05,
-              longitudeDelta: 0.05,
+              latitudeDelta: 0.02,
+              longitudeDelta: 0.02,
             }}
             zoomEnabled={true}
             scrollEnabled={true}
@@ -427,6 +434,7 @@ const JobStart = ({ navigation, route }) => {
                 image={require('../../../assets/icons/carpin.png')}
               />
             )}
+
           </MapView>
         </Animated.View>
 
@@ -456,7 +464,7 @@ const JobStart = ({ navigation, route }) => {
         anchor={
           <TouchableOpacity
             hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
-            style={{ marginRight: -20}}
+            style={{ marginRight: -20 }}
             onPress={() => setMenuVisible(true)}>
             {icons.threeDots(colors.white, 15)}
           </TouchableOpacity>
@@ -507,17 +515,20 @@ const JobStart = ({ navigation, route }) => {
 
   const swiperBtn = ({ onSwipeStart, onSwipeEnd }) => {
     return (
+
       <View
         style={{
           marginTop: 'auto',
           position: 'absolute',
           width: '100%',
           bottom: 0,
-          paddingBottom: '20',
+          paddingBottom: 20,
 
           backgroundColor: '#f5f5f5',
         }}>
+        {/* {distanceToLocationView()} */}
         <SwipeButton
+
           railBackgroundColor={
             routeDiff() == 'reached' || routeDiff() == 'picked'
               ? colors.pickerPointer
@@ -563,7 +574,7 @@ const JobStart = ({ navigation, route }) => {
           }}
           titleStyles={{
             fontSize: 15,
-            color: colors.white,
+            color: routeDiff() == 'reached' && !isReached() ? colors.text : colors.white,
             includeFontPadding: false,
             fontFamily: fonts.bold,
           }}
@@ -571,7 +582,7 @@ const JobStart = ({ navigation, route }) => {
             routeDiff() == 'picked'
               ? 'Picked the Passenger'
               : routeDiff() == 'reached' && !isReached()
-                ? `Please reach at the ${job_routes[currPoint].purpose} Location`
+                ? `Please reach at location to proceed`
                 : routeDiff() == 'reached' && isReached()
                   ? `Reached at ${job_routes[currPoint].purpose}`
                   : routeDiff() == 'heading_toward'
@@ -616,11 +627,15 @@ const JobStart = ({ navigation, route }) => {
                     companyInfo: item?.company_info,
                   })
                 }>
-                <Row alignItems="center" gap={10}>
+                <Row alignItems="center" gap={5}>
                   <Title>Passenger:</Title>
                   <Regular>{job_routes[currPoint].passenger_name}</Regular>
-                  {/* {icons.doubleTap(colors.green)} */}
-                  {icons.fullScreen()}
+                  <IconButton
+                    icon={() => icons.fullScreen(colors.white, 15)}
+                    color={colors.secondary}
+                    size={20}
+                  />
+                  {/* {icons.fullScreen()} */}
                 </Row>
               </DoubleTap>
 
@@ -828,6 +843,8 @@ const JobStart = ({ navigation, route }) => {
             </Animated.View>
           </>
         )}
+
+        {distanceToLocationView()}
       </View>
     );
   };
@@ -887,6 +904,21 @@ const JobStart = ({ navigation, route }) => {
     );
   };
 
+  const distanceToLocationView = () => {
+    if (routeDiff() == 'reached' && !isReached() && item?.company_settings?.driver_distance_message) {
+      return (
+        <View style={styles.distance_container}>
+          <Regular color={colors.orangeLight}>
+            {item?.company_settings.driver_distance_message
+              .replace(/{total_distance}/g, formatDistance(distanceToLocation()))
+              .replace(/{radius}/g, item?.company_settings?.radius)
+            }
+          </Regular>
+        </View>
+      )
+    } else return null;
+  }
+
   const bottoView = () => {
     return (
       <View style={styles.bottom_container}>
@@ -903,7 +935,10 @@ const JobStart = ({ navigation, route }) => {
             )}
 
           {jobsDetails()}
+
         </ScrollView>
+
+
 
         {/* {!loading && swiperBtn()} */}
         {!loading && (
@@ -913,6 +948,7 @@ const JobStart = ({ navigation, route }) => {
               onSwipeEnd: () => setScrollEnabled(true),
             })}
           </FadeInView>
+
         )}
       </View>
     );
@@ -961,6 +997,16 @@ const styles = StyleSheet.create({
   },
   contacts_container: {
     marginBottom: 10,
+  },
+  distance_container: {
+    borderLeftWidth: 3,
+    backgroundColor: colors.lightYellow,
+    borderLeftColor: colors.yelow,
+    borderRadius: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    // marginBottom: 10,
+    marginTop: 10,
   },
   social_icon_wrapper: {
     width: 35,

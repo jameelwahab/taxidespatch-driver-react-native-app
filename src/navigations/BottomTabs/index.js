@@ -170,9 +170,10 @@ const BottomTabs = ({ navigation, route }) => {
             <View>
               <UserImage
                 url={user?.image}
-                firstName={user?.firstName}
-                lastName={user?.lastName}
+                firstName={user?.first_name}
+                lastName={user?.last_name}
                 size={30}
+                bgColor={colors.lightBG}
               />
               <View
                 style={{

@@ -76,6 +76,7 @@ const Regular = ({
           fontFamily: type[fontFamily],
           color,
           textAlign: align,
+
         },
         underlined ? __styles.underline : underlined,
         style,

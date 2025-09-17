@@ -2,9 +2,9 @@ import { View, Text } from 'react-native'
 import React from 'react'
 import { Regular } from './Typography'
 import MyImage from './MyImage'
-import { IMG_URL } from '../utils'
+import { colors, IMG_URL } from '../utils'
 
-const UserImage = ({ url, firstName, lastName, size = 30 }) => {
+const UserImage = ({ url, firstName, lastName, size = 30, bgColor = colors.secondary + "50" }) => {
 
   if (!!url) {
     return (
@@ -22,12 +22,12 @@ const UserImage = ({ url, firstName, lastName, size = 30 }) => {
           width: size,
           borderRadius: size / 2,
           overflow: 'hidden',
-          backgroundColor: colors.white + '90',
+          backgroundColor: bgColor,
           alignItems: 'center',
           justifyContent: 'center',
         }}>
-        <Regular>
-          {firstName ? firstName[0] : ""}{" "}{lastName ? lastName[0] : ""}
+        <Regular fontSize={size / 2.5} >
+          {(firstName?.charAt(0).toUpperCase() || '') + (lastName?.charAt(0).toUpperCase() || '')}
         </Regular>
       </View>
     )

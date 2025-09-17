@@ -1,5 +1,5 @@
-import {colors} from '.';
-import {Image} from 'react-native';
+import { colors } from '.';
+import { Image } from 'react-native';
 import FontAwesome6 from 'react-native-vector-icons/FontAwesome6';
 import EvilIcons from 'react-native-vector-icons/EvilIcons';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
@@ -13,6 +13,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Octicons from 'react-native-vector-icons/Octicons';
 import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
+import MaterialDesignIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
 export const icons = {
   emptyBox: require('../assets/icons/empty-box.png'),
@@ -31,96 +32,96 @@ export const icons = {
   logo: (color = undefined, size = 20) => (
     <Image
       source={require('../assets/images/car.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
   profile: (size = 20) => (
     <Image
       source={require('../assets/temp/user.jpg')}
-      style={{height: size, width: size}}
+      style={{ height: size, width: size }}
     />
   ),
 
   logout: (color = undefined, size = 20) => (
     <Image
       source={require('../assets/icons/logout.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
 
   whatsappImg: (color = undefined, size = 20) => (
     <Image
       source={require('../assets/images/whatsapp.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
   phoneImg: (color = undefined, size = 20) => (
     <Image
       source={require('../assets/images/phone.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
   messageImg: (color = undefined, size = 20) => (
     <Image
       source={require('../assets/images/comment.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
   notification: (color = undefined, size = 20) => (
     <Image
       source={require('../assets/icons/notification.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
 
   chat: (color = '#23D366', size = 18) => (
     <Image
       source={require('../assets/icons/chat2.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
   call: (color = '#3791e0', size = 18) => (
     <Image
       source={require('../assets/icons/phone-receiver-silhouette.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
   whatsap: (color = undefined, size = 18) => (
     <Image
       source={require('../assets/icons/whatsapp.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
 
   direction: (color = undefined, size = 20) => (
     <Image
       source={require('../assets/icons/direction.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
   apple: (color = 'black', size = 20) => (
     <Image
       source={require('../assets/icons/apple-logo.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
   google: (color = undefined, size = 20) => (
     <Image
       source={require('../assets/icons/search.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
   waze: (color = undefined, size = 20) => (
     <Image
       source={require('../assets/icons/waze.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
 
   doubleTap: (color = colors.green, size = 20) => (
     <Image
       source={require('../assets/icons/doubleTap.png')}
-      style={{width: size, height: size, tintColor: color}}
+      style={{ width: size, height: size, tintColor: color }}
     />
   ),
 
@@ -179,7 +180,7 @@ export const icons = {
     <AntDesign name="dollar-circle" size={size} color={color} />
   ),
   fullScreen: (color = colors.icon, size = 14) => (
-    <SimpleLineIcons name="size-fullscreen" size={size} color={color} />
+    <MaterialDesignIcons name="arrow-expand-all" size={size} color={color} />
   ),
   barGraph: (color = colors.icon, size = 20) => (
     <Entypo name="bar-graph" size={size} color={color} />
@@ -258,7 +259,7 @@ export const icons = {
   edit2: (color = colors.icons, size = 20) => (
     <Image
       source={require('../assets/icons/edit.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
   doubleArrow: (color = colors.icons, size = 20) => (
@@ -271,7 +272,7 @@ export const icons = {
   pound: (color = colors.icons, size = 20) => (
     <Image
       source={require('../assets/icons/pound.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
   copy: (color = colors.icons, size = 20) => (
@@ -280,7 +281,7 @@ export const icons = {
   edit2: (color = colors.icons, size = 20) => (
     <Image
       source={require('../assets/icons/edit.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
   doubleArrow: (color = colors.icons, size = 20) => (
@@ -322,7 +323,7 @@ export const icons = {
   deadLine: (color = undefined, size = 20) => (
     <Image
       source={require('../assets/icons/deadline.png')}
-      style={{width: size, height: size, tintColor: color}}
+      style={{ width: size, height: size, tintColor: color }}
     />
   ),
   upload: (color = colors.icons, size = 20) => (
@@ -337,7 +338,7 @@ export const icons = {
   babyseat: (color = colors.icons, size = 20) => (
     <Image
       source={require('../assets/icons/baby.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
   wheelChair: (color = colors.icons, size = 20) => (
@@ -352,13 +353,13 @@ export const icons = {
   luggage: (color = colors.icons, size = 20) => (
     <Image
       source={require('../assets/icons/luggage.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
   smLuggage: (color = colors.icons, size = 20) => (
     <Image
       source={require('../assets/icons/smLuggage.png')}
-      style={{width: size, height: size, tintColor: color}}
+      style={{ width: size, height: size, tintColor: color }}
     />
   ),
 
@@ -378,31 +379,31 @@ export const icons = {
   totalbags: (color = undefined, size = 20) => (
     <Image
       source={require('../assets/icons/suitcase.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
   personWithChild: (color = undefined, size = 20) => (
     <Image
       source={require('../assets/icons/withChild.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
   details: (color = undefined, size = 20) => (
     <Image
       source={require('../assets/icons/details.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
   carSchedule: (color = undefined, size = 20) => (
     <Image
       source={require('../assets/icons/checklist.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
   cash: (color = undefined, size = 20) => (
     <Image
       source={require('../assets/images/pound.png')}
-      style={{height: size, width: size, tintColor: color}}
+      style={{ height: size, width: size, tintColor: color }}
     />
   ),
   filter: (color = colors.icons, size = 20) => (
