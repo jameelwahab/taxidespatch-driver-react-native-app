@@ -1,0 +1,13 @@
+diff --git a/node_modules/rn-swipe-button/src/components/SwipeButton/index.tsx b/node_modules/rn-swipe-button/src/components/SwipeButton/index.tsx
+index 4e714bf..b12b444 100644
+--- a/node_modules/rn-swipe-button/src/components/SwipeButton/index.tsx
++++ b/node_modules/rn-swipe-button/src/components/SwipeButton/index.tsx
+@@ -227,7 +227,7 @@ const SwipeButton: React.FC<SwipeButtonProps> = ({
+   return (
+     <TouchableOpacity
+       onFocus={handleFocus}
+-      disabled={disableInteraction}
++      disabled={true}
+       accessible={true}
+       accessibilityLabel={title}
+       accessibilityHint={activationMessage}
