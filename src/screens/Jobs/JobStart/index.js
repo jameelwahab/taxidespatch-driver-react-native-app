@@ -33,7 +33,7 @@ import {JOB_DETAILS, JOBS_STATUS} from '../../../DAL';
 import {showErrorToast, showInfoToast} from '../../../functions/showToast';
 import distanceCalculate from '../../../functions/distanceCalculate';
 import checkLocation from '../../../functions/checkLocation';
-import MapView, {Marker} from 'react-native-maps';
+import MapView, {Circle, Marker} from 'react-native-maps';
 import {useSelector} from 'react-redux';
 import {selectCurrLocation} from '../../../redux/reducers/locationSlice';
 import {startBackgroundLocationTracking} from '../../../functions/watchPosition';
@@ -46,6 +46,8 @@ import dayjs from 'dayjs';
 import {selectUser} from '../../../redux/reducers/userSlices';
 import {storage} from '../../../functions/mmkv';
 import DoubleTap from '../../../components/DoubleTab';
+import {IconButton} from '../../../components/Buttons';
+import formatDistance from '../../../functions/formatDistance';
 
 let forceResetLastButton = null;
 let forceCompleteCallback = null;
@@ -90,7 +92,6 @@ const JobStart = ({navigation, route}) => {
   const [item, setItem] = useState(null);
   const [timer, setTimer] = useState(null);
   const [finishSwipeAnimDuration, setFinishSwipeAnimDuration] = useState(400);
-  console.log(user, 'user___');
 
   const getJobDetails = async () => {
     setLoading(true);
@@ -187,9 +188,8 @@ const JobStart = ({navigation, route}) => {
       // storage.delete('status_updated_at');s
     }
   };
-  console.log(item, 'job');
+
   const isReached = () => {
-    console.log(currLocation, 'Position');
     if (!isObject(currLocation)) return false;
     let distance = distanceCalculate(
       currLocation?.latitude,
@@ -198,15 +198,18 @@ const JobStart = ({navigation, route}) => {
       job_routes[currPoint].location.lng,
     );
 
-    console.log(distance < 150, 'distance 123');
-
-    if (distance < item?.company_settings?.radius) {
+    if (item?.company_settings?.is_radius_restriction_enable) {
+      if (distance < item?.company_settings?.radius) {
+        return true;
+      } else {
+        return false;
+      }
+    } else {
       return true;
     }
-    return __DEV__ ? true : false;
   };
 
-  const showdistance = () => {
+  const distanceToLocation = () => {
     if (!isObject(currLocation)) return '';
     let distance = distanceCalculate(
       currLocation?.latitude,
@@ -215,7 +218,7 @@ const JobStart = ({navigation, route}) => {
       job_routes[currPoint].location.lng,
     );
 
-    return `distance to location: ${distance}`;
+    return distance;
   };
   useEffect(() => {
     startBackgroundLocationTracking(jobId);
@@ -393,7 +396,7 @@ const JobStart = ({navigation, route}) => {
           // pointerEvents="none"
           style={{marginHorizontal: -10, flex: 1}}>
           <MapView
-            showsUserLocation={true}
+            showsUserLocation={false}
             customMapStyle={[
               {
                 featureType: 'poi',
@@ -405,8 +408,8 @@ const JobStart = ({navigation, route}) => {
             initialRegion={{
               latitude: job_routes[currPoint].location.lat,
               longitude: job_routes[currPoint].location.lng,
-              latitudeDelta: 0.05,
-              longitudeDelta: 0.05,
+              latitudeDelta: 0.02,
+              longitudeDelta: 0.02,
             }}
             zoomEnabled={true}
             scrollEnabled={true}
@@ -417,6 +420,16 @@ const JobStart = ({navigation, route}) => {
                 longitude: job_routes[currPoint]?.location?.lng,
               }}
             />
+            {console.log(currLocation, 'currLocation')}
+            {isObject(currLocation) && (
+              <Marker
+                coordinate={{
+                  latitude: currLocation?.latitude,
+                  longitude: currLocation?.longitude,
+                }}
+                image={require('../../../assets/icons/carpin.png')}
+              />
+            )}
           </MapView>
         </Animated.View>
 
@@ -444,9 +457,12 @@ const JobStart = ({navigation, route}) => {
       <Menu
         visible={menuVisible}
         anchor={
-          <TouchableHighlight onPress={() => setMenuVisible(true)}>
-            {icons.threeDots(colors.white)}
-          </TouchableHighlight>
+          <TouchableOpacity
+            hitSlop={{top: 20, bottom: 20, left: 20, right: 20}}
+            style={{marginRight: -20}}
+            onPress={() => setMenuVisible(true)}>
+            {icons.threeDots(colors.white, 15)}
+          </TouchableOpacity>
         }
         onRequestClose={() => setMenuVisible(false)}>
         {/* {job_routes[currPoint]?.route_status == 'reached' &&
@@ -490,8 +506,6 @@ const JobStart = ({navigation, route}) => {
     );
   };
 
-  console.log(routeDiff(), 'routeDiff');
-
   const swiperBtn = ({onSwipeStart, onSwipeEnd}) => {
     return (
       <View
@@ -500,10 +514,11 @@ const JobStart = ({navigation, route}) => {
           position: 'absolute',
           width: '100%',
           bottom: 0,
-          paddingBottom: '20',
+          paddingBottom: 20,
 
           backgroundColor: '#f5f5f5',
         }}>
+        {/* {distanceToLocationView()} */}
         <SwipeButton
           railBackgroundColor={
             routeDiff() == 'reached' || routeDiff() == 'picked'
@@ -550,7 +565,10 @@ const JobStart = ({navigation, route}) => {
           }}
           titleStyles={{
             fontSize: 15,
-            color: colors.white,
+            color:
+              routeDiff() == 'reached' && !isReached()
+                ? colors.text
+                : colors.white,
             includeFontPadding: false,
             fontFamily: fonts.bold,
           }}
@@ -558,7 +576,7 @@ const JobStart = ({navigation, route}) => {
             routeDiff() == 'picked'
               ? 'Picked the Passenger'
               : routeDiff() == 'reached' && !isReached()
-              ? `Please reach at the ${job_routes[currPoint].purpose} Location`
+              ? `Please reach at location to proceed`
               : routeDiff() == 'reached' && isReached()
               ? `Reached at ${job_routes[currPoint].purpose}`
               : routeDiff() == 'heading_toward'
@@ -575,7 +593,7 @@ const JobStart = ({navigation, route}) => {
   const jobsDetails = () => {
     return (
       <View style={{flex: 1, paddingBottom: 100}}>
-        <Regular>{showdistance()}</Regular>
+        {/* <Regular>{showdistance()}</Regular> */}
         <Animated.View style={{opacity: opacityEffect}}>
           <Title fontFamily="b">
             {job_routes[currPoint]?.purpose == 'pickup'
@@ -589,27 +607,24 @@ const JobStart = ({navigation, route}) => {
 
           {!!job_routes[currPoint]?.passenger_name && (
             <>
-              <DoubleTap
-                height={25}
-                onSingleTap={() => {
-                  showInfoToast(
-                    '',
-                    'Double-tap passenger name to open banner.',
-                  );
-                }}
-                onDoubleTap={() =>
+              <TouchableOpacity
+                onPress={() =>
                   navigation.navigate(routes.passengerBanner, {
                     title: job_routes[currPoint].passenger_name,
                     companyInfo: item?.company_info,
                   })
                 }>
-                <Row alignItems="center" gap={10}>
+                <Row alignItems="center" gap={5}>
                   <Title>Passenger:</Title>
                   <Regular>{job_routes[currPoint].passenger_name}</Regular>
-                  {/* {icons.doubleTap(colors.green)} */}
-                  {icons.fullScreen()}
+                  <IconButton
+                    icon={() => icons.fullScreen(colors.white, 15)}
+                    color={colors.secondary}
+                    size={20}
+                  />
+                  {/* {icons.fullScreen()} */}
                 </Row>
-              </DoubleTap>
+              </TouchableOpacity>
 
               {/* <View
                 style={[
@@ -634,120 +649,106 @@ const JobStart = ({navigation, route}) => {
 
         {job_routes[currPoint].purpose == 'pickup' && (
           <View>
-            {/* {!!job_routes[currPoint].number_of_adults &&
-              !!job_routes[currPoint].number_of_children &&
-              !job_routes[currPoint].number_of_handbags &&
-              !!job_routes[currPoint].number_of_big_bags &&
-              !!job_routes[currPoint].number_of_xl_bags &&
-              !!job_routes[currPoint].number_of_xl_bags && ( */}
-
-            {/* // )} */}
             <Divider height={1} mb={15} mt={10} />
             <Row>
-              <Flex flex={1} style={{paddingRight: 30}}>
-                {!!job_routes[currPoint].number_of_adults &&
-                  !!job_routes[currPoint].number_of_children && (
-                    <>
-                      <Title style={{marginBottom: 5}}>Passengers</Title>
-                    </>
+              {(!!job_routes[currPoint].number_of_adults ||
+                !!job_routes[currPoint].number_of_children) && (
+                <Flex flex={1} style={{paddingRight: 30}}>
+                  <Title style={{marginBottom: 5}}>Passengers</Title>
+                  {!!job_routes[currPoint].number_of_adults && (
+                    <Row alignItems="center" justifyContent="space-between">
+                      <Row style={{paddingBottom: 5}} alignItems="center">
+                        <CircaleIconView
+                          icon={() => icons.person(colors.pickerPointer, 11)}
+                          color={colors.pickerPointer}
+                        />
+                        <Regular style={{marginLeft: 5}}>Adult</Regular>
+                      </Row>
+                      <Animated.View style={{opacity: opacityEffect}}>
+                        <Title fontSize={15} fontFamily="S">
+                          {job_routes[currPoint].number_of_adults}
+                        </Title>
+                      </Animated.View>
+                    </Row>
                   )}
 
-                {!!job_routes[currPoint].number_of_adults && (
-                  <Row alignItems="center" justifyContent="space-between">
-                    <Row style={{paddingBottom: 5}} alignItems="center">
-                      <CircaleIconView
-                        icon={() => icons.person(colors.pickerPointer, 11)}
-                        color={colors.pickerPointer}
-                      />
-                      <Regular style={{marginLeft: 5}}>Adult</Regular>
+                  {!!job_routes[currPoint].number_of_children && (
+                    <Row alignItems="center" justifyContent="space-between">
+                      <Row>
+                        <CircaleIconView
+                          icon={() => icons.child(colors.pickerPointer, 11)}
+                          color={colors.pickerPointer}
+                        />
+                        <Regular style={{marginLeft: 5}}>Kids</Regular>
+                      </Row>
+                      <Animated.View style={{opacity: opacityEffect}}>
+                        <Title fontSize={15} fontFamily="S">
+                          {job_routes[currPoint].number_of_children}
+                        </Title>
+                      </Animated.View>
                     </Row>
-                    <Animated.View style={{opacity: opacityEffect}}>
-                      <Title fontSize={15} fontFamily="S">
-                        {job_routes[currPoint].number_of_adults}
-                      </Title>
-                    </Animated.View>
-                  </Row>
-                )}
-
-                {!!job_routes[currPoint].number_of_children && (
-                  <Row alignItems="center" justifyContent="space-between">
-                    <Row>
-                      <CircaleIconView
-                        icon={() => icons.child(colors.pickerPointer, 11)}
-                        color={colors.pickerPointer}
-                      />
-                      <Regular style={{marginLeft: 5}}>Kids</Regular>
+                  )}
+                </Flex>
+              )}
+              {(!!job_routes[currPoint].number_of_handbags ||
+                !!job_routes[currPoint].number_of_big_bags ||
+                !!job_routes[currPoint].number_of_xl_bags) && (
+                <Flex flex={1} style={{paddingRight: 10}}>
+                  <Title style={{marginBottom: 5}}>Luggags</Title>
+                  {!!job_routes[currPoint].number_of_handbags && (
+                    <Row alignItems="center" justifyContent="space-between">
+                      <Row style={{paddingBottom: 5}}>
+                        <CircaleIconView
+                          icon={() => icons.handBag(colors.dropPointer, 11)}
+                          color={colors.dropPointer}
+                        />
+                        <Regular style={{marginLeft: 5}}>Hand Bags</Regular>
+                      </Row>
+                      <Animated.View style={{opacity: opacityEffect}}>
+                        <Title fontSize={15} fontFamily="S">
+                          {job_routes[currPoint].number_of_handbags}
+                        </Title>
+                      </Animated.View>
                     </Row>
-                    <Animated.View style={{opacity: opacityEffect}}>
-                      <Title fontSize={15} fontFamily="S">
-                        {job_routes[currPoint].number_of_children}
-                      </Title>
-                    </Animated.View>
-                  </Row>
-                )}
-              </Flex>
-
-              <Flex flex={1} style={{paddingRight: 10}}>
-                {!!job_routes[currPoint].number_of_handbags &&
-                  !!job_routes[currPoint].number_of_big_bags &&
-                  !!job_routes[currPoint].number_of_xl_bags &&
-                  !!job_routes[currPoint].number_of_xl_bags && (
-                    <Title style={{marginBottom: 5}}>Luggags</Title>
                   )}
 
-                {!!job_routes[currPoint].number_of_handbags && (
-                  <Row alignItems="center" justifyContent="space-between">
-                    <Row style={{paddingBottom: 5}}>
-                      <CircaleIconView
-                        icon={() => icons.handBag(colors.dropPointer, 11)}
-                        color={colors.dropPointer}
-                      />
-                      <Regular style={{marginLeft: 5}}>Hand Bags</Regular>
+                  {!!job_routes[currPoint].number_of_big_bags && (
+                    <Row alignItems="center" justifyContent="space-between">
+                      <Row style={{paddingBottom: 5}}>
+                        <CircaleIconView
+                          icon={() => icons.smLuggage(colors.dropPointer, 11)}
+                          color={colors.dropPointer}
+                        />
+                        <Regular style={{marginLeft: 5}}>Large Bags</Regular>
+                      </Row>
+                      <Animated.View style={{opacity: opacityEffect}}>
+                        <Title fontSize={15} fontFamily="S">
+                          {job_routes[currPoint].number_of_big_bags}
+                        </Title>
+                      </Animated.View>
                     </Row>
-                    <Animated.View style={{opacity: opacityEffect}}>
-                      <Title fontSize={15} fontFamily="S">
-                        {job_routes[currPoint].number_of_handbags}
-                      </Title>
-                    </Animated.View>
-                  </Row>
-                )}
+                  )}
 
-                {!!job_routes[currPoint].number_of_big_bags && (
-                  <Row alignItems="center" justifyContent="space-between">
-                    <Row style={{paddingBottom: 5}}>
-                      <CircaleIconView
-                        icon={() => icons.smLuggage(colors.dropPointer, 11)}
-                        color={colors.dropPointer}
-                      />
-                      <Regular style={{marginLeft: 5}}>Large Bags</Regular>
+                  {!!job_routes[currPoint].number_of_xl_bags && (
+                    <Row alignItems="center" justifyContent="space-between">
+                      <Row style={{paddingBottom: 5}}>
+                        <CircaleIconView
+                          icon={() => icons.luggage(colors.dropPointer, 11)}
+                          color={colors.dropPointer}
+                        />
+                        <Regular style={{marginLeft: 5}}>
+                          Extra Large Bags
+                        </Regular>
+                      </Row>
+                      <Animated.View style={{opacity: opacityEffect}}>
+                        <Title fontSize={15} fontFamily="S">
+                          {job_routes[currPoint].number_of_xl_bags}
+                        </Title>
+                      </Animated.View>
                     </Row>
-                    <Animated.View style={{opacity: opacityEffect}}>
-                      <Title fontSize={15} fontFamily="S">
-                        {job_routes[currPoint].number_of_big_bags}
-                      </Title>
-                    </Animated.View>
-                  </Row>
-                )}
-
-                {!!job_routes[currPoint].number_of_xl_bags && (
-                  <Row alignItems="center" justifyContent="space-between">
-                    <Row style={{paddingBottom: 5}}>
-                      <CircaleIconView
-                        icon={() => icons.luggage(colors.dropPointer, 11)}
-                        color={colors.dropPointer}
-                      />
-                      <Regular style={{marginLeft: 5}}>
-                        Extra Large Bags
-                      </Regular>
-                    </Row>
-                    <Animated.View style={{opacity: opacityEffect}}>
-                      <Title fontSize={15} fontFamily="S">
-                        {job_routes[currPoint].number_of_xl_bags}
-                      </Title>
-                    </Animated.View>
-                  </Row>
-                )}
-              </Flex>
+                  )}
+                </Flex>
+              )}
             </Row>
           </View>
         )}
@@ -815,6 +816,8 @@ const JobStart = ({navigation, route}) => {
             </Animated.View>
           </>
         )}
+
+        {distanceToLocationView()}
       </View>
     );
   };
@@ -872,6 +875,28 @@ const JobStart = ({navigation, route}) => {
         </Flex>
       </View>
     );
+  };
+
+  const distanceToLocationView = () => {
+    if (
+      routeDiff() == 'reached' &&
+      !isReached() &&
+      item?.company_settings?.driver_distance_message
+    ) {
+      return (
+        <View style={styles.distance_container}>
+          <Regular color={colors.orangeLight}>
+            {item?.company_settings.driver_distance_message
+              .replace(
+                /{total_distance}/g,
+                formatDistance(distanceToLocation()),
+              )
+              .replace(/{radius}/g, item?.company_settings?.radius + 'm')
+              .trim()}
+          </Regular>
+        </View>
+      );
+    } else return null;
   };
 
   const bottoView = () => {
@@ -948,6 +973,16 @@ const styles = StyleSheet.create({
   },
   contacts_container: {
     marginBottom: 10,
+  },
+  distance_container: {
+    borderLeftWidth: 3,
+    backgroundColor: colors.lightYellow,
+    borderLeftColor: colors.yelow,
+    borderRadius: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    // marginBottom: 10,
+    marginTop: 10,
   },
   social_icon_wrapper: {
     width: 35,

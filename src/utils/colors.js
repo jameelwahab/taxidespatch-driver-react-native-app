@@ -25,6 +25,7 @@ export const colors = {
   green: '#327C3E',
   lighGreen: '#eaf4e9',
   yelow: '#ffbe07',
+  lightYellow: '#fff3cd',
   orange: '#ff9300',
   orangeLight: '#806617',
 };

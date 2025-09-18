@@ -1,8 +1,8 @@
-import {createNativeStackNavigator} from '@react-navigation/native-stack';
-import {routes} from './routes';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { routes } from './routes';
 import BottomTabs from './BottomTabs';
-import {useEffect, useState} from 'react';
-import {hideSplash} from 'react-native-splash-view';
+import { useEffect, useState } from 'react';
+import { hideSplash } from 'react-native-splash-view';
 import Login from '../screens/Auth/Login';
 import ForgotPass from '../screens/Auth/ForgotPassword';
 import OTP from '../screens/Auth/OTP';
@@ -17,24 +17,32 @@ import JobList from '../screens/Jobs/JobList';
 import Earnings from '../screens/Account/Earnings';
 import EarningFilter from '../screens/Account/EarningFilter';
 import InitScreen from '../screens/Init';
-import {storage} from '../functions/mmkv';
-import {setSettings} from '../redux/reducers/settingSlice';
-import {useDispatch} from 'react-redux';
-import {INIT_WITHOUT_TOKEN} from '../DAL';
+import { storage } from '../functions/mmkv';
+import { setSettings } from '../redux/reducers/settingSlice';
+import { useDispatch } from 'react-redux';
+import { INIT_WITHOUT_TOKEN } from '../DAL';
 import NotificationList from '../screens/NotificationList/Index';
-import {Screen} from 'react-native-screens';
+import { Screen } from 'react-native-screens';
 import PassengerBanner from '../screens/Jobs/JobStart/PassengerBanner';
 import EditDriverRemarks from '../screens/Jobs/EditDriverRemarks';
-import {Platform} from 'react-native';
+import { setUser } from '../redux/reducers/userSlices';
 
 const Stack = createNativeStackNavigator();
 
 const AppStack = () => {
   const dispatch = useDispatch();
-  console.log(storage.getString('token'), 'token');
-  let initial = !!storage.getString('token') ? routes.bottomTab : routes.login;
+
 
   const init = async () => {
+    let token = storage.getString('token');
+
+    if (token) {
+      let user = storage.getString('user');
+      if (user) {
+        dispatch(setUser(JSON.parse(user)));
+      }
+    }
+
     try {
       let res = await INIT_WITHOUT_TOKEN();
       if (res.code == 200) {
@@ -56,8 +64,8 @@ const AppStack = () => {
 
   return (
     <Stack.Navigator
-      screenOptions={{headerShown: false, orientation: 'portrait'}}
-      initialRouteName={initial}>
+      screenOptions={{ headerShown: false, orientation: 'portrait' }}
+      initialRouteName={!!storage.getString('token') ? routes.bottomTab : routes.login}>
       <Stack.Screen name={routes.login} component={Login} />
       <Stack.Screen name={routes.forgotPass} component={ForgotPass} />
       <Stack.Screen name={routes.OTP} component={OTP} />
@@ -74,12 +82,12 @@ const AppStack = () => {
       <Stack.Screen
         name={routes.jobsDetail}
         component={JobDetail}
-        options={{gestureEnabled: false}}
+        options={{ gestureEnabled: false }}
       />
       <Stack.Screen
         name={routes.jobStart}
         component={JobStart}
-        options={{gestureEnabled: false}}
+        options={{ gestureEnabled: false }}
       />
       <Stack.Screen name={routes.jobFinish} component={JobFinish} />
       <Stack.Screen

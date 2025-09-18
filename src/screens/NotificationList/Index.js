@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useCallback, useEffect, useState} from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import RootView from '../../components/RootView';
 import MyHeader from '../../components/MyHeader';
 import {
@@ -19,26 +19,26 @@ import {
   Regular,
   Title,
 } from '../../components/Typography';
-import {Row} from '../../UIComponents/FlexViews';
-import {colors} from '../../utils';
+import { Row } from '../../UIComponents/FlexViews';
+import { colors } from '../../utils';
 import MyLoader from '../../components/MyLoading';
-import {routes} from '../../navigations/routes';
+import { routes } from '../../navigations/routes';
 import MyRefreshControl from '../../components/MyRefreshingControl';
-import {useFocusEffect} from '@react-navigation/native';
+import { useFocusEffect } from '@react-navigation/native';
 import EmptyView from '../../components/MyEmptyView';
 import dayjs from 'dayjs';
-import {useDispatch, useSelector} from 'react-redux';
-import {selectUser, setUser} from '../../redux/reducers/userSlices';
+import { useDispatch, useSelector } from 'react-redux';
+import { selectUser, setUser } from '../../redux/reducers/userSlices';
 
-const NotificationList = ({navigation}) => {
-  const {user} = useSelector(selectUser);
+const NotificationList = ({ navigation }) => {
+  const { user } = useSelector(selectUser);
   const dispatch = useDispatch();
   const [notificationList, setNotificationList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
   //   render notification list
-  const __notificationlist = ({item}) => {
+  const __notificationlist = ({ item }) => {
     return (
       <TouchableOpacity
         activeOpacity={0.8}
@@ -51,8 +51,8 @@ const NotificationList = ({navigation}) => {
         style={[styles.notificationbanner_container]}>
         <Title style={styles.title}>{item.title}</Title>
         <Regular>{item.description}</Regular>
-        <Regular style={{marginTop: 10, fontWeight: '600'}}>
-          {dayjs(item.createdAt).format('YYYY-MM-DD  hh:mm A')}
+        <Regular style={{ marginTop: 10, fontWeight: '600' }}>
+          {dayjs(item.createdAt).format('DD-MM-YYYY  hh:mm A')}
         </Regular>
         <Row alignItems="center" marginTop={20}>
           <TouchableOpacity
@@ -85,8 +85,8 @@ const NotificationList = ({navigation}) => {
   // aler for request accept and decline
   const requestAcceptDeclineAlert = (action, message, jobId) => {
     Alert.alert('Alert', message, [
-      {text: 'No'},
-      {text: 'Yes', onPress: () => postRequestStatus(jobId, action)},
+      { text: 'No' },
+      { text: 'Yes', onPress: () => postRequestStatus(jobId, action) },
     ]);
   };
   // refresh
@@ -107,20 +107,17 @@ const NotificationList = ({navigation}) => {
     console.log(jobId, action);
     // return;
     try {
-      const res = await ACCEPT_JOB_REQUEST({navigation, jobId, action});
+      const res = await ACCEPT_JOB_REQUEST({ navigation, jobId, action });
       if (res.code == 200 && action == 'accepted') {
-        navigation.navigate(routes.jobsDetail, {jobId});
+        navigation.navigate(routes.jobsDetail, { jobId });
       }
       if (updatedNotificationList.length === 0) {
         console.log('Dispatch------');
         dispatch(
           setUser({
-            user: {
-              ...user,
-              unread_notifications_count: 0,
-            },
-            token: user?.token,
-          }),
+            ...user,
+            unread_notifications_count: 0,
+          })
         );
       }
       console.log('Full response', res);
@@ -132,7 +129,7 @@ const NotificationList = ({navigation}) => {
   // get notification list
   const getNotificationList = async () => {
     try {
-      const res = await NOTIFICATION_LIST({navigation});
+      const res = await NOTIFICATION_LIST({ navigation });
       if (res?.code == 200) {
         console.log('Notification', res.notifications);
         setNotificationList(res.notifications);
@@ -165,7 +162,7 @@ const NotificationList = ({navigation}) => {
         }
         data={notificationList}
         keyExtractor={item => item._id}
-        contentContainerStyle={{paddingVertical: 20}}
+        contentContainerStyle={{ paddingVertical: 20 }}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={!loading && <EmptyView />}
         renderItem={__notificationlist}

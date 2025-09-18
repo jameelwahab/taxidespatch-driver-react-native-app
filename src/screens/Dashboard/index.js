@@ -1,4 +1,4 @@
-import {Description, Heading, Title} from '../../components/Typography';
+import { Description, Heading, Title } from '../../components/Typography';
 import RootView from '../../components/RootView';
 import MyHeader from '../../components/MyHeader';
 import MyRefreshingControl from '../../components/MyRefreshingControl';
@@ -9,24 +9,24 @@ import {
   Platform,
   View,
 } from 'react-native';
-import {Row} from '../../UIComponents/FlexViews';
-import {colors, icons} from '../../utils';
+import { Row } from '../../UIComponents/FlexViews';
+import { colors, icons } from '../../utils';
 import CircaleIconView from '../../components/CircleIconView';
 import JobView from '../../MajorComponents/JobView';
-import {useCallback, useEffect, useState} from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import EmptyView from '../../components/MyEmptyView';
 import numFormatter from '../../functions/clipCount';
-import {DASHBOARD_DATA, DRIVER_DETAIL} from '../../DAL';
+import { DASHBOARD_DATA, DRIVER_DETAIL } from '../../DAL';
 import MyLoader from '../../components/MyLoading';
-import {useDispatch, useSelector} from 'react-redux';
-import {selectUser, setUser} from '../../redux/reducers/userSlices';
-import {useFocusEffect} from '@react-navigation/native';
-import {selectSettings, setSettings} from '../../redux/reducers/settingSlice';
-import {routes} from '../../navigations/routes';
-import {storage} from '../../functions/mmkv';
+import { useDispatch, useSelector } from 'react-redux';
+import { selectUser, setUser } from '../../redux/reducers/userSlices';
+import { useFocusEffect } from '@react-navigation/native';
+import { selectSettings, setSettings } from '../../redux/reducers/settingSlice';
+import { routes } from '../../navigations/routes';
+import { storage } from '../../functions/mmkv';
 
-const Dashboard = ({navigation}) => {
-  const {user} = useSelector(selectUser);
+const Dashboard = ({ navigation }) => {
+  const { user } = useSelector(selectUser);
   const dispatch = useDispatch();
   const [earning, setEarning] = useState(0);
   const [totalJobs, setTotalJobs] = useState(0);
@@ -34,9 +34,8 @@ const Dashboard = ({navigation}) => {
   const [upcomeList, setUpComeList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const {companySettings} = useSelector(selectSettings);
+  const { companySettings } = useSelector(selectSettings);
   const [timer, setTimer] = useState(0);
-  console.log(user, 'user______');
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -46,7 +45,7 @@ const Dashboard = ({navigation}) => {
 
   const getList = async () => {
     try {
-      const res = await DASHBOARD_DATA({navigation});
+      const res = await DASHBOARD_DATA({ navigation });
       if (!!res && res.code == 200) {
         console.log('Dashboard data', res.dashboard);
         setEarning(res.dashboard.total_earning);
@@ -70,10 +69,10 @@ const Dashboard = ({navigation}) => {
   };
 
   async function getUser() {
-    const res = await DRIVER_DETAIL({navigation});
+    const res = await DRIVER_DETAIL({ navigation });
     if (res?.code == 200) {
-      dispatch(setUser({user: res.driver}));
-      // timerLogic();
+      dispatch(setUser(res.driver));
+      storage.set("user", JSON.stringify(res?.driver))
     }
   }
 
@@ -136,7 +135,7 @@ const Dashboard = ({navigation}) => {
 
   const statsView = () => {
     return (
-      <View style={{paddingBottom: 10, marginTop: 20}}>
+      <View style={{ paddingBottom: 10, marginTop: 20 }}>
         <Row alignItems="center" justifyContent="space-between">
           <View
             style={{
@@ -155,7 +154,7 @@ const Dashboard = ({navigation}) => {
               />
               {/* {icons.pound(colors.black, 25)} */}
               <Heading
-                style={{marginLeft: 4}}
+                style={{ marginLeft: 4 }}
                 fontSize={30}
                 color={colors.black}>
                 {numFormatter(earning)}
@@ -190,7 +189,7 @@ const Dashboard = ({navigation}) => {
               />
               {/* {icons.pound(colors.black, 25)} */}
               <Heading
-                style={{marginLeft: 4}}
+                style={{ marginLeft: 4 }}
                 fontSize={30}
                 color={colors.black}>
                 {numFormatter(totalJobs)}
@@ -215,14 +214,14 @@ const Dashboard = ({navigation}) => {
 
   const jobsListing = (title, list, type) => {
     return (
-      <View style={{marginTop: 5}}>
+      <View style={{ marginTop: 5 }}>
         <FlatList
           scrollEnabled={false}
           ListHeaderComponent={
             <>
               <Heading
                 color={colors.black}
-                style={{marginTop: 10, marginBottom: 10}}>
+                style={{ marginTop: 10, marginBottom: 10 }}>
                 {title}
               </Heading>
             </>
@@ -234,7 +233,7 @@ const Dashboard = ({navigation}) => {
             )
           }
           KeyExtractor={(_, index) => index.toString()}
-          renderItem={({item, index}) => (
+          renderItem={({ item, index }) => (
             <JobView
               item={item}
               index={index}
@@ -255,7 +254,7 @@ const Dashboard = ({navigation}) => {
         hideBackButton
         showNotificationIcon
         title="Dashboard"
-        style={{marginHorizontal: -10}}
+        style={{ marginHorizontal: -10 }}
         rightIconOnPress={() => navigation.navigate(routes.notificationList)}
       />
       {/* <Button title="Push Notification" onPress={triggerLocalNotification} /> */}
@@ -266,7 +265,7 @@ const Dashboard = ({navigation}) => {
         refreshControl={
           <MyRefreshingControl refreshing={refreshing} onRefresh={onRefresh} />
         }
-        contentContainerStyle={{paddingBottom: 50}}
+        contentContainerStyle={{ paddingBottom: 50 }}
         renderItem={() => (
           <>
             {statsView()}

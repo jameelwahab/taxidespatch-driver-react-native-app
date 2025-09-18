@@ -1,8 +1,8 @@
 import axios from 'axios';
-import {API_KEY, colors, domain} from '../utils';
-import {storage} from './mmkv';
-import {showErrorToast} from './showToast';
-import {routes} from '../navigations/routes';
+import { API_KEY, colors, domain } from '../utils';
+import { storage } from './mmkv';
+import { showErrorToast } from './showToast';
+import { routes } from '../navigations/routes';
 
 const invokeApi = async ({
   path = '',
@@ -10,6 +10,7 @@ const invokeApi = async ({
   showConsole = __DEV__,
   postData,
   hasToken = false,
+  noBaseUrl = false,
   headers,
   navigation,
   noAlerts = false,
@@ -18,7 +19,7 @@ const invokeApi = async ({
 
   const reqObj = {
     method,
-    url: domain + path,
+    url: noBaseUrl ? path : domain + path,
     headers: {
       ...headers,
       'x-sh-auth': token,
@@ -95,7 +96,7 @@ const invokeApi = async ({
             bgColor: colors.icon,
           });
         } else {
-          showErrorToast({body: error.message, title: 'Error'});
+          showErrorToast({ body: error.message, title: 'Error' });
         }
       }
     }

@@ -9,29 +9,30 @@ import {
   View,
   VirtualizedList,
 } from 'react-native';
-import {IMG_URL, colors, icons} from '../../../utils';
-import {IconButton} from '../../../components/Buttons';
-import {useEffect, useRef, useState} from 'react';
+import { IMG_URL, colors, icons } from '../../../utils';
+import { IconButton } from '../../../components/Buttons';
+import { useEffect, useRef, useState } from 'react';
 import ImageSelector from '../../../components/ImageSelector';
-import {MyButton} from '../../../components/Buttons';
-import {useFormik} from 'formik';
-import {formRatioBtn} from '../../../components/Buttons';
+import { MyButton } from '../../../components/Buttons';
+import { useFormik } from 'formik';
+import { formRatioBtn } from '../../../components/Buttons';
 import MyCalender from '../../../components/MyCalender';
 import MyInputs from '../../../components/MyInputs';
 import MyKeyboardAvoidingView from '../../../components/MyKeyboardAvoidingView';
 import dayjs from 'dayjs';
-import {storage} from '../../../functions/mmkv';
-import {Regular, Title} from '../../../components/Typography';
-import {UPLOAD_SINGAL_IMAGE} from '../../../DAL/upload';
-import {UPDATE_THE_DRIVER} from '../../../DAL';
-import {routes} from '../../../navigations/routes';
-import {object, string, ref, date} from 'yup';
-import {useDispatch, useSelector} from 'react-redux';
-import {selectUser, setUser} from '../../../redux/reducers/userSlices';
+import { storage } from '../../../functions/mmkv';
+import { Regular, Title } from '../../../components/Typography';
+import { UPLOAD_SINGAL_IMAGE } from '../../../DAL/upload';
+import { UPDATE_THE_DRIVER } from '../../../DAL';
+import { routes } from '../../../navigations/routes';
+import { object, string, ref, date } from 'yup';
+import { useDispatch, useSelector } from 'react-redux';
+import { selectUser, setUser } from '../../../redux/reducers/userSlices';
 import PhoneInput from '../../../components/PhoneInput';
 import getPhoneNumberAnditsCounrtyCode from '../../../functions/getPhoneNumberAnditsCounrtyCode';
 import validatePhoneNumber from '../../../functions/validatePhoneNumber';
 import FastImage from 'react-native-fast-image';
+import UserImage from '../../../components/UserImage';
 
 const scheme = object().shape({
   first_name: string().required('Please enter your first name'),
@@ -49,11 +50,11 @@ const scheme = object().shape({
   address: string().required('Please enter your address'),
 });
 
-const EditProfile = ({navigation}) => {
+const EditProfile = ({ navigation }) => {
   const [showCameraModel, setShowCameraModel] = useState(false);
   const ref_calender = useRef(null);
   const [loading, setLoading] = useState(false);
-  const {user} = useSelector(selectUser);
+  const { user } = useSelector(selectUser);
   const dispatch = useDispatch();
 
   const {
@@ -146,8 +147,8 @@ const EditProfile = ({navigation}) => {
           });
 
           if (!!res && res.code === 200) {
-            storage.delete('user');
-            dispatch(setUser({user: res.driver}));
+            dispatch(setUser(res.driver));
+            storage.set("user", JSON.stringify(res?.driver))
             navigation.goBack();
           }
         }
@@ -165,7 +166,7 @@ const EditProfile = ({navigation}) => {
         'Discard changes?',
         'You have unsaved changes. Are you sure you want to go back?',
         [
-          {text: 'Go back', onPress: () => navigation.goBack()},
+          { text: 'Go back', onPress: () => navigation.goBack() },
           {
             text: 'Save',
             onPress: () => handleSubmit(),
@@ -180,23 +181,11 @@ const EditProfile = ({navigation}) => {
   const uploadImg = async () => {
     const file = new FormData();
     file.append('file', values.image);
-    return UPLOAD_SINGAL_IMAGE({file})
+    return UPLOAD_SINGAL_IMAGE({ file })
       .then(res => res.path)
       .catch(_ => undefined);
   };
 
-  // useEffect(() => {
-  //   for (const [key, value] of Object.entries(user)) {
-  //     console.log(value, 'value');
-  //     if (key == 'contact_number') {
-  //       let {phone, country} = getPhoneNumberAnditsCounrtyCode(value);
-  //       setFieldValue('contact_number', phone);
-  //       setFieldValue('countryCode', country?.dial_code);
-  //     } else {
-  //       setFieldValue(key, value);
-  //     }
-  //   }
-  // }, []);
 
   useEffect(() => {
     const backAction = () => {
@@ -205,7 +194,7 @@ const EditProfile = ({navigation}) => {
           'Discard changes?',
           'You have unsaved changes. Are you sure you want to go back?',
           [
-            {text: 'Go back', onPress: () => navigation.goBack()},
+            { text: 'Go back', onPress: () => navigation.goBack() },
             {
               text: 'Save',
               onPress: () => handleSubmit(),
@@ -227,45 +216,25 @@ const EditProfile = ({navigation}) => {
   }, [dirty, navigation]);
 
   const headerView = () => {
-    function imgCheck() {
-      return typeof values.image == 'string'
-        ? IMG_URL + values.image
-        : values.image.uri;
-    }
     return (
       <View
-        style={{alignItems: 'center', justifyContent: 'center', marginTop: 20}}>
-        <View style={{borderRadius: 100}}>
-          {!!values.image ? (
-            <Pressable>
-              <FastImage
-                source={{uri: imgCheck()}}
-                style={{height: 80, width: 80, borderRadius: 100}}
-              />
-            </Pressable>
-          ) : (
-            <View
-              style={{
-                height: 80,
-                width: 80,
-                borderRadius: 100,
-                backgroundColor: colors.secondary + '50',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-              <Title fontSize={30}>
-                {values.first_name[0] + values.last_name[0]}
-              </Title>
-            </View>
-          )}
+        style={{ alignItems: 'center', justifyContent: 'center', marginTop: 20 }}>
+        <Pressable onPress={() => setShowCameraModel(true)}>
+
+          <UserImage
+            url={values?.image}
+            firstName={values?.first_name}
+            lastName={values?.last_name}
+            size={80}
+          />
           <IconButton
             handlePress={() => setShowCameraModel(true)}
             icon={() => icons.edit2(undefined, 15)}
             color={colors.lightBG}
-            style={{position: 'absolute', right: 0, bottom: 0}}
+            style={{ position: 'absolute', right: 0, bottom: 0 }}
             size={25}
           />
-        </View>
+        </Pressable>
       </View>
     );
   };
@@ -296,7 +265,7 @@ const EditProfile = ({navigation}) => {
           list: ['Male', 'Female'],
           selected: values.gender,
           handleSelect: el => setFieldValue('gender', el),
-          style: {marginBottom: -10},
+          style: { marginBottom: -10 },
         })}
 
         <MyCalender
