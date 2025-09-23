@@ -85,8 +85,8 @@ android {
         applicationId "com.cabi.driver.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 15
-        versionName "1.0.14"
+        versionCode 16
+        versionName "1.0.15"
         packagingOptions.jniLibs.useLegacyPackaging true 
     }
     signingConfigs {
