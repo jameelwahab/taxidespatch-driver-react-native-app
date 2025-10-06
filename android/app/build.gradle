@@ -88,6 +88,16 @@ android {
         versionCode 16
         versionName "1.0.15"
         packagingOptions.jniLibs.useLegacyPackaging true 
+        externalNativeBuild {
+            cmake {
+                arguments "-DANDROID_CCACHE=ccache", "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache", "-DCMAKE_C_COMPILER_LAUNCHER=ccache"
+                cFlags "-DUSE_CCACHE=1"
+                cppFlags "-DUSE_CCACHE=1"
+            }
+        }
+        ndk {
+            abiFilters (*reactNativeArchitectures.split(','))
+        }
     }
     signingConfigs {
         debug {
