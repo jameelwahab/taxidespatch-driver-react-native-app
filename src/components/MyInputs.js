@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import React, {useState} from 'react';
 import {colors, fonts, icons} from '../utils';
-import {Flex} from '../UIComponents/FlexViews';
+import {Flex, Row} from '../UIComponents/FlexViews';
 import {Description, Regular} from './Typography';
 
 const MyInputs = ({
@@ -29,6 +29,7 @@ const MyInputs = ({
   textAlignVertical = 'auto',
   showError = false,
   errorMessage = '',
+  lableRightView,
 }) => {
   const [showPassword, setShowPassword] = useState(false);
 
@@ -37,9 +38,14 @@ const MyInputs = ({
       <View style={[{marginTop: 10}, style]}>
         {label && (
           // <MyText text={label} color={colors.black} fontSize={12} type="Bold" style={{ marginVertical: 5 }} />}
-          <Regular fontFamily="B" style={{marginVertical: 5}}>
-            {label}
-          </Regular>
+          <Row alignItems="center">
+            <Flex flex={1}>
+              <Regular fontFamily="B" style={{marginVertical: 5}}>
+                {label}
+              </Regular>
+            </Flex>
+            {lableRightView?.()}
+          </Row>
         )}
         <View style={[__styles.text_input_view, style]}>
           <Flex flex={1}>
@@ -54,7 +60,7 @@ const MyInputs = ({
               selectionColor={
                 Platform.OS == 'ios' ? colors.primary : colors.primary + '44'
               }
-              autoCapitalize={isEmail ? "none" : "sentences"}
+              autoCapitalize={isEmail ? 'none' : 'sentences'}
               autoCorrect={false}
               placeholderTextColor={colors.inputPlaceholder}
               placeholder={placeholder}

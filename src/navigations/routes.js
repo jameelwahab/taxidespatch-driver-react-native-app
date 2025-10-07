@@ -26,4 +26,5 @@ export const routes = {
   notificationList: 'NOTIFICATION_LIST_SCREEN',
   passengerBanner: 'PASSENGER_BANNER_SCREEN',
   editDriverRemarks: 'EDIT_DRIVER_REMARKS_SCREEN',
+  payoutsHistory: 'PAYOUT_HISTORY_SCREEN',
 };

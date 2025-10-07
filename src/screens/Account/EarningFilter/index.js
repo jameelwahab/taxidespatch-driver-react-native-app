@@ -1,4 +1,4 @@
-import {View, Text} from 'react-native';
+import {View, Text, TouchableOpacity} from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
 import RootView from '../../../components/RootView';
 import MyHeader from '../../../components/MyHeader';
@@ -11,11 +11,14 @@ import {Formik} from 'formik';
 import dayjs from 'dayjs';
 import {routes} from '../../../navigations/routes';
 import * as Yup from 'yup';
+import {Regular} from '../../../components/Typography';
 
 const EarningFilter = ({navigation, route}) => {
   const ref_calender = useRef(null);
+  const {from} = route?.params;
 
   console.log(route.params.filters);
+  console.log(from);
 
   const validationSchema = Yup.object().shape({
     startDate: Yup.date().required('Start date is required'),
@@ -39,7 +42,10 @@ const EarningFilter = ({navigation, route}) => {
           }}
           validationSchema={validationSchema}
           onSubmit={values => {
-            navigation.popTo(routes.earnings, {values});
+            navigation.popTo(
+              from == 'payouts' ? routes.payoutsHistory : routes.earnings,
+              {values},
+            );
           }}>
           {({
             values,
@@ -53,6 +59,19 @@ const EarningFilter = ({navigation, route}) => {
               <MyInputs
                 label={'Start Date'}
                 placeholder="Enter start date"
+                // lableRightView={() => {
+                //   if (!!values.startDate) {
+                //     return (
+                //       <TouchableOpacity
+                //         onPress={console.log('clear press')}
+                //         hitSlop={{top: 5, bottom: 5, left: 5, right: 5}}>
+                //         <Regular color={colors.danger} underlined>
+                //           Clear
+                //         </Regular>
+                //       </TouchableOpacity>
+                //     );
+                //   }
+                // }}
                 rightIcon={() => icons.calendar(colors.primary)}
                 onPress={() =>
                   ref_calender.current.openModal(undefined, 'startDate')
@@ -69,6 +88,20 @@ const EarningFilter = ({navigation, route}) => {
               <MyInputs
                 label={'End Date'}
                 placeholder="Enter end date"
+                // lableRightView={() => {
+                //   if (!!values.endDate) {
+                //     return (
+                //       <TouchableOpacity
+                //         style={{zIndex: -1}}
+                //         onPress={console.log('clear press')}
+                //         hitSlop={{top: 5, bottom: 5, left: 5, right: 5}}>
+                //         <Regular color={colors.danger} underlined>
+                //           Clear
+                //         </Regular>
+                //       </TouchableOpacity>
+                //     );
+                //   }
+                // }}
                 rightIcon={() => icons.calendar(colors.primary)}
                 onPress={() =>
                   ref_calender.current.openModal(undefined, 'endDate')
