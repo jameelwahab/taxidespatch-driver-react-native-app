@@ -1,4 +1,9 @@
-import { Description, Heading, Title } from '../../components/Typography';
+import {
+  Description,
+  Heading,
+  Regular,
+  Title,
+} from '../../components/Typography';
 import RootView from '../../components/RootView';
 import MyHeader from '../../components/MyHeader';
 import MyRefreshingControl from '../../components/MyRefreshingControl';
@@ -9,24 +14,25 @@ import {
   Platform,
   View,
 } from 'react-native';
-import { Row } from '../../UIComponents/FlexViews';
-import { colors, icons } from '../../utils';
+import {Flex, Row} from '../../UIComponents/FlexViews';
+import {colors, icons} from '../../utils';
 import CircaleIconView from '../../components/CircleIconView';
 import JobView from '../../MajorComponents/JobView';
-import { useCallback, useEffect, useState } from 'react';
+import {useCallback, useEffect, useState} from 'react';
 import EmptyView from '../../components/MyEmptyView';
 import numFormatter from '../../functions/clipCount';
-import { DASHBOARD_DATA, DRIVER_DETAIL } from '../../DAL';
+import {DASHBOARD_DATA, DRIVER_DETAIL} from '../../DAL';
 import MyLoader from '../../components/MyLoading';
-import { useDispatch, useSelector } from 'react-redux';
-import { selectUser, setUser } from '../../redux/reducers/userSlices';
-import { useFocusEffect } from '@react-navigation/native';
-import { selectSettings, setSettings } from '../../redux/reducers/settingSlice';
-import { routes } from '../../navigations/routes';
-import { storage } from '../../functions/mmkv';
+import {useDispatch, useSelector} from 'react-redux';
+import {selectUser, setUser} from '../../redux/reducers/userSlices';
+import {useFocusEffect} from '@react-navigation/native';
+import {selectSettings, setSettings} from '../../redux/reducers/settingSlice';
+import {routes} from '../../navigations/routes';
+import {storage} from '../../functions/mmkv';
+import LinearGradient from 'react-native-linear-gradient';
 
-const Dashboard = ({ navigation }) => {
-  const { user } = useSelector(selectUser);
+const Dashboard = ({navigation}) => {
+  const {user} = useSelector(selectUser);
   const dispatch = useDispatch();
   const [earning, setEarning] = useState(0);
   const [totalJobs, setTotalJobs] = useState(0);
@@ -34,8 +40,9 @@ const Dashboard = ({ navigation }) => {
   const [upcomeList, setUpComeList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const { companySettings } = useSelector(selectSettings);
+  const {companySettings} = useSelector(selectSettings);
   const [timer, setTimer] = useState(0);
+  const [dashboardData, setDashBoardDate] = useState({});
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -45,9 +52,10 @@ const Dashboard = ({ navigation }) => {
 
   const getList = async () => {
     try {
-      const res = await DASHBOARD_DATA({ navigation });
+      const res = await DASHBOARD_DATA({navigation});
       if (!!res && res.code == 200) {
         console.log('Dashboard data', res.dashboard);
+        setDashBoardDate(res.dashboard);
         setEarning(res.dashboard.total_earning);
         setTotalJobs(res.dashboard.completed_jobs_count);
         setTodayList(res.dashboard.todays_jobs);
@@ -69,10 +77,10 @@ const Dashboard = ({ navigation }) => {
   };
 
   async function getUser() {
-    const res = await DRIVER_DETAIL({ navigation });
+    const res = await DRIVER_DETAIL({navigation});
     if (res?.code == 200) {
       dispatch(setUser(res.driver));
-      storage.set("user", JSON.stringify(res?.driver))
+      storage.set('user', JSON.stringify(res?.driver));
     }
   }
 
@@ -135,93 +143,173 @@ const Dashboard = ({ navigation }) => {
 
   const statsView = () => {
     return (
-      <View style={{ paddingBottom: 10, marginTop: 20 }}>
-        <Row alignItems="center" justifyContent="space-between">
-          <View
-            style={{
-              flex: 1,
-              backgroundColor: colors.white,
-              borderRadius: 10,
-              padding: 10,
-            }}>
-            <Title color={colors.primary}>Earnings</Title>
-            <Row alignItems="center" style={{}}>
-              {/* <Heading fontSize={30} color={colors.icons}>£</Heading> */}
-              <CircaleIconView
-                icon={() => icons.pound(colors.primary, 18)}
-                color={colors.secondary}
-                size={30}
-              />
-              {/* {icons.pound(colors.black, 25)} */}
-              <Heading
-                style={{ marginLeft: 4 }}
-                fontSize={30}
-                color={colors.black}>
-                {numFormatter(earning)}
-              </Heading>
-            </Row>
+      // <View style={{ paddingBottom: 10, marginTop: 20 }}>
+      //   <Row alignItems="center" justifyContent="space-between">
+      //     <View
+      //       style={{
+      //         flex: 1,
+      //         backgroundColor: colors.white,
+      //         borderRadius: 10,
+      //         padding: 10,
+      //       }}>
+      //       <Title color={colors.primary}>Earnings</Title>
+      //       <Row alignItems="center" style={{}}>
+      //         {/* <Heading fontSize={30} color={colors.icons}>£</Heading> */}
+      //         <CircaleIconView
+      //           icon={() => icons.pound(colors.primary, 18)}
+      //           color={colors.secondary}
+      //           size={30}
+      //         />
+      //         {/* {icons.pound(colors.black, 25)} */}
+      //         <Heading
+      //           style={{ marginLeft: 4 }}
+      //           fontSize={30}
+      //           color={colors.black}>
+      //           {numFormatter(earning)}
+      //         </Heading>
+      //       </Row>
 
-            <View
+      //       <View
+      //         style={{
+      //           backgroundColor: colors.white,
+      //           alignItems: 'flex-end',
+      //           marginTop: 5,
+      //         }}>
+      //         <Description color={colors.secondary}>Total earnings</Description>
+      //       </View>
+      //     </View>
+
+      //     <View
+      //       style={{
+      //         flex: 1,
+      //         marginLeft: 10,
+      //         backgroundColor: colors.white,
+      //         borderRadius: 10,
+      //         padding: 10,
+      //       }}>
+      //       <Title color={colors.primary}>Jobs</Title>
+      //       <Row alignItems="center" style={{}}>
+      //         {/* <Heading fontSize={30} color={colors.icons}>£</Heading> */}
+      //         <CircaleIconView
+      //           icon={() => icons.job(colors.primary, 18)}
+      //           color={colors.secondary}
+      //           size={30}
+      //         />
+      //         {/* {icons.pound(colors.black, 25)} */}
+      //         <Heading
+      //           style={{ marginLeft: 4 }}
+      //           fontSize={30}
+      //           color={colors.black}>
+      //           {numFormatter(totalJobs)}
+      //         </Heading>
+      //       </Row>
+
+      //       <View
+      //         style={{
+      //           backgroundColor: colors.white,
+      //           alignItems: 'flex-end',
+      //           marginTop: 5,
+      //         }}>
+      //         <Description color={colors.secondary}>
+      //           Total completed jobs
+      //         </Description>
+      //       </View>
+      //     </View>
+      //   </Row>
+      // </View>
+      <Flex mt={10}>
+        <Row alignItems="center" gap={5}>
+          <Flex flex={1}>
+            <LinearGradient
+              colors={['#c0e3ff', '#e2f1fd']}
               style={{
+                padding: 10,
                 backgroundColor: colors.white,
-                alignItems: 'flex-end',
-                marginTop: 5,
+                borderRadius: 8,
               }}>
-              <Description color={colors.secondary}>Total earnings</Description>
-            </View>
-          </View>
+              <Title fontSize={16} color={colors.primary}>
+                Jobs
+              </Title>
+              <Row justifyContent="space-between" marginTop={8}>
+                <Heading fontSize={12}>Total Jobs</Heading>
+                <Regular fontSize={10}>
+                  {dashboardData?.job_counts?.totalJobs}
+                </Regular>
+              </Row>
+              <Row justifyContent="space-between" marginTop={2}>
+                <Heading fontSize={12}>Live Jobs</Heading>
+                <Regular fontSize={10}>
+                  {' '}
+                  {dashboardData?.job_counts?.liveJobs}
+                </Regular>
+              </Row>
+              <Row justifyContent="space-between" marginTop={2}>
+                <Heading fontSize={12}>Completed Jobs</Heading>
+                <Regular fontSize={10}>
+                  {' '}
+                  {dashboardData?.job_counts?.completed_jobs_count}
+                </Regular>
+              </Row>
+              <Row justifyContent="space-between" marginTop={2}>
+                <Heading fontSize={12}>Waiting Jobs</Heading>
+                <Regular fontSize={10}>
+                  {' '}
+                  {dashboardData?.job_counts?.waitingJobs}
+                </Regular>
+              </Row>
+            </LinearGradient>
+          </Flex>
 
-          <View
-            style={{
-              flex: 1,
-              marginLeft: 10,
-              backgroundColor: colors.white,
-              borderRadius: 10,
-              padding: 10,
-            }}>
-            <Title color={colors.primary}>Jobs</Title>
-            <Row alignItems="center" style={{}}>
-              {/* <Heading fontSize={30} color={colors.icons}>£</Heading> */}
-              <CircaleIconView
-                icon={() => icons.job(colors.primary, 18)}
-                color={colors.secondary}
-                size={30}
-              />
-              {/* {icons.pound(colors.black, 25)} */}
-              <Heading
-                style={{ marginLeft: 4 }}
-                fontSize={30}
-                color={colors.black}>
-                {numFormatter(totalJobs)}
-              </Heading>
-            </Row>
-
-            <View
+          <Flex flex={1}>
+            <LinearGradient
+              colors={['#c8e6c9', '#ecf6e5']}
               style={{
+                padding: 10,
                 backgroundColor: colors.white,
-                alignItems: 'flex-end',
-                marginTop: 5,
+                borderRadius: 8,
               }}>
-              <Description color={colors.secondary}>
-                Total completed jobs
-              </Description>
-            </View>
-          </View>
+              <Title fontSize={16} color={colors.primary}>
+                Earnings
+              </Title>
+              <Row justifyContent="space-between" marginTop={8}>
+                <Heading fontSize={12}>Total Earnings</Heading>
+                <Regular fontSize={10}>{`£ ${Math.round(
+                  dashboardData?.driver_details?.total_earnings,
+                )} `}</Regular>
+              </Row>
+              <Row justifyContent="space-between" marginTop={2}>
+                <Heading fontSize={12}>Total Paid</Heading>
+                <Regular fontSize={10}>{`£ ${Math.round(
+                  dashboardData?.driver_details?.total_paid,
+                )} `}</Regular>
+              </Row>
+              <Row justifyContent="space-between" marginTop={2}>
+                <Heading fontSize={12}>Remainings</Heading>
+                <Regular fontSize={10}>{`£ ${Math.round(
+                  dashboardData?.driver_details?.remaining,
+                )} `}</Regular>
+              </Row>
+              <Row justifyContent="space-between" marginTop={2}>
+                <Heading fontSize={12}></Heading>
+                <Regular fontSize={10}></Regular>
+              </Row>
+            </LinearGradient>
+          </Flex>
         </Row>
-      </View>
+      </Flex>
     );
   };
 
   const jobsListing = (title, list, type) => {
     return (
-      <View style={{ marginTop: 5 }}>
+      <View style={{marginTop: 5}}>
         <FlatList
           scrollEnabled={false}
           ListHeaderComponent={
             <>
               <Heading
                 color={colors.black}
-                style={{ marginTop: 10, marginBottom: 10 }}>
+                style={{marginTop: 10, marginBottom: 10}}>
                 {title}
               </Heading>
             </>
@@ -233,7 +321,7 @@ const Dashboard = ({ navigation }) => {
             )
           }
           KeyExtractor={(_, index) => index.toString()}
-          renderItem={({ item, index }) => (
+          renderItem={({item, index}) => (
             <JobView
               item={item}
               index={index}
@@ -254,7 +342,7 @@ const Dashboard = ({ navigation }) => {
         hideBackButton
         showNotificationIcon
         title="Dashboard"
-        style={{ marginHorizontal: -10 }}
+        style={{marginHorizontal: -10}}
         rightIconOnPress={() => navigation.navigate(routes.notificationList)}
       />
       {/* <Button title="Push Notification" onPress={triggerLocalNotification} /> */}
@@ -265,7 +353,7 @@ const Dashboard = ({ navigation }) => {
         refreshControl={
           <MyRefreshingControl refreshing={refreshing} onRefresh={onRefresh} />
         }
-        contentContainerStyle={{ paddingBottom: 50 }}
+        contentContainerStyle={{paddingBottom: 50}}
         renderItem={() => (
           <>
             {statsView()}

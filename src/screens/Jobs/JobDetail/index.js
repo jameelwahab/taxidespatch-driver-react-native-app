@@ -11,35 +11,35 @@ import {
   View,
   useAnimatedValue,
 } from 'react-native';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import RootView from '../../../components/RootView';
 import MyHeader from '../../../components/MyHeader';
-import { colors, fonts, icons, IMG_URL } from '../../../utils';
+import {colors, fonts, icons, IMG_URL} from '../../../utils';
 import SwipeButton from 'rn-swipe-button';
-import { Description, Regular, Title } from '../../../components/Typography';
-import { Flex, Row } from '../../../UIComponents/FlexViews';
-import { routes } from '../../../navigations/routes';
+import {Description, Regular, Title} from '../../../components/Typography';
+import {Flex, Row} from '../../../UIComponents/FlexViews';
+import {routes} from '../../../navigations/routes';
 import CircaleIconView from '../../../components/CircleIconView';
-import { statusColors } from '../../../utils/constant';
+import {statusColors} from '../../../utils/constant';
 import dayjs from 'dayjs';
-import { showErrorToast } from '../../../functions/showToast';
-import { COMPLETE_JOBS, JOB_DETAILS, JOBS_STATUS } from '../../../DAL';
+import {showErrorToast} from '../../../functions/showToast';
+import {COMPLETE_JOBS, JOB_DETAILS, JOBS_STATUS} from '../../../DAL';
 import MyLoader from '../../../components/MyLoading';
 import checkLocation from '../../../functions/checkLocation';
-import { isObject } from 'formik';
-import { ACCEPT_JOB_REQUEST } from '../../../DAL/notificationList';
+import {isObject} from 'formik';
+import {ACCEPT_JOB_REQUEST} from '../../../DAL/notificationList';
 import MyImage from '../../../components/MyImage';
 import isArray from '../../../functions/isArray';
 import ImageZoomer from '../../../components/ImageZoomer';
-import { useDispatch, useSelector } from 'react-redux';
-import { selectUser, setUser } from '../../../redux/reducers/userSlices';
+import {useDispatch, useSelector} from 'react-redux';
+import {selectUser, setUser} from '../../../redux/reducers/userSlices';
 
 const imageSize = (Dimensions.get('window').width - 55) / 4;
 
-const JobDetail = ({ navigation, route }) => {
-  const { user } = useSelector(selectUser);
+const JobDetail = ({navigation, route}) => {
+  const {user} = useSelector(selectUser);
   const dispatch = useDispatch();
-  const { jobId, type, goBack, selectedTab } = route.params;
+  const {jobId, type, goBack, selectedTab} = route.params;
   const [item, setItem] = useState(null);
   const fadeRepeat = useAnimatedValue(0);
   const iconAnimate = useAnimatedValue(0);
@@ -58,7 +58,7 @@ const JobDetail = ({ navigation, route }) => {
 
   const getJobDetails = async () => {
     setLoader(true);
-    const res = await JOB_DETAILS({ jobId, navigation });
+    const res = await JOB_DETAILS({jobId, navigation});
     if (res.code == 200) {
       setItem(res.job);
       timestamp(
@@ -138,11 +138,11 @@ const JobDetail = ({ navigation, route }) => {
     });
     if (!!res && res.code == 200) {
       setReset(true);
-      navigation.replace(routes.jobStart, { jobId: item._id });
+      navigation.replace(routes.jobStart, {jobId: item._id});
       setTimeout(() => forceResetButtonCallback(), 500);
     } else {
       setReset(true);
-      showErrorToast({ body: res?.message, title: 'Error' });
+      showErrorToast({body: res?.message, title: 'Error'});
     }
   }
 
@@ -206,7 +206,7 @@ const JobDetail = ({ navigation, route }) => {
   const postRequestStatus = async (jobId, action) => {
     try {
       setLoader(true);
-      const res = await ACCEPT_JOB_REQUEST({ navigation, jobId, action });
+      const res = await ACCEPT_JOB_REQUEST({navigation, jobId, action});
       if (res?.code == 200) {
         if (action == 'accepted') {
           setItem(res?.job);
@@ -248,7 +248,7 @@ const JobDetail = ({ navigation, route }) => {
   const swipeBtn = () => {
     if (item?.job_status != 'assigned') return null;
     return (
-      <View style={{ marginTop: 'auto' }}>
+      <View style={{marginTop: 'auto'}}>
         <SwipeButton
           forceReset={reset => {
             forceResetLastButton = reset;
@@ -273,7 +273,7 @@ const JobDetail = ({ navigation, route }) => {
             borderWidth: 0,
           }}
           thumbIconComponent={() => (
-            <Animated.View style={{ transform: [{ translateX: iconAnimate }] }}>
+            <Animated.View style={{transform: [{translateX: iconAnimate}]}}>
               {icons.doubleright(colors.pickerPointer, 17)}
             </Animated.View>
           )}
@@ -281,7 +281,7 @@ const JobDetail = ({ navigation, route }) => {
             borderWidth: 0,
           }}
           titleComponent={() => (
-            <Animated.View style={{ opacity: fadeRepeat }}>
+            <Animated.View style={{opacity: fadeRepeat}}>
               <Regular color={colors.white} fontSize={15} fontFamily="b">
                 Start the job
               </Regular>
@@ -307,14 +307,14 @@ const JobDetail = ({ navigation, route }) => {
             borderRadius: 10,
           }}>
           <Description
-            style={{ textTransform: 'capitalize' }}
+            style={{textTransform: 'capitalize'}}
             fontFamily="B"
             color={statusColors[item.job_status]?.text}>
             {item?.job_status === 'waiting'
               ? 'New Job'
               : item?.job_status == 'passenger_not_available'
-                ? 'No Show'
-                : item?.job_status}
+              ? 'No Show'
+              : item?.job_status}
           </Description>
         </View>
       </Flex>
@@ -330,7 +330,7 @@ const JobDetail = ({ navigation, route }) => {
           </Regular>
           <Description
             fontSize={12}
-            style={{ textTransform: !!cap ? 'capitalize' : 'none' }}>
+            style={{textTransform: !!cap ? 'capitalize' : 'none'}}>
             {value}
           </Description>
         </Flex>
@@ -340,7 +340,7 @@ const JobDetail = ({ navigation, route }) => {
 
   const routeView = (i, index) => {
     return (
-      <View style={{ width: 20, marginRight: 5, alignItems: 'center' }}>
+      <View style={{width: 20, marginRight: 5, alignItems: 'center'}}>
         <View
           style={{
             borderLeftWidth: 1,
@@ -406,8 +406,8 @@ const JobDetail = ({ navigation, route }) => {
   // aler for request accept and decline
   const requestAcceptDeclineAlert = (action, message) => {
     Alert.alert('Alert', message, [
-      { text: 'No' },
-      { text: 'Yes', onPress: () => postRequestStatus(jobId, action) },
+      {text: 'No'},
+      {text: 'Yes', onPress: () => postRequestStatus(jobId, action)},
     ]);
   };
 
@@ -464,8 +464,8 @@ const JobDetail = ({ navigation, route }) => {
                     }}>
                     <MyImage
                       key={index}
-                      source={{ uri: IMG_URL + img }}
-                      style={{ width: '100%', height: '100%' }}
+                      source={{uri: IMG_URL + img}}
+                      style={{width: '100%', height: '100%'}}
                     />
                   </Pressable>
                 ))}
@@ -498,12 +498,14 @@ const JobDetail = ({ navigation, route }) => {
                     size={15}
                   />
                   <Flex ml={3}>
-                    <Regular >
+                    <Regular>
                       {dayjs(
-                        item?.job_routes.find(x => x?.purpose == 'pickup')?.date,
+                        item?.job_routes.find(x => x?.purpose == 'pickup')
+                          ?.date,
                       ).format('MMM DD, YYYY') +
                         ' ' +
-                        item?.job_routes.find(x => x?.purpose == 'pickup')?.time}
+                        item?.job_routes.find(x => x?.purpose == 'pickup')
+                          ?.time}
                     </Regular>
                   </Flex>
                 </Row>
@@ -532,8 +534,26 @@ const JobDetail = ({ navigation, route }) => {
                 </Flex>
                 <Flex flex={1}>{jobStatus()}</Flex>
               </Row>
+              <Row marginTop={5}>
+                <Flex flex={1}>
+                  {detailView(
+                    icons.pound,
+                    'Payment',
+                    item.payment_method,
+                    true,
+                  )}
+                </Flex>
+                {item?.payment_status == 'paid' && (
+                  <Flex flex={1}>
+                    {detailView(
+                      icons.payout,
+                      `No Show Driver's Fare (£)`,
+                      item?.no_show_driver_fare,
+                    )}
+                  </Flex>
+                )}
+              </Row>
 
-              {detailView(icons.pound, 'Payment', item.payment_method, true)}
               {!!item?.description &&
                 detailView(icons.pound, 'Detail', item.description, false)}
             </View>
@@ -550,14 +570,14 @@ const JobDetail = ({ navigation, route }) => {
                   <Row key={index}>
                     {routeView(item, index)}
                     <Flex flex={1}>
-                      <Pressable style={[__styles.taskView, { padding: 10 }]}>
+                      <Pressable style={[__styles.taskView, {padding: 10}]}>
                         <Row>
                           <Flex flex={3} style={__styles.rightBox}>
                             <Row>
                               <Flex flex={1}>
                                 <Title
                                   fontFamily="B"
-                                  style={{ textTransform: 'capitalize' }}>
+                                  style={{textTransform: 'capitalize'}}>
                                   {item?.purpose}
                                 </Title>
                               </Flex>
@@ -581,7 +601,7 @@ const JobDetail = ({ navigation, route }) => {
 
                             <Flex mt={2}>
                               <Row>
-                                <View style={{ marginTop: 2 }}>
+                                <View style={{marginTop: 2}}>
                                   {icons.location(
                                     item.type != 'drop'
                                       ? colors.pickerPointer
@@ -591,19 +611,19 @@ const JobDetail = ({ navigation, route }) => {
                                 </View>
                                 <Regular
                                   fontSize={14}
-                                  style={{ paddingRight: 5 }}>
+                                  style={{paddingRight: 5}}>
                                   {item.location.address}
                                 </Regular>
                               </Row>
                             </Flex>
 
-                            <View style={{ marginTop: 3 }}>
+                            <View style={{marginTop: 3}}>
                               <Row>
                                 <Flex flex={1}>
                                   {item.contact_number && (
                                     <Flex mt={2}>
                                       <Row
-                                        style={{ marginRight: 10 }}
+                                        style={{marginRight: 10}}
                                         alignItems="center">
                                         <CircaleIconView
                                           icon={() =>
@@ -632,7 +652,7 @@ const JobDetail = ({ navigation, route }) => {
                                     {!!item?.number_of_adults && (
                                       <Row
                                         alignItems="center"
-                                        style={{ marginLeft: 5 }}>
+                                        style={{marginLeft: 5}}>
                                         <CircaleIconView
                                           icon={() =>
                                             icons.person(colors.secondary, 10)
@@ -653,7 +673,7 @@ const JobDetail = ({ navigation, route }) => {
                                     {!!item?.number_of_children && (
                                       <Row
                                         alignItems="center"
-                                        style={{ marginLeft: 5 }}>
+                                        style={{marginLeft: 5}}>
                                         <CircaleIconView
                                           icon={() =>
                                             icons.child(colors.secondary, 10)
@@ -673,7 +693,7 @@ const JobDetail = ({ navigation, route }) => {
 
                                     {!!item?.number_of_handbags && (
                                       <Row
-                                        style={{ marginLeft: 5 }}
+                                        style={{marginLeft: 5}}
                                         alignItems="center">
                                         <CircaleIconView
                                           icon={() =>
@@ -697,7 +717,7 @@ const JobDetail = ({ navigation, route }) => {
 
                                     {!!item?.number_of_big_bags && (
                                       <Row
-                                        style={{ marginLeft: 5 }}
+                                        style={{marginLeft: 5}}
                                         alignItems="center">
                                         <CircaleIconView
                                           icon={() =>
@@ -721,7 +741,7 @@ const JobDetail = ({ navigation, route }) => {
 
                                     {!!item?.number_of_xl_bags && (
                                       <Row
-                                        style={{ marginLeft: 5 }}
+                                        style={{marginLeft: 5}}
                                         alignItems="center">
                                         <CircaleIconView
                                           icon={() =>
@@ -748,7 +768,7 @@ const JobDetail = ({ navigation, route }) => {
                             </View>
 
                             {!!item?.note && (
-                              <View style={{ marginTop: 3 }}>
+                              <View style={{marginTop: 3}}>
                                 <Regular>
                                   <Regular
                                     fontFamily="B"
@@ -779,7 +799,7 @@ const JobDetail = ({ navigation, route }) => {
       <ImageZoomer
         visible={selectedImg.isVisible}
         list={selectedImg.img}
-        closeModal={() => setSelectedImg({ isVisible: false, img: [] })}
+        closeModal={() => setSelectedImg({isVisible: false, img: []})}
       />
     </RootView>
   );
