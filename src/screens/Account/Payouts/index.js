@@ -15,8 +15,11 @@ import CircaleIconView from '../../../components/CircleIconView';
 import {routes} from '../../../navigations/routes';
 import MyChip from '../../../components/MyChip';
 import {showErrorToast} from '../../../functions/showToast';
+import {selectCompanySettings} from '../../../redux/reducers/companySettingsSlice';
+import {useSelector} from 'react-redux';
 
 const payoutsHistory = ({navigation, route}) => {
+  const companySettings = useSelector(selectCompanySettings);
   const pagingRef = useRef({canLoadMore: true, page: 0});
   const [payoutList, setPayoutList] = useState([]);
   const [loaders, setLoaders] = useState({
@@ -31,15 +34,25 @@ const payoutsHistory = ({navigation, route}) => {
 
   const __renderItem = ({item}) => {
     return (
-      <TouchableOpacity style={styles.payout_view_container} activeOpacity={1}>
+      <TouchableOpacity
+        style={styles.payout_view_container}
+        activeOpacity={1}
+        onPress={() =>
+          navigation.navigate(routes.payoutDetail, {payoutId: item?._id})
+        }>
         <Flex style={styles.payout_view_wrapper}>
           <Flex>
             <Row alignItems="center">
               <Flex flex={1}>
-                <Title>£{item?.amount}.00</Title>
+                <Title>
+                  {`${companySettings?.currency == '$' ? '$' : '£'}${
+                    item?.amount
+                  }`}
+                  .00
+                </Title>
                 <Flex mt={5}>
                   <Description fontSize={10}>
-                    {dayjs(item?.createdAt).format('DD-MM-YYYY')}
+                    {dayjs(item?.date).format('DD-MM-YYYY')}
                   </Description>
                 </Flex>
               </Flex>
@@ -55,6 +68,7 @@ const payoutsHistory = ({navigation, route}) => {
                   <Description fontFamily="M">{item?.payout_id}</Description>
                 </Flex>
               </Flex>
+              <Flex ml={5}>{icons.right(colors.icons, 16)}</Flex>
             </Row>
           </Flex>
         </Flex>

@@ -33,11 +33,13 @@ import isArray from '../../../functions/isArray';
 import ImageZoomer from '../../../components/ImageZoomer';
 import {useDispatch, useSelector} from 'react-redux';
 import {selectUser, setUser} from '../../../redux/reducers/userSlices';
+import {selectCompanySettings} from '../../../redux/reducers/companySettingsSlice';
 
 const imageSize = (Dimensions.get('window').width - 55) / 4;
 
 const JobDetail = ({navigation, route}) => {
   const {user} = useSelector(selectUser);
+  const companySettings = useSelector(selectCompanySettings);
   const dispatch = useDispatch();
   const {jobId, type, goBack, selectedTab} = route.params;
   const [item, setItem] = useState(null);
@@ -513,7 +515,13 @@ const JobDetail = ({navigation, route}) => {
 
               <Row marginTop={5}>
                 <Flex flex={1}>
-                  {detailView(icons.pound, 'Job Fare (£)', item.job_fare)}
+                  {detailView(
+                    icons.pound,
+                    `Job Fare (${
+                      companySettings?.currency == '$' ? '$' : '£'
+                    })`,
+                    item.job_fare,
+                  )}
                 </Flex>
                 <Flex flex={1}>
                   {detailView(
@@ -528,7 +536,9 @@ const JobDetail = ({navigation, route}) => {
                 <Flex flex={1}>
                   {detailView(
                     icons.pound,
-                    "Driver's Fare (£)",
+                    `Driver's Fare (${
+                      companySettings?.currency == '$' ? '$' : '£'
+                    })`,
                     item.driver_fare,
                   )}
                 </Flex>
@@ -543,15 +553,18 @@ const JobDetail = ({navigation, route}) => {
                     true,
                   )}
                 </Flex>
-                {item?.payment_status == 'paid' && (
-                  <Flex flex={1}>
-                    {detailView(
-                      icons.payout,
-                      `No Show Driver's Fare (£)`,
-                      item?.no_show_driver_fare,
-                    )}
-                  </Flex>
-                )}
+                {item?.payment_status == 'paid' &&
+                  item?.job_status == 'passenger_not_available' && (
+                    <Flex flex={1}>
+                      {detailView(
+                        icons.payout,
+                        `Driver Released Fare (${
+                          companySettings?.currency == '$' ? '$' : '£'
+                        })`,
+                        item?.no_show_driver_fare,
+                      )}
+                    </Flex>
+                  )}
               </Row>
 
               {!!item?.description &&

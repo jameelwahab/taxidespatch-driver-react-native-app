@@ -27,4 +27,5 @@ export const routes = {
   passengerBanner: 'PASSENGER_BANNER_SCREEN',
   editDriverRemarks: 'EDIT_DRIVER_REMARKS_SCREEN',
   payoutsHistory: 'PAYOUT_HISTORY_SCREEN',
+  payoutDetail: 'PAYOUT_DETAIL_SCREEN',
 };

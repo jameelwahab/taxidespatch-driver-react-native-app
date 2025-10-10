@@ -21,8 +21,11 @@ import {EARNING_DETAILS} from '../../../DAL';
 import MyLoader from '../../../components/MyLoading';
 import FooterLoader from '../../../components/FooterLoader';
 import EmptyView from '../../../components/MyEmptyView';
+import {selectCompanySettings} from '../../../redux/reducers/companySettingsSlice';
+import {useSelector} from 'react-redux';
 
 const Earnings = ({navigation, route}) => {
+  const companySettings = useSelector(selectCompanySettings);
   const [list, setList] = useState([]);
   const [loading, setLoading] = useState({
     overall: false,
@@ -65,17 +68,16 @@ const Earnings = ({navigation, route}) => {
         page: pagination.current.page,
       });
 
-      if (!!res && res.code == 200) {
-        setUser({
-          total_earning: res.dashboard.total_earning,
-          job_count: res.dashboard.completed_jobs_count,
-        });
-
+      if (res.code == 200) {
         setList(
           pagination.current.page == 0
-            ? res.dashboard.completed_jobs
+            ? res?.dashboard?.completed_jobs
             : [...list, ...res.dashboard.completed_jobs],
         );
+        setUser({
+          total_earning: res?.dashboard?.total_earning,
+          job_count: res?.dashboard?.completed_jobs_count,
+        });
 
         let length =
           pagination.current.page == 0
@@ -84,7 +86,6 @@ const Earnings = ({navigation, route}) => {
 
         if (length < res.dashboard.completed_jobs_count) {
           pagination.current.page++;
-          console.log(pagination.current.page);
           pagination.current.canLoadMore = true;
         } else {
           pagination.current.canLoadMore = false;
@@ -149,7 +150,11 @@ const Earnings = ({navigation, route}) => {
             <Row alignItems="center" style={{}}>
               {/* <Heading fontSize={30} color={colors.icons}>£</Heading> */}
               <CircaleIconView
-                icon={() => icons.pound(colors.primary, 18)}
+                icon={() => {
+                  return companySettings?.currency == '$'
+                    ? icons.usd(colors.primary, 18)
+                    : icons.pound(colors.primary, 18);
+                }}
                 color={colors.secondary}
                 size={30}
               />
@@ -217,10 +222,16 @@ const Earnings = ({navigation, route}) => {
         <Title style={{marginBottom: 5}}>Completed Jobs</Title>
         <FlatList
           scrollEnabled={false}
-          data={filterList()}
+          data={list}
           ListEmptyComponent={!loading.overall && <EmptyView />}
           renderItem={({item, index}) => (
-            <JobView item={item} index={index} hideStatus />
+            <JobView
+              item={item}
+              index={index}
+              hideStatus
+              fromType={'earning'}
+              tab={'0'}
+            />
           )}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{paddingBottom: 50}}

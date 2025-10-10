@@ -2,6 +2,7 @@ export const colors = {
   primary: '#202F62',
   primaryLight: '#EAEDF7',
   secondary: '#446DF1',
+  secondaryLight: '#EEF2FF',
   text: '#2D2D2D',
   icons: '#616467',
   border: '#888A91',

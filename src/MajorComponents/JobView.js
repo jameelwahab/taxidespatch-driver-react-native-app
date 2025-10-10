@@ -9,6 +9,8 @@ import {Regular, Title, Description} from '../components/Typography';
 import clipName from '../functions/clipName';
 import {routes} from '../navigations/routes';
 import dayjs from 'dayjs';
+import {selectCompanySettings} from '../redux/reducers/companySettingsSlice';
+import {useSelector} from 'react-redux';
 
 const JobView = ({
   item,
@@ -17,9 +19,11 @@ const JobView = ({
   callBack,
   tab,
   timer,
+  fromType,
 }) => {
-  console.log('tab', tab);
+  console.log('tab', fromType);
   const navigation = useNavigation();
+  const companySettings = useSelector(selectCompanySettings);
 
   const divider = () => (
     <View
@@ -88,34 +92,35 @@ const JobView = ({
           borderRadius: 10,
           marginBottom: 10,
         },
-        hideStatus && {paddingTop: 10},
+        hideStatus && {paddingTop: 0},
       ]}>
-      {tab == '0' ? (
-        <Row justifyContent="center">
-          <View
-            style={{
-              backgroundColor: statusColors[item?.job_status].bg,
-              width: 100,
-              height: 20,
-              alignItems: 'center',
-              borderBottomEndRadius: 5,
-              borderBottomLeftRadius: 5,
-            }}>
-            <Regular
-              color={statusColors[item?.job_status].text}
-              style={{textTransform: 'capitalize'}}>
-              {item?.job_status === 'waiting'
-                ? 'New Job'
-                : item?.job_status == 'passenger_not_available'
-                ? 'No Show'
-                : item?.job_status}
-            </Regular>
-          </View>
-        </Row>
-      ) : (
-        <View style={{height: 10}} />
-      )}
-      {(!!timer || timer > 0) && waitingTimeView()}
+      {
+        tab == '0' && (
+          <Row justifyContent="center">
+            <View
+              style={{
+                backgroundColor: statusColors[item?.job_status].bg,
+                width: 100,
+                height: 20,
+                alignItems: 'center',
+                borderBottomEndRadius: 5,
+                borderBottomLeftRadius: 5,
+              }}>
+              <Regular
+                color={statusColors[item?.job_status].text}
+                style={{textTransform: 'capitalize'}}>
+                {item?.job_status === 'waiting'
+                  ? 'New Job'
+                  : item?.job_status == 'passenger_not_available'
+                  ? 'No Show'
+                  : item?.job_status}
+              </Regular>
+            </View>
+          </Row>
+        )
+        // <View style={{height: 10}} />
+      }
+      {/* {(!!timer || timer > 0) && waitingTimeView()} */}
       {!!item?.name && (
         <Row alignItems="center">
           <View style={{marginLeft: 5}}>
@@ -124,14 +129,18 @@ const JobView = ({
         </Row>
       )}
       {true && (
-        <View style={{marginTop: 15, paddingHorizontal: 10}}>
+        <View style={{paddingHorizontal: 10, paddingTop: 10}}>
           <View style={{}}>
             <Row style={{}} alignItems="center" justifyContent="space-between">
               <Flex flex={1}>
                 <Regular fontFamily="b">Job Fare</Regular>
                 <Row marginTop={5} alignItems="center">
                   <CircaleIconView
-                    icon={() => icons.pound(colors.primary, 10)}
+                    icon={() => {
+                      return companySettings?.currency == '$'
+                        ? icons.usd(colors.primary, 10)
+                        : icons.pound(colors.primary, 10);
+                    }}
                     color={colors.secondary}
                     size={18}
                   />
@@ -276,42 +285,52 @@ const JobView = ({
               </Flex>
             </Row>
           </View>
-          {item?.payment_status == 'paid' && (
-            <Flex mt={15}>
-              <Flex flex={1}>
-                <Regular fontFamily="b">No Show Driver's Fare</Regular>
-                <Row marginTop={5} alignItems="center">
-                  <CircaleIconView
-                    icon={() => icons.pound(colors.primary, 10)}
-                    color={colors.secondary}
-                    size={18}
-                  />
-                  <Flex ml={3}>
-                    <Description fontFamily="s">
-                      {item?.no_show_driver_fare}
-                    </Description>
-                  </Flex>
-                </Row>
+          {item?.payment_status == 'paid' &&
+            item?.job_status == 'passenger_not_available' && (
+              <Flex mt={15}>
+                <Flex flex={1}>
+                  <Regular fontFamily="b">Driver Released Fare</Regular>
+                  <Row marginTop={5} alignItems="center">
+                    <CircaleIconView
+                      icon={() => {
+                        return companySettings?.currency == '$'
+                          ? icons.usd(colors.primary, 10)
+                          : icons.pound(colors.primary, 10);
+                      }}
+                      color={colors.secondary}
+                      size={18}
+                    />
+                    <Flex ml={3}>
+                      <Description fontFamily="s">
+                        {item?.no_show_driver_fare}
+                      </Description>
+                    </Flex>
+                  </Row>
+                </Flex>
               </Flex>
-            </Flex>
-          )}
+            )}
         </View>
       )}
-      <View style={{marginTop: 15}}>
-        {item.job_routes.map((x, i) => (
-          <Row alignItems="center" marginTop={5} key={i}>
-            {icons.location(x?.purpose == 'pickup' ? '#428D4D' : '#D73131', 15)}
-            <Flex ml={5}>
-              <Description
-                fontFamily="s"
-                numberOfLines={1}
-                style={{paddingRight: 20}}>
-                {x?.location?.address}
-              </Description>
-            </Flex>
-          </Row>
-        ))}
-      </View>
+      {fromType != 'earning' && (
+        <View style={{marginTop: 15}}>
+          {item.job_routes.map((x, i) => (
+            <Row alignItems="center" marginTop={5} key={i}>
+              {icons.location(
+                x?.purpose == 'pickup' ? '#428D4D' : '#D73131',
+                15,
+              )}
+              <Flex ml={5}>
+                <Description
+                  fontFamily="s"
+                  numberOfLines={1}
+                  style={{paddingRight: 20}}>
+                  {x?.location?.address}
+                </Description>
+              </Flex>
+            </Row>
+          ))}
+        </View>
+      )}
     </TouchableOpacity>
   );
 };

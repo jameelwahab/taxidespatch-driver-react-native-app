@@ -1,35 +1,26 @@
-import {
-  Description,
-  Heading,
-  Regular,
-  Title,
-} from '../../components/Typography';
+import {Heading, Regular, Title} from '../../components/Typography';
 import RootView from '../../components/RootView';
 import MyHeader from '../../components/MyHeader';
 import MyRefreshingControl from '../../components/MyRefreshingControl';
-import {
-  Button,
-  FlatList,
-  PermissionsAndroid,
-  Platform,
-  View,
-} from 'react-native';
+import {FlatList, View} from 'react-native';
 import {Flex, Row} from '../../UIComponents/FlexViews';
-import {colors, icons} from '../../utils';
-import CircaleIconView from '../../components/CircleIconView';
+import {colors} from '../../utils';
 import JobView from '../../MajorComponents/JobView';
 import {useCallback, useEffect, useState} from 'react';
 import EmptyView from '../../components/MyEmptyView';
-import numFormatter from '../../functions/clipCount';
 import {DASHBOARD_DATA, DRIVER_DETAIL} from '../../DAL';
 import MyLoader from '../../components/MyLoading';
 import {useDispatch, useSelector} from 'react-redux';
 import {selectUser, setUser} from '../../redux/reducers/userSlices';
 import {useFocusEffect} from '@react-navigation/native';
-import {selectSettings, setSettings} from '../../redux/reducers/settingSlice';
+import {setSettings} from '../../redux/reducers/settingSlice';
 import {routes} from '../../navigations/routes';
 import {storage} from '../../functions/mmkv';
 import LinearGradient from 'react-native-linear-gradient';
+import {
+  selectCompanySettings,
+  setCompanySettings,
+} from '../../redux/reducers/companySettingsSlice';
 
 const Dashboard = ({navigation}) => {
   const {user} = useSelector(selectUser);
@@ -40,7 +31,7 @@ const Dashboard = ({navigation}) => {
   const [upcomeList, setUpComeList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const {companySettings} = useSelector(selectSettings);
+  const companySettings = useSelector(selectCompanySettings);
   const [timer, setTimer] = useState(0);
   const [dashboardData, setDashBoardDate] = useState({});
 
@@ -55,16 +46,17 @@ const Dashboard = ({navigation}) => {
       const res = await DASHBOARD_DATA({navigation});
       if (!!res && res.code == 200) {
         console.log('Dashboard data', res.dashboard);
+        const settings = res?.dashboard?.company_settings;
         setDashBoardDate(res.dashboard);
         setEarning(res.dashboard.total_earning);
         setTotalJobs(res.dashboard.completed_jobs_count);
         setTodayList(res.dashboard.todays_jobs);
         setUpComeList(res.dashboard.upcoming_jobs);
+        !!settings && dispatch(setCompanySettings(settings));
         dispatch(
           setSettings({
             privacyURL: res?.dashboard?.privacy_policy,
             termsURL: res?.dashboard?.privacy_policy,
-            // companySettings: res?.dashboard?.company_settings,
           }),
         );
       }
@@ -239,21 +231,18 @@ const Dashboard = ({navigation}) => {
               <Row justifyContent="space-between" marginTop={2}>
                 <Heading fontSize={12}>Live Jobs</Heading>
                 <Regular fontSize={10}>
-                  {' '}
                   {dashboardData?.job_counts?.liveJobs}
                 </Regular>
               </Row>
               <Row justifyContent="space-between" marginTop={2}>
                 <Heading fontSize={12}>Completed Jobs</Heading>
                 <Regular fontSize={10}>
-                  {' '}
                   {dashboardData?.job_counts?.completed_jobs_count}
                 </Regular>
               </Row>
               <Row justifyContent="space-between" marginTop={2}>
                 <Heading fontSize={12}>Waiting Jobs</Heading>
                 <Regular fontSize={10}>
-                  {' '}
                   {dashboardData?.job_counts?.waitingJobs}
                 </Regular>
               </Row>
@@ -273,21 +262,27 @@ const Dashboard = ({navigation}) => {
               </Title>
               <Row justifyContent="space-between" marginTop={8}>
                 <Heading fontSize={12}>Total Earnings</Heading>
-                <Regular fontSize={10}>{`£ ${Math.round(
-                  dashboardData?.driver_details?.total_earnings,
-                )} `}</Regular>
+                <Regular fontSize={10}>
+                  {`${companySettings?.currency == '$' ? '$' : '£'}${Math.round(
+                    dashboardData?.driver_details?.total_earnings ?? 0,
+                  )}`}
+                </Regular>
               </Row>
               <Row justifyContent="space-between" marginTop={2}>
                 <Heading fontSize={12}>Total Paid</Heading>
-                <Regular fontSize={10}>{`£ ${Math.round(
-                  dashboardData?.driver_details?.total_paid,
-                )} `}</Regular>
+                <Regular fontSize={10}>{`${
+                  companySettings?.currency == '$' ? '$' : '£'
+                }${Math.round(
+                  dashboardData?.driver_details?.total_paid ?? 0,
+                )}`}</Regular>
               </Row>
               <Row justifyContent="space-between" marginTop={2}>
                 <Heading fontSize={12}>Remainings</Heading>
-                <Regular fontSize={10}>{`£ ${Math.round(
-                  dashboardData?.driver_details?.remaining,
-                )} `}</Regular>
+                <Regular fontSize={10}>{`${
+                  companySettings?.currency == '$' ? '$' : '£'
+                }${Math.round(
+                  dashboardData?.driver_details?.remaining ?? 0,
+                )}`}</Regular>
               </Row>
               <Row justifyContent="space-between" marginTop={2}>
                 <Heading fontSize={12}></Heading>
@@ -345,8 +340,6 @@ const Dashboard = ({navigation}) => {
         style={{marginHorizontal: -10}}
         rightIconOnPress={() => navigation.navigate(routes.notificationList)}
       />
-      {/* <Button title="Push Notification" onPress={triggerLocalNotification} /> */}
-      {/* <Title color="red">{fcmToken}</Title> */}
       <FlatList
         data={[0]}
         showsVerticalScrollIndicator={false}

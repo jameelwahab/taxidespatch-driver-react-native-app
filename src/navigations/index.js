@@ -27,6 +27,7 @@ import PassengerBanner from '../screens/Jobs/JobStart/PassengerBanner';
 import EditDriverRemarks from '../screens/Jobs/EditDriverRemarks';
 import {setUser} from '../redux/reducers/userSlices';
 import payoutsHistory from '../screens/Account/Payouts';
+import PayoutDetail from '../screens/Account/Payouts/PayoutDetail';
 
 const Stack = createNativeStackNavigator();
 
@@ -109,6 +110,7 @@ const AppStack = () => {
         component={EditDriverRemarks}
       />
       <Stack.Screen name={routes.payoutsHistory} component={payoutsHistory} />
+      <Stack.Screen name={routes.payoutDetail} component={PayoutDetail} />
     </Stack.Navigator>
   );
 };

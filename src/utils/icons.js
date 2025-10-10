@@ -203,6 +203,19 @@ export const icons = {
   car: (color = colors.icon, size = 20) => (
     <FontAwesome name="car" color={color} size={size} />
   ),
+  // usd: (color = colors.icon, size = 20) => (
+  //   <FontAwesome name="usd" size={size} color={color} />
+  // ),
+  // euro: (color = colors.icon, size = 20) => (
+  //   <FontAwesome name="euro" size={size} color={color} />
+  // ),
+
+  usd: (color = colors.icon, size = 20) => (
+    <FontAwesome name="usd" color={color} size={size} />
+  ),
+  euro: (color = colors.icon, size = 20) => (
+    <FontAwesome name="euro" color={color} size={size} />
+  ),
 
   job: (color = colors.icon, size = 20) => (
     <FontAwesome6 name="route" size={size} color={color} />

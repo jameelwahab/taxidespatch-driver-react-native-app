@@ -3,7 +3,6 @@ import {createSlice} from '@reduxjs/toolkit';
 const initialState = {
   privacyURL: '',
   termsURL: '',
-  companySettings: null,
 };
 
 const settingSlice = createSlice({
@@ -14,7 +13,6 @@ const settingSlice = createSlice({
       console.log(action.payload);
       state.privacyURL = action.payload?.privacyURL;
       state.termsURL = action.payload?.termsURL;
-      state.companySettings = action.payload.companySettings;
     },
   },
 });
