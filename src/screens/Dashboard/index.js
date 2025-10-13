@@ -2,7 +2,7 @@ import {Heading, Regular, Title} from '../../components/Typography';
 import RootView from '../../components/RootView';
 import MyHeader from '../../components/MyHeader';
 import MyRefreshingControl from '../../components/MyRefreshingControl';
-import {FlatList, View} from 'react-native';
+import {FlatList, Image, View} from 'react-native';
 import {Flex, Row} from '../../UIComponents/FlexViews';
 import {colors} from '../../utils';
 import JobView from '../../MajorComponents/JobView';
@@ -219,6 +219,20 @@ const Dashboard = ({navigation}) => {
                 backgroundColor: colors.white,
                 borderRadius: 8,
               }}>
+              <Image
+                source={require('../../assets/icons/travel.png')}
+                style={[
+                  {
+                    width: 25,
+                    height: 25,
+                    position: 'absolute',
+                    resizeMode: 'contain',
+                    opacity: 0.1,
+                    right: 10,
+                    top: 10,
+                  },
+                ]}
+              />
               <Title fontSize={16} color={colors.primary}>
                 Jobs
               </Title>
@@ -257,6 +271,20 @@ const Dashboard = ({navigation}) => {
                 backgroundColor: colors.white,
                 borderRadius: 8,
               }}>
+              <Image
+                source={require('../../assets/icons/moneygbp.png')}
+                style={[
+                  {
+                    width: 25,
+                    height: 25,
+                    position: 'absolute',
+                    resizeMode: 'contain',
+                    opacity: 0.1,
+                    right: 10,
+                    top: 10,
+                  },
+                ]}
+              />
               <Title fontSize={16} color={colors.primary}>
                 Earnings
               </Title>

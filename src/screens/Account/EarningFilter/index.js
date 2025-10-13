@@ -11,7 +11,6 @@ import {Formik} from 'formik';
 import dayjs from 'dayjs';
 import {routes} from '../../../navigations/routes';
 import * as Yup from 'yup';
-import {Regular} from '../../../components/Typography';
 
 const EarningFilter = ({navigation, route}) => {
   const ref_calender = useRef(null);

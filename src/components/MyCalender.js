@@ -199,7 +199,7 @@ const MyCalender = forwardRef(({onDateSelected, minimum, maximun}, ref) => {
                     // minDate={!!minDate ? dayjs(minDate).format("YYYY-MM-DD") : undefined}
                     // maxDate={!!maximun ? dayjs(maximun).format("YYYY-MM-DD") : undefined}
                     // date={date}
-                    maxDate={yesterday}
+                    // maxDate={yesterday}
                     markedDates={{
                       [date]: {selected: true},
                     }}

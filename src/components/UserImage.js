@@ -11,7 +11,6 @@ const UserImage = ({
   size = 30,
   bgColor = colors.secondary + '50',
 }) => {
-  console.log(url, 'url_______');
   if (!!url) {
     return (
       <MyImage
