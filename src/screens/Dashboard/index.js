@@ -215,8 +215,6 @@ const Dashboard = ({navigation}) => {
             <LinearGradient
               colors={['#c0e3ff', '#e2f1fd']}
               style={{
-                padding: 10,
-                backgroundColor: colors.white,
                 borderRadius: 8,
               }}>
               <Image
@@ -233,33 +231,35 @@ const Dashboard = ({navigation}) => {
                   },
                 ]}
               />
-              <Title fontSize={16} color={colors.primary}>
-                Jobs
-              </Title>
-              <Row justifyContent="space-between" marginTop={8}>
-                <Heading fontSize={12}>Total Jobs</Heading>
-                <Regular fontSize={10}>
-                  {dashboardData?.job_counts?.totalJobs}
-                </Regular>
-              </Row>
-              <Row justifyContent="space-between" marginTop={2}>
-                <Heading fontSize={12}>Live Jobs</Heading>
-                <Regular fontSize={10}>
-                  {dashboardData?.job_counts?.liveJobs}
-                </Regular>
-              </Row>
-              <Row justifyContent="space-between" marginTop={2}>
-                <Heading fontSize={12}>Completed Jobs</Heading>
-                <Regular fontSize={10}>
-                  {dashboardData?.job_counts?.completed_jobs_count}
-                </Regular>
-              </Row>
-              <Row justifyContent="space-between" marginTop={2}>
-                <Heading fontSize={12}>Waiting Jobs</Heading>
-                <Regular fontSize={10}>
-                  {dashboardData?.job_counts?.waitingJobs}
-                </Regular>
-              </Row>
+              <Flex style={{padding: 10}}>
+                <Title fontSize={16} color={colors.primary}>
+                  Jobs
+                </Title>
+                <Row justifyContent="space-between" marginTop={8}>
+                  <Heading fontSize={12}>Total Jobs</Heading>
+                  <Regular fontSize={10}>
+                    {dashboardData?.job_counts?.totalJobs}
+                  </Regular>
+                </Row>
+                <Row justifyContent="space-between" marginTop={2}>
+                  <Heading fontSize={12}>Live Jobs</Heading>
+                  <Regular fontSize={10}>
+                    {dashboardData?.job_counts?.liveJobs}
+                  </Regular>
+                </Row>
+                <Row justifyContent="space-between" marginTop={2}>
+                  <Heading fontSize={12}>Completed Jobs</Heading>
+                  <Regular fontSize={10}>
+                    {dashboardData?.job_counts?.completed_jobs_count}
+                  </Regular>
+                </Row>
+                <Row justifyContent="space-between" marginTop={2}>
+                  <Heading fontSize={12}>Waiting Jobs</Heading>
+                  <Regular fontSize={10}>
+                    {dashboardData?.job_counts?.waitingJobs}
+                  </Regular>
+                </Row>
+              </Flex>
             </LinearGradient>
           </Flex>
 
@@ -267,8 +267,6 @@ const Dashboard = ({navigation}) => {
             <LinearGradient
               colors={['#c8e6c9', '#ecf6e5']}
               style={{
-                padding: 10,
-                backgroundColor: colors.white,
                 borderRadius: 8,
               }}>
               <Image
@@ -285,37 +283,41 @@ const Dashboard = ({navigation}) => {
                   },
                 ]}
               />
-              <Title fontSize={16} color={colors.primary}>
-                Earnings
-              </Title>
-              <Row justifyContent="space-between" marginTop={8}>
-                <Heading fontSize={12}>Total Earnings</Heading>
-                <Regular fontSize={10}>
-                  {`${companySettings?.currency == '$' ? '$' : '£'}${Math.round(
-                    dashboardData?.driver_details?.total_earnings ?? 0,
-                  )}`}
-                </Regular>
-              </Row>
-              <Row justifyContent="space-between" marginTop={2}>
-                <Heading fontSize={12}>Total Paid</Heading>
-                <Regular fontSize={10}>{`${
-                  companySettings?.currency == '$' ? '$' : '£'
-                }${Math.round(
-                  dashboardData?.driver_details?.total_paid ?? 0,
-                )}`}</Regular>
-              </Row>
-              <Row justifyContent="space-between" marginTop={2}>
-                <Heading fontSize={12}>Remainings</Heading>
-                <Regular fontSize={10}>{`${
-                  companySettings?.currency == '$' ? '$' : '£'
-                }${Math.round(
-                  dashboardData?.driver_details?.remaining ?? 0,
-                )}`}</Regular>
-              </Row>
-              <Row justifyContent="space-between" marginTop={2}>
-                <Heading fontSize={12}></Heading>
-                <Regular fontSize={10}></Regular>
-              </Row>
+              <Flex style={{padding: 10}}>
+                <Title fontSize={16} color={colors.primary}>
+                  Earnings
+                </Title>
+                <Row justifyContent="space-between" marginTop={8}>
+                  <Heading fontSize={12}>Total Earnings</Heading>
+                  <Regular fontSize={10}>
+                    {`${
+                      companySettings?.currency == '$' ? '$' : '£'
+                    }${Math.round(
+                      dashboardData?.driver_details?.total_earnings ?? 0,
+                    )}`}
+                  </Regular>
+                </Row>
+                <Row justifyContent="space-between" marginTop={2}>
+                  <Heading fontSize={12}>Total Paid</Heading>
+                  <Regular fontSize={10}>{`${
+                    companySettings?.currency == '$' ? '$' : '£'
+                  }${Math.round(
+                    dashboardData?.driver_details?.total_paid ?? 0,
+                  )}`}</Regular>
+                </Row>
+                <Row justifyContent="space-between" marginTop={2}>
+                  <Heading fontSize={12}>Remainings</Heading>
+                  <Regular fontSize={10}>{`${
+                    companySettings?.currency == '$' ? '$' : '£'
+                  }${Math.round(
+                    dashboardData?.driver_details?.remaining ?? 0,
+                  )}`}</Regular>
+                </Row>
+                <Row justifyContent="space-between" marginTop={2}>
+                  <Heading fontSize={12}></Heading>
+                  <Regular fontSize={10}></Regular>
+                </Row>
+              </Flex>
             </LinearGradient>
           </Flex>
         </Row>

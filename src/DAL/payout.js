@@ -5,7 +5,7 @@ export const DRIVER_PAYOUT_LIST = ({
   page,
   startDate,
   endDate,
-  limit = 10,
+  limit = 15,
 }) =>
   invokeApi({
     path: `api/payout/list_payouts_for_driver?start_date=${startDate}&end_date=${endDate}&page=${page}&limit=${limit}`,
