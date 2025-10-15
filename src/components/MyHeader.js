@@ -171,8 +171,8 @@ const __header = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     flexDirection: 'row',
-    marginRight: 5,
-    width: 50,
+    // marginRight: 5,
+    width: 40,
     height: 40,
   },
   RightButtonView: {

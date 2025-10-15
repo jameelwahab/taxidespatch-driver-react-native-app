@@ -209,7 +209,7 @@ const payoutsHistory = ({navigation, route}) => {
           renderItem={__renderItem}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={!loaders?.overall && <EmptyView />}
-          contentContainerStyle={{paddingVertical: 20}}
+          contentContainerStyle={{paddingVertical: 10}}
           refreshControl={
             <MyRefreshControl
               onRefresh={onRefresh}
