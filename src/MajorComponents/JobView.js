@@ -72,6 +72,17 @@ const JobView = ({
     );
   };
 
+  const paymentPendingView = () => {
+    return (
+      <Flex mt={15} style={style.pending_payout_view_container}>
+        <Flex style={style.pending_payout_view_content}>
+          <Regular fontFamily="b">Driver Released Fare</Regular>
+          <Regular color={colors.yelow}>Payout Pending</Regular>
+        </Flex>
+      </Flex>
+    );
+  };
+
   return (
     <TouchableOpacity
       activeOpacity={0.8}
@@ -129,166 +140,197 @@ const JobView = ({
         </Row>
       )}
       {true && (
-        <View style={{paddingHorizontal: 10, paddingTop: 10}}>
-          <View style={{}}>
-            <Row style={{}} alignItems="center" justifyContent="space-between">
-              <Flex flex={1}>
-                <Regular fontFamily="b">Job Fare</Regular>
-                <Row marginTop={5} alignItems="center">
-                  <CircaleIconView
-                    icon={() => {
-                      return companySettings?.currency == '$'
-                        ? icons.usd(colors.primary, 10)
-                        : icons.pound(colors.primary, 10);
-                    }}
-                    color={colors.secondary}
-                    size={18}
-                  />
-                  <Flex ml={3}>
-                    <Description fontFamily="s">{item.driver_fare}</Description>
-                  </Flex>
-                </Row>
-              </Flex>
-
-              {divider()}
-
-              <Flex flex={1} ml={10}>
-                <Regular fontFamily="b">Payment</Regular>
-                <Row marginTop={5} alignItems="center">
-                  <CircaleIconView
-                    icon={() => icons.money(colors.primary, 8)}
-                    color={colors.secondary}
-                    size={18}
-                  />
-                  <Flex ml={3}>
-                    <Description
-                      fontFamily="s"
-                      style={{textTransform: 'capitalize'}}>
-                      {item.payment_method}
-                    </Description>
-                  </Flex>
-                </Row>
-              </Flex>
-
-              {divider()}
-
-              <Flex flex={1.3} ml={10}>
-                <Regular fontFamily="b">Contact</Regular>
-                <Row marginTop={5} alignItems="center">
-                  <CircaleIconView
-                    icon={() => icons.phoneFilled(colors.primary, 10)}
-                    color={colors.secondary}
-                    size={18}
-                  />
-                  <Flex ml={3}>
-                    <Description fontFamily="s">
-                      {item?.job_routes[0]?.contact_number}
-                    </Description>
-                  </Flex>
-                </Row>
-              </Flex>
-            </Row>
-          </View>
-
-          {/* <Divider height={1} mt={10} mb={10} /> */}
-
-          <View style={{marginTop: 15}}>
-            <Row alignItems="center" justifyContent="space-between">
-              <Flex flex={1}>
-                <Regular fontFamily="b">Passengers</Regular>
-                <Row marginTop={5}>
-                  <Row style={{paddingRight: 15}} alignItems="center">
+        <>
+          <View style={{paddingHorizontal: 5, paddingTop: 10}}>
+            <View style={{}}>
+              <Row
+                style={{}}
+                alignItems="center"
+                justifyContent="space-between">
+                <Flex flex={1}>
+                  <Regular fontFamily="b">Job Fare</Regular>
+                  <Row marginTop={5} alignItems="center">
                     <CircaleIconView
-                      icon={() => icons.person(colors.pickerPointer, 8)}
-                      color={colors.pickerPointer}
-                      size={15}
-                    />
-                    <Description style={{marginLeft: 5}}>
-                      {valInArrayAddition('number_of_adults')}
-                    </Description>
-                  </Row>
-
-                  <Row alignItems="center">
-                    <CircaleIconView
-                      icon={() => icons.child(colors.pickerPointer, 10)}
-                      color={colors.pickerPointer}
+                      icon={() => {
+                        return companySettings?.currency == '$'
+                          ? icons.usd(colors.primary, 10)
+                          : icons.pound(colors.primary, 10);
+                      }}
+                      color={colors.secondary}
                       size={18}
                     />
-                    <Description style={{marginLeft: 5}}>
-                      {valInArrayAddition('number_of_children')}
-                    </Description>
+                    <Flex ml={3}>
+                      <Description fontFamily="s">
+                        {item.driver_fare}
+                      </Description>
+                    </Flex>
                   </Row>
-                </Row>
-              </Flex>
-              {divider()}
-              {/* <View style={{ height: "100%", width: 1, backgroundColor: colors.border, opacity: 0.2 }} /> */}
+                </Flex>
 
-              <Flex flex={1} ml={5}>
-                <Row>
-                  <Regular fontFamily="b">Luggages</Regular>
-                </Row>
-                <Row marginTop={5}>
-                  <Row style={{paddingRight: 5}}>
-                    <CircaleIconView
-                      icon={() => icons.handBag(colors.dropPointer, 8)}
-                      color={colors.dropPointer}
-                      size={15}
-                    />
-                    <Description style={{marginLeft: 3}}>
-                      {valInArrayAddition('number_of_handbags')}
-                    </Description>
-                  </Row>
+                {divider()}
 
-                  <Row style={{paddingRight: 5}}>
+                <Flex flex={1} ml={10}>
+                  <Regular fontFamily="b">Payment</Regular>
+                  <Row marginTop={5} alignItems="center">
                     <CircaleIconView
-                      icon={() => icons.smLuggage(colors.dropPointer, 8)}
-                      color={colors.dropPointer}
-                      size={15}
+                      icon={() => icons.money(colors.primary, 8)}
+                      color={colors.secondary}
+                      size={18}
                     />
-                    <Description style={{marginLeft: 3}}>
-                      {valInArrayAddition('number_of_big_bags')}
-                    </Description>
+                    <Flex ml={3}>
+                      <Description
+                        fontFamily="s"
+                        style={{textTransform: 'capitalize'}}>
+                        {item.payment_method}
+                      </Description>
+                    </Flex>
                   </Row>
+                </Flex>
+
+                {divider()}
+
+                <Flex flex={1.3} ml={10}>
+                  <Regular fontFamily="b">Contact</Regular>
+                  <Row marginTop={5} alignItems="center">
+                    <CircaleIconView
+                      icon={() => icons.phoneFilled(colors.primary, 10)}
+                      color={colors.secondary}
+                      size={18}
+                    />
+                    <Flex ml={3}>
+                      <Description fontFamily="s">
+                        {item?.job_routes[0]?.contact_number}
+                      </Description>
+                    </Flex>
+                  </Row>
+                </Flex>
+              </Row>
+            </View>
+
+            {/* <Divider height={1} mt={10} mb={10} /> */}
+
+            <View style={{marginTop: 15}}>
+              <Row alignItems="center" justifyContent="space-between">
+                <Flex flex={1}>
+                  <Regular fontFamily="b">Passengers</Regular>
+                  <Row marginTop={5}>
+                    <Row style={{paddingRight: 15}} alignItems="center">
+                      <CircaleIconView
+                        icon={() => icons.person(colors.pickerPointer, 8)}
+                        color={colors.pickerPointer}
+                        size={15}
+                      />
+                      <Description style={{marginLeft: 5}}>
+                        {valInArrayAddition('number_of_adults')}
+                      </Description>
+                    </Row>
+
+                    <Row alignItems="center">
+                      <CircaleIconView
+                        icon={() => icons.child(colors.pickerPointer, 10)}
+                        color={colors.pickerPointer}
+                        size={18}
+                      />
+                      <Description style={{marginLeft: 5}}>
+                        {valInArrayAddition('number_of_children')}
+                      </Description>
+                    </Row>
+                  </Row>
+                </Flex>
+                {divider()}
+                {/* <View style={{ height: "100%", width: 1, backgroundColor: colors.border, opacity: 0.2 }} /> */}
+
+                <Flex flex={1} ml={5}>
                   <Row>
-                    <CircaleIconView
-                      icon={() => icons.luggage(colors.dropPointer, 8)}
-                      color={colors.dropPointer}
-                      size={15}
-                    />
-                    <Description style={{marginLeft: 3}}>
-                      {valInArrayAddition('number_of_xl_bags')}
-                    </Description>
+                    <Regular fontFamily="b">Luggages</Regular>
                   </Row>
-                </Row>
-              </Flex>
+                  <Row marginTop={5}>
+                    <Row style={{paddingRight: 5}}>
+                      <CircaleIconView
+                        icon={() => icons.handBag(colors.dropPointer, 8)}
+                        color={colors.dropPointer}
+                        size={15}
+                      />
+                      <Description style={{marginLeft: 3}}>
+                        {valInArrayAddition('number_of_handbags')}
+                      </Description>
+                    </Row>
 
-              {divider()}
+                    <Row style={{paddingRight: 5}}>
+                      <CircaleIconView
+                        icon={() => icons.smLuggage(colors.dropPointer, 8)}
+                        color={colors.dropPointer}
+                        size={15}
+                      />
+                      <Description style={{marginLeft: 3}}>
+                        {valInArrayAddition('number_of_big_bags')}
+                      </Description>
+                    </Row>
+                    <Row>
+                      <CircaleIconView
+                        icon={() => icons.luggage(colors.dropPointer, 8)}
+                        color={colors.dropPointer}
+                        size={15}
+                      />
+                      <Description style={{marginLeft: 3}}>
+                        {valInArrayAddition('number_of_xl_bags')}
+                      </Description>
+                    </Row>
+                  </Row>
+                </Flex>
 
-              <Flex flex={1.3} ml={10}>
-                <Regular fontFamily="b">Scheduled at</Regular>
-                <Row marginTop={5} alignItems="center">
-                  {icons.clock(colors.secondary, 12)}
-                  {/* <CircaleIconView
+                {divider()}
+
+                <Flex flex={1.3} ml={10}>
+                  <Regular fontFamily="b">Scheduled at</Regular>
+                  <Row marginTop={5} alignItems="center">
+                    {icons.clock(colors.secondary, 12)}
+                    {/* <CircaleIconView
                 icon={() => icons.clock(colors.secondary, 12)}
                 color={colors.secondary}
                 size={15}
               /> */}
 
-                  <Description style={{marginLeft: 5}} fontFamily="s">
-                    {firstPickup
-                      ? dayjs(firstPickup?.date).format('MMM DD,') +
-                        ' ' +
-                        firstPickup?.time
-                      : 'N/A'}
-                  </Description>
-                </Row>
+                    <Description style={{marginLeft: 5}} fontFamily="s">
+                      {firstPickup
+                        ? dayjs(firstPickup?.date).format('MMM DD,') +
+                          ' ' +
+                          firstPickup?.time
+                        : 'N/A'}
+                    </Description>
+                  </Row>
+                </Flex>
+              </Row>
+            </View>
+            {/* {item?.payment_status == 'paid' &&
+            item?.job_status == 'passenger_not_available' && (
+              <Flex mt={15} style={style.driver_release_fare_container}>
+                <Flex flex={1} style={style.driver_release_fare_content}>
+                  <Regular fontFamily="b">Driver Released Fare</Regular>
+                  <Row marginTop={5} alignItems="center">
+                    <CircaleIconView
+                      icon={() => {
+                        return companySettings?.currency == '$'
+                          ? icons.usd(colors.primary, 10)
+                          : icons.pound(colors.primary, 10);
+                      }}
+                      color={colors.secondary}
+                      size={18}
+                    />
+                    <Flex ml={3}>
+                      <Description fontFamily="s">
+                        {item?.no_show_driver_fare}
+                      </Description>
+                    </Flex>
+                  </Row>
+                </Flex>
               </Flex>
-            </Row>
+            )} */}
           </View>
           {item?.payment_status == 'paid' &&
             item?.job_status == 'passenger_not_available' && (
-              <Flex mt={15}>
-                <Flex flex={1}>
+              <Flex mt={15} style={style.driver_release_fare_container}>
+                <Flex flex={1} style={style.driver_release_fare_content}>
                   <Regular fontFamily="b">Driver Released Fare</Regular>
                   <Row marginTop={5} alignItems="center">
                     <CircaleIconView
@@ -309,10 +351,13 @@ const JobView = ({
                 </Flex>
               </Flex>
             )}
-        </View>
+          {item?.payment_status == 'pending' &&
+            item?.job_status == 'passenger_not_available' &&
+            paymentPendingView()}
+        </>
       )}
       {fromType != 'earning' && (
-        <View style={{marginTop: 15}}>
+        <View style={{marginTop: 10}}>
           {item.job_routes.map((x, i) => (
             <Row alignItems="center" marginTop={5} key={i}>
               {icons.location(
@@ -344,6 +389,27 @@ const style = StyleSheet.create({
     marginVertical: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
+  },
+  driver_release_fare_container: {
+    paddingLeft: 3,
+    backgroundColor: colors.green,
+    borderRadius: 5,
+    marginHorizontal: 0,
+  },
+  driver_release_fare_content: {
+    padding: 8,
+    backgroundColor: colors.lighGreen,
+    borderRadius: 4,
+  },
+  pending_payout_view_container: {
+    paddingLeft: 3,
+    backgroundColor: colors.yelow,
+    borderRadius: 5,
+  },
+  pending_payout_view_content: {
+    padding: 10,
+    backgroundColor: '#fff3cd',
+    borderRadius: 5,
   },
 });
 export default JobView;

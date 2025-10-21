@@ -76,14 +76,14 @@ const PayoutDetail = ({navigation, route}) => {
                   ' ' +
                   payout?.driver_info?.last_name}
               </Regular>
-              <Row>
+              {/* <Row>
                 <Description color={colors.black} fontFamily="s" fontSize={10}>
                   Toyota 2026 Corolla{' '}
                 </Description>
                 <Description color={colors.black} fontFamily="s" fontSize={10}>
                   (Saloon)
                 </Description>
-              </Row>
+              </Row> */}
               {/* <Flex
                 style={styles.external_view_container}
                 justifyContent="center"

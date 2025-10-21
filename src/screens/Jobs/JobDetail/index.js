@@ -479,6 +479,17 @@ const JobDetail = ({navigation, route}) => {
     );
   };
 
+  const paymentPendingView = () => {
+    return (
+      <Flex mt={15} style={__styles.pending_payout_view_container}>
+        <Flex style={__styles.pending_payout_view_content}>
+          <Regular fontFamily="b">Driver Released Fare</Regular>
+          <Regular color={colors.yelow}>Payout pending</Regular>
+        </Flex>
+      </Flex>
+    );
+  };
+
   return (
     <RootView>
       <MyHeader title="Job Overview" />
@@ -553,7 +564,7 @@ const JobDetail = ({navigation, route}) => {
                     true,
                   )}
                 </Flex>
-                {item?.payment_status == 'paid' &&
+                {/* {item?.payment_status == 'paid' &&
                   item?.job_status == 'passenger_not_available' && (
                     <Flex flex={1}>
                       {detailView(
@@ -564,11 +575,41 @@ const JobDetail = ({navigation, route}) => {
                         item?.no_show_driver_fare,
                       )}
                     </Flex>
-                  )}
+                  )} */}
               </Row>
+              {item?.payment_status == 'paid' &&
+                item?.job_status == 'passenger_not_available' && (
+                  <Flex flex={1}>
+                    <Flex
+                      mt={15}
+                      style={__styles.driver_release_fare_container}>
+                      <Flex
+                        flex={1}
+                        style={__styles.driver_release_fare_content}>
+                        <Regular fontFamily="b">
+                          Driver Released Fare (
+                          {companySettings?.currency == '$' ? '$' : '£'})
+                        </Regular>
+                        <Row marginTop={5} alignItems="center">
+                          <Flex ml={3}>
+                            <Description fontFamily="s">
+                              {item?.no_show_driver_fare}
+                            </Description>
+                          </Flex>
+                        </Row>
+                      </Flex>
+                    </Flex>
+                  </Flex>
+                )}
+              {item?.payment_status == 'pending' &&
+                item?.job_status == 'passenger_not_available' &&
+                paymentPendingView()}
 
               {!!item?.description &&
                 detailView(icons.pound, 'Detail', item.description, false)}
+              {/* {item?.payment_status == 'pending' &&
+                item?.job_status == 'passenger_not_available' &&
+                paymentPendingView()} */}
             </View>
             {(item?.job_status == 'completed' ||
               item?.job_status == 'passenger_not_available') &&
@@ -892,11 +933,33 @@ const __styles = StyleSheet.create({
     backgroundColor: colors.white,
     padding: 5,
     marginTop: 10,
+    borderRadius: 5,
   },
   edit_icon_container: {
     width: 30,
     height: 25,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  pending_payout_view_container: {
+    paddingLeft: 3,
+    backgroundColor: colors.yelow,
+    borderRadius: 5,
+  },
+  pending_payout_view_content: {
+    padding: 10,
+    backgroundColor: '#fff3cd',
+    borderRadius: 5,
+  },
+  driver_release_fare_container: {
+    paddingLeft: 3,
+    backgroundColor: colors.green,
+    borderRadius: 5,
+    marginHorizontal: 0,
+  },
+  driver_release_fare_content: {
+    padding: 8,
+    backgroundColor: colors.lighGreen,
+    borderRadius: 4,
   },
 });
