@@ -1,6 +1,5 @@
+const breakReference = value => {
+  return JSON.parse(JSON.stringify(value));
+};
 
-const breakReference = (value) => {
-  return JSON.parse(JSON.stringify(value))
-}
-
-export default breakReference
+export default breakReference;

@@ -1,8 +1,8 @@
 import axios from 'axios';
-import { API_KEY, colors, domain } from '../utils';
-import { storage } from './mmkv';
-import { showErrorToast } from './showToast';
-import { routes } from '../navigations/routes';
+import {API_KEY, colors, domain} from '../utils';
+import {storage} from './mmkv';
+import {showErrorToast} from './showToast';
+import {routes} from '../navigations/routes';
 
 const invokeApi = async ({
   path = '',
@@ -96,7 +96,7 @@ const invokeApi = async ({
             bgColor: colors.icon,
           });
         } else {
-          showErrorToast({ body: error.message, title: 'Error' });
+          showErrorToast({body: error.message, title: 'Error'});
         }
       }
     }

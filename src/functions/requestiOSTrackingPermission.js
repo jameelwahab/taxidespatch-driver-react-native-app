@@ -1,9 +1,14 @@
-import { Platform, Alert, Linking } from 'react-native';
-import { check, request, PERMISSIONS, RESULTS, openSettings } from 'react-native-permissions';
+import {Platform, Alert, Linking} from 'react-native';
+import {
+  check,
+  request,
+  PERMISSIONS,
+  RESULTS,
+  openSettings,
+} from 'react-native-permissions';
 
 export const requestiOSTrackingPermission = async () => {
-
-
+  console.log('requestiOSTrackingPermission______');
   try {
     let result;
 
@@ -12,7 +17,9 @@ export const requestiOSTrackingPermission = async () => {
 
     switch (result) {
       case RESULTS.UNAVAILABLE:
-        console.warn('App Tracking Transparency is not available on this device or iOS version.');
+        console.warn(
+          'App Tracking Transparency is not available on this device or iOS version.',
+        );
         return false;
 
       case RESULTS.DENIED:
@@ -38,9 +45,22 @@ export const requestiOSTrackingPermission = async () => {
           'Tracking Permission Required',
           'To provide a personalized experience, please enable "Allow Apps to Request to Track" in your device settings.',
           [
-            { text: 'Cancel', style: 'cancel', onPress: () => { console.log('User cancelled opening settings.'); } },
-            { text: 'Open Settings', onPress: () => { openSettings().catch(() => console.warn('Failed to open settings.')); } },
-          ]
+            {
+              text: 'Cancel',
+              style: 'cancel',
+              onPress: () => {
+                console.log('User cancelled opening settings.');
+              },
+            },
+            {
+              text: 'Open Settings',
+              onPress: () => {
+                openSettings().catch(() =>
+                  console.warn('Failed to open settings.'),
+                );
+              },
+            },
+          ],
         );
         return false;
 
