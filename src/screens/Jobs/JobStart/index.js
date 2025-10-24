@@ -97,7 +97,6 @@ const JobStart = ({navigation, route}) => {
     setLoading(true);
     const res = await JOB_DETAILS({jobId, navigation});
     if (res.code == 200) {
-      console.log(res, 'res_______');
       setItem(res?.job);
       setJobRoutes(res?.job?.job_routes);
       setLoading(false);
@@ -169,7 +168,6 @@ const JobStart = ({navigation, route}) => {
   }, []);
 
   const timestamp = (statusUpdatedAt, driverWaitingTime) => {
-    console.log('timeSta____');
     const updatedAtISO = statusUpdatedAt;
     const waitingSeconds = Number(driverWaitingTime) * 60;
     if (updatedAtISO && waitingSeconds > 0) {

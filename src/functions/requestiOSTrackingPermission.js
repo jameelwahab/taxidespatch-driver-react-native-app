@@ -8,7 +8,6 @@ import {
 } from 'react-native-permissions';
 
 export const requestiOSTrackingPermission = async () => {
-  console.log('requestiOSTrackingPermission______');
   try {
     let result;
 
